@@ -200,7 +200,7 @@ const AdminLayout = () => {
                 <span className="text-sm font-bold text-secondary truncate leading-tight">
                   {companyName}
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary truncate">
+                <span className="text-xs font-bold text-primary truncate">
                   {appName}
                 </span>
               </div>
@@ -221,10 +221,11 @@ const AdminLayout = () => {
                 <div key={group.id} className="space-y-1">
                   <button
                     onClick={() => toggleGroup(group.id)}
-                    className="flex items-center justify-between w-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-secondary transition-colors"
+                    className="flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
                     <span>{group.title}</span>
                     <FiChevronDown
+                      aria-hidden="true"
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''
                         }`}
                     />
@@ -276,7 +277,7 @@ const AdminLayout = () => {
                 <span className="text-base font-bold text-secondary truncate leading-tight">
                   {companyName}
                 </span>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary truncate">
+                <span className="text-xs font-bold text-primary truncate">
                   {appName}
                 </span>
               </div>
@@ -291,10 +292,11 @@ const AdminLayout = () => {
                 <div key={group.id} className="space-y-1">
                   <button
                     onClick={() => toggleGroup(group.id)}
-                    className="flex items-center justify-between w-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-secondary transition-colors"
+                    className="flex items-center justify-between w-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-neutral-500 hover:text-neutral-900 transition-colors"
                   >
                     <span>{group.title}</span>
                     <FiChevronDown
+                      aria-hidden="true"
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''
                         }`}
                     />

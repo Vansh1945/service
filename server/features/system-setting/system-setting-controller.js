@@ -142,6 +142,16 @@ const updateSystemSetting = async (req, res) => {
       }
     }
 
+    const existingDoc = await SystemConfig.findOne();
+    if (existingDoc) {
+      jsonFields.forEach(field => {
+        if (updateData[field] && typeof updateData[field] === 'object' && !Array.isArray(updateData[field])) {
+          const existingFieldVal = existingDoc[field]?.toObject ? existingDoc[field].toObject() : (existingDoc[field] || {});
+          updateData[field] = { ...existingFieldVal, ...updateData[field] };
+        }
+      });
+    }
+
     const config = await SystemConfig.findOneAndUpdate(
       {},
       { $set: updateData },

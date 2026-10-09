@@ -83,7 +83,7 @@ const SettlementsPage = () => {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-emerald-50 text-emerald-600 rounded-xl mr-3">
-              <FiCheckCircle className="w-6 h-6" />
+              <FiCheckCircle aria-hidden="true" className="w-6 h-6" />
             </span>
             Financial Settlements & Reconciliation Console
           </h1>
@@ -93,52 +93,53 @@ const SettlementsPage = () => {
         </div>
         <button
           onClick={fetchSettlements}
-          className="text-xs bg-emerald-700 text-white px-4 py-2.5 rounded-xl hover:bg-emerald-800 font-bold shadow-xs transition-all flex items-center gap-1.5 self-start md:self-auto"
+          className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-semibold shadow-2xs transition-colors flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
         >
-          <FiShield className="w-4 h-4" /> Refresh Ledger
+          <FiShield aria-hidden="true" className="w-4 h-4" />
+          <span>Refresh Ledger</span>
         </button>
       </div>
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
-          <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Gross Booking Collections</p>
-          <h3 className="text-2xl font-black text-slate-900 mt-1">
+          <p className="text-xs font-semibold text-neutral-500">Gross Booking Collections</p>
+          <h2 className="text-2xl font-black text-slate-900 mt-1">
             <PriceDisplay amount={data.summary?.bookingSettlement || 0} />
-          </h3>
+          </h2>
         </div>
         <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
-          <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Provider Share Payable</p>
-          <p className="text-[11px] font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
+          <p className="text-xs font-semibold text-neutral-500">Provider Share Payable</p>
+          <p className="text-xs font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
             ✓ Transferred: <PriceDisplay amount={data.summary?.totalProviderPaid || 0} />
           </p>
-          <h3 className="text-2xl font-black text-blue-600 mt-1">
+          <h2 className="text-2xl font-black text-blue-600 mt-1">
             <PriceDisplay amount={data.summary?.providerSettlement || 0} />
-          </h3>
+          </h2>
         </div>
         <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
-          <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Platform Net Commission</p>
-          <h3 className="text-2xl font-black text-emerald-600 mt-1">
+          <p className="text-xs font-semibold text-neutral-500">Platform Net Commission</p>
+          <h2 className="text-2xl font-black text-emerald-600 mt-1">
             <PriceDisplay amount={data.summary?.commissionSettlement || 0} />
-          </h3>
+          </h2>
         </div>
         <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
-          <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Reconciliation Status</p>
-          <h3 className="text-2xl font-black mt-1 flex items-center gap-1.5">
+          <p className="text-xs font-semibold text-neutral-500">Reconciliation Status</p>
+          <h2 className="text-2xl font-black mt-1 flex items-center gap-1.5">
             {data.summary?.settlementDifference != null ? (
               Math.abs(data.summary.settlementDifference) < 0.01 ? (
                 <span className="text-emerald-600 flex items-center gap-1.5 text-lg">
-                  <FiCheckCircle className="w-5 h-5 text-emerald-500" /> Balanced ( ₹0.00 )
+                  <FiCheckCircle aria-hidden="true" className="w-5 h-5 text-emerald-500" /> Balanced ( ₹0.00 )
                 </span>
               ) : (
                 <span className="text-amber-600 flex items-center gap-1.5 text-lg">
-                  <FiAlertTriangle className="w-5 h-5 text-amber-500" /> Pending Payout (<PriceDisplay amount={data.summary.settlementDifference} />)
+                  <FiAlertTriangle aria-hidden="true" className="w-5 h-5 text-amber-500" /> Pending Payout (<PriceDisplay amount={data.summary.settlementDifference} />)
                 </span>
               )
             ) : (
               <span className="text-slate-400 text-lg font-normal">N/A (Unknown)</span>
             )}
-          </h3>
+          </h2>
         </div>
       </div>
 
@@ -159,7 +160,7 @@ const SettlementsPage = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1300px]">
-              <thead className="bg-slate-50 text-slate-700 uppercase text-[10px] font-extrabold tracking-wider border-b border-slate-100">
+              <thead className="bg-slate-50 text-slate-700 uppercase text-xs font-bold tracking-wider border-b border-slate-100">
                 <tr>
                   <th className="p-3.5">Settlement ID</th>
                   <th className="p-3.5">Booking ID</th>
@@ -230,32 +231,34 @@ const SettlementsPage = () => {
                     <tr key={s._id} className="hover:bg-emerald-50/20 transition-colors">
 
                       {/* 1. Settlement ID */}
-                      <td className="p-3.5 font-mono font-bold text-emerald-700">
-                        {s.settlementId || s.razorpaySettlementId || s.transactionId || `#${s._id.slice(-6)}`}
+                      <td className="p-3.5 font-mono text-xs font-semibold text-emerald-800">
+                        <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-800 rounded-md border border-emerald-200/60 font-mono text-xs font-semibold">
+                          {s.settlementId || s.razorpaySettlementId || s.transactionId || `#${s._id.slice(-6)}`}
+                        </span>
                       </td>
 
                       {/* 2. Booking ID / Payout Ref */}
                       <td className="p-3.5 font-bold text-slate-900 whitespace-nowrap">
                         <a
                           href={bId.startsWith('WDL-') ? getEntityRoute('payout', bId) : getEntityRoute('booking', s.booking?._id || s.booking)}
-                          className={`${bId.startsWith('WDL-') ? 'text-emerald-700' : 'text-blue-600'} hover:underline font-mono`}
+                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-xs font-semibold ${bId.startsWith('WDL-') ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'} hover:underline`}
                         >
                           {bId || 'N/A'}
                         </a>
                       </td>
 
                       {/* 3. Payment ID */}
-                      <td className="p-3.5 font-mono text-slate-700 font-semibold">
+                      <td className="p-3.5 font-mono text-xs font-semibold text-slate-700">
                         <a
                           href={getEntityRoute('payment', s._id)}
-                          className="hover:underline text-slate-800"
+                          className="hover:underline text-slate-800 font-mono text-xs font-semibold"
                         >
                           {s.paymentId || s.razorpayPaymentId || s.transactionId || `#${s._id.slice(-6)}`}
                         </a>
                       </td>
 
                       {/* 4. Gateway */}
-                      <td className="p-3.5 font-bold uppercase text-slate-500">
+                      <td className="p-3.5 font-bold uppercase text-slate-500 text-xs">
                         {displayGateway}
                       </td>
 
@@ -263,7 +266,7 @@ const SettlementsPage = () => {
                       <td className="p-3.5 font-semibold text-slate-800">
                         <a
                           href={getEntityRoute('customer', s.user?._id || s.user)}
-                          className="hover:underline text-slate-900 font-bold"
+                          className="hover:underline text-slate-900 font-bold text-xs"
                         >
                           {s.user?.name || 'Customer'}
                         </a>
@@ -273,7 +276,7 @@ const SettlementsPage = () => {
                       <td className="p-3.5 font-semibold text-slate-800">
                         <a
                           href={getEntityRoute('provider', s.provider?._id || s.provider)}
-                          className="hover:underline text-slate-900 font-bold"
+                          className="hover:underline text-slate-900 font-bold text-xs"
                         >
                           {s.provider?.name || 'Provider'}
                         </a>
@@ -314,26 +317,26 @@ const SettlementsPage = () => {
                       {/* 11. Settlement Status */}
                       <td className="p-3.5">
                         {isSettled ? (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-extrabold uppercase">
-                            <FiCheckCircle className="mr-1" /> SETTLED
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase">
+                            <FiCheckCircle aria-hidden="true" className="mr-1" /> SETTLED
                           </span>
                         ) : isPending ? (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-extrabold uppercase">
-                            <FiClock className="mr-1" /> PENDING
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase">
+                            <FiClock aria-hidden="true" className="mr-1" /> PENDING
                           </span>
                         ) : isFailed ? (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-rose-50 text-rose-700 rounded-full text-[10px] font-extrabold uppercase">
-                            <FiXCircle className="mr-1" /> FAILED
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-rose-50 text-rose-700 rounded-full text-xs font-bold uppercase">
+                            <FiXCircle aria-hidden="true" className="mr-1" /> FAILED
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-extrabold uppercase">
-                            <FiHelpCircle className="mr-1" /> UNKNOWN
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-slate-100 text-slate-600 rounded-full text-xs font-bold uppercase">
+                            <FiHelpCircle aria-hidden="true" className="mr-1" /> UNKNOWN
                           </span>
                         )}
                       </td>
 
                       {/* 12. Settlement Date */}
-                      <td className="p-3.5 text-slate-400 whitespace-nowrap">
+                      <td className="p-3.5 text-slate-400 whitespace-nowrap text-xs">
                         {s.settlementDate ? fmtDate(s.settlementDate) : '—'}
                       </td>
 
@@ -341,9 +344,10 @@ const SettlementsPage = () => {
                       <td className="p-3.5 text-right whitespace-nowrap">
                         <button
                           onClick={() => setSelectedSettlement(s)}
-                          className="inline-flex items-center px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-700 hover:text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                          className="inline-flex items-center px-3 py-1.5 bg-neutral-50 hover:bg-neutral-100 text-neutral-700 hover:text-neutral-900 border border-neutral-200 rounded-xl text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
                         >
-                          <FiEye className="mr-1.5" /> Details
+                          <FiEye aria-hidden="true" className="mr-1.5 w-3.5 h-3.5 text-neutral-500" />
+                          <span>Details</span>
                         </button>
                       </td>
                     </tr>

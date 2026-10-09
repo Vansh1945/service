@@ -111,9 +111,9 @@ const SurgeManagement = () => {
   const [editForm, setEditForm] = useState({ ...defaultForm });
 
   // ----- Data Fetching -----
-  const fetchSurgeRules = async () => {
+  const fetchSurgeRules = async (showLoading = false) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const response = await SurgeService.listSurgeRules({ limit: 1000 });
       if (response.data?.success) {
         setSurgeRules(response.data.data || []);
@@ -122,7 +122,7 @@ const SurgeManagement = () => {
       console.error('Fetch surge rules error:', error);
       toast.error(error.response?.data?.message || 'Failed to fetch surge rules');
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   };
 
@@ -186,27 +186,31 @@ const SurgeManagement = () => {
     try {
       setSavingSplits(true);
       const formData = new FormData();
-      formData.append('companyName', systemSettings.companyName || 'Raj Electrical Services');
-      formData.append('surgeSplitSettings', JSON.stringify(systemSettings.surgeSplitSettings));
-      if (systemSettings.bookingSettings) {
+      formData.append('companyName', systemSettings?.companyName || 'Raj Electrical Services');
+      formData.append('surgeSplitSettings', JSON.stringify(systemSettings?.surgeSplitSettings || {}));
+      if (systemSettings?.bookingSettings) {
         formData.append('bookingSettings', JSON.stringify(systemSettings.bookingSettings));
       }
 
       const response = await SystemService.updateSystemSetting(formData);
       if (response.data?.success) {
-        toast.success('Surcharge split settings saved successfully!');
-        fetchSystemSettings();
+        toast.success(response.data.message || 'Surcharge split settings saved successfully!');
+        if (response.data.data) {
+          setSystemSettings(response.data.data);
+        } else {
+          fetchSystemSettings();
+        }
       }
     } catch (error) {
-      console.error(error);
-      toast.error('Failed to save split settings');
+      console.error('Error saving surcharge split settings:', error);
+      toast.error(error.response?.data?.message || error.message || 'Failed to save split settings');
     } finally {
       setSavingSplits(false);
     }
   };
 
   useEffect(() => {
-    fetchSurgeRules();
+    fetchSurgeRules(true);
     fetchZones();
     fetchSystemSettings();
   }, []);
@@ -315,7 +319,6 @@ const SurgeManagement = () => {
         const childMicros = zones.filter(z => z.zoneLevel === 'micro' && cityIds.map(id => id.toString()).includes((z.parentZone?._id || z.parentZone || '').toString()));
         newZones = Array.from(new Set([...newZones, ...cityIds, ...childMicros.map(m => m._id)]));
       } else if (zone.zoneLevel === 'city') {
-        const childMicros = zones.filter(z => z.zoneLevel === 'micro' && (z.parentZone?._id || z.parentZone || '').toString() === zoneId);
         newZones = Array.from(new Set([...newZones, ...childMicros.map(m => m._id)]));
         const parentStateId = (zone.parentZone?._id || zone.parentZone || '').toString();
         if (parentStateId) {
@@ -373,26 +376,29 @@ const SurgeManagement = () => {
   const handleCreateRule = async (e) => {
     e.preventDefault();
     try {
+      const selectedZone = (createForm.zoneIds && createForm.zoneIds.length > 0) ? createForm.zoneIds[0] : createForm.zoneId;
+      const cleanZoneId = (createForm.scope === 'zone' && selectedZone) ? (typeof selectedZone === 'object' ? (selectedZone._id || selectedZone.id) : selectedZone) : null;
+      const numVal = Number(createForm.value);
+
       const payload = {
         chargeType: createForm.chargeType,
         scope: createForm.scope,
         mode: createForm.mode,
-        value: Number(createForm.value),
-        startTime: createForm.startTime || undefined,
-        endTime: createForm.endTime || undefined,
-        effectiveFrom: createForm.effectiveFrom || undefined,
-        effectiveUntil: createForm.effectiveUntil || undefined,
+        value: isNaN(numVal) ? 0 : numVal,
+        startTime: createForm.startTime ? createForm.startTime : null,
+        endTime: createForm.endTime ? createForm.endTime : null,
+        effectiveFrom: createForm.effectiveFrom ? createForm.effectiveFrom : null,
+        effectiveUntil: createForm.effectiveUntil ? createForm.effectiveUntil : null,
         daysOfWeek: createForm.daysOfWeek || [],
-        maxBookingValue: createForm.maxBookingValue ? Number(createForm.maxBookingValue) : null,
-        active: createForm.active,
-        zoneId: (createForm.scope === 'zone' && createForm.zoneIds?.length > 0) ? createForm.zoneIds[0] : null
+        maxBookingValue: (createForm.maxBookingValue !== '' && createForm.maxBookingValue !== null && createForm.maxBookingValue !== undefined) ? Number(createForm.maxBookingValue) : null,
+        active: createForm.active !== undefined ? createForm.active : true,
+        zoneId: cleanZoneId
       };
 
       const response = await SurgeService.createSurgeRule(payload);
       if (response.data?.success) {
         const newRule = response.data.data;
         toast.success(response.data.message || 'Surge rule created');
-        // Immediately prepend the new rule and switch to 'all' tab so it's visible right away
         setSurgeRules(prev => [newRule, ...prev]);
         setShowCreateModal(false);
         setCreateForm({ ...defaultForm });
@@ -401,38 +407,58 @@ const SurgeManagement = () => {
         setStatusFilter('all');
         setSearchTerm('');
         setCurrentPage(1);
+        fetchSurgeRules(false);
       }
     } catch (error) {
+      console.error('Create surge rule error:', error);
       toast.error(error.response?.data?.message || 'Failed to create surge rule');
     }
   };
 
   const handleUpdateRule = async (e) => {
     e.preventDefault();
+    if (!selectedRule?._id) return;
     try {
+      const selectedZone = (editForm.zoneIds && editForm.zoneIds.length > 0) ? editForm.zoneIds[0] : editForm.zoneId;
+      const cleanZoneId = (editForm.scope === 'zone' && selectedZone) ? (typeof selectedZone === 'object' ? (selectedZone._id || selectedZone.id) : selectedZone) : null;
+      const numVal = Number(editForm.value);
+
       const payload = {
         chargeType: editForm.chargeType,
         scope: editForm.scope,
         mode: editForm.mode,
-        value: Number(editForm.value),
-        startTime: editForm.startTime || undefined,
-        endTime: editForm.endTime || undefined,
-        effectiveFrom: editForm.effectiveFrom || undefined,
-        effectiveUntil: editForm.effectiveUntil || undefined,
+        value: isNaN(numVal) ? 0 : numVal,
+        startTime: editForm.startTime ? editForm.startTime : null,
+        endTime: editForm.endTime ? editForm.endTime : null,
+        effectiveFrom: editForm.effectiveFrom ? editForm.effectiveFrom : null,
+        effectiveUntil: editForm.effectiveUntil ? editForm.effectiveUntil : null,
         daysOfWeek: editForm.daysOfWeek || [],
-        maxBookingValue: editForm.maxBookingValue ? Number(editForm.maxBookingValue) : null,
-        active: editForm.active,
-        zoneId: (editForm.scope === 'zone' && editForm.zoneIds?.length > 0) ? editForm.zoneIds[0] : null
+        maxBookingValue: (editForm.maxBookingValue !== '' && editForm.maxBookingValue !== null && editForm.maxBookingValue !== undefined) ? Number(editForm.maxBookingValue) : null,
+        active: editForm.active !== undefined ? editForm.active : true,
+        zoneId: cleanZoneId
       };
+
+      // Optimistic instant UI update
+      const optimisticZone = cleanZoneId ? (zones.find(z => (z._id || z.id)?.toString() === cleanZoneId.toString()) || { _id: cleanZoneId }) : null;
+      const updatedLocalRule = {
+        ...selectedRule,
+        ...payload,
+        zoneId: optimisticZone
+      };
+      setSurgeRules(prev => prev.map(r => r._id?.toString() === selectedRule._id?.toString() ? updatedLocalRule : r));
+      setShowEditModal(false);
 
       const response = await SurgeService.updateSurgeRule(selectedRule._id, payload);
       if (response.data?.success) {
+        const serverRule = response.data.data;
         toast.success(response.data.message || 'Surge rule updated');
-        fetchSurgeRules();
-        setShowEditModal(false);
+        setSurgeRules(prev => prev.map(r => r._id?.toString() === selectedRule._id?.toString() ? { ...r, ...serverRule } : r));
+        fetchSurgeRules(false);
       }
     } catch (error) {
+      console.error('Update surge rule error:', error);
       toast.error(error.response?.data?.message || 'Failed to update surge rule');
+      fetchSurgeRules(false);
     }
   };
 
@@ -440,27 +466,21 @@ const SurgeManagement = () => {
     if (togglingRuleId === id) return; // prevent double-click
     setTogglingRuleId(id);
 
+    const previousRules = [...surgeRules];
     // Optimistic update: immediately flip active in local state
-    let previousRules;
-    setSurgeRules(prev => {
-      previousRules = prev;
-      return prev.map(r => r._id === id ? { ...r, active: !r.active } : r);
-    });
+    setSurgeRules(prev => prev.map(r => r._id?.toString() === id?.toString() ? { ...r, active: !r.active } : r));
 
     try {
       const response = await SurgeService.toggleSurgeRuleStatus(id);
       if (response.data?.success) {
-        // Merge server data (has populated zoneId)
         const serverRule = response.data.data;
-        setSurgeRules(prev => prev.map(r => r._id === id ? { ...r, ...serverRule } : r));
-        toast.success(response.data.message);
+        setSurgeRules(prev => prev.map(r => r._id?.toString() === id?.toString() ? { ...r, ...serverRule } : r));
+        toast.success(response.data.message || 'Status updated successfully');
       } else {
-        // Revert if not successful
         setSurgeRules(previousRules);
         toast.error('Failed to toggle surge status');
       }
     } catch (error) {
-      // Rollback on error
       setSurgeRules(previousRules);
       console.error(error);
       toast.error(error.response?.data?.message || 'Failed to toggle surge status');
@@ -479,53 +499,58 @@ const SurgeManagement = () => {
 
     if (!isConfirmed) return;
 
+    // Immediately remove from UI table
+    setSurgeRules(prev => prev.filter(r => r._id?.toString() !== id?.toString()));
+
     try {
       const response = await SurgeService.deleteSurgeRule(id);
       if (response.data?.success) {
         toast.success(response.data.message || 'Surge rule deleted successfully');
-        fetchSurgeRules();
+        fetchSurgeRules(false);
       }
     } catch (error) {
       console.error(error);
       if (error.response?.status === 404) {
         toast.info('This surge rule was already removed');
-        fetchSurgeRules();
       } else {
         toast.error(error.response?.data?.message || 'Failed to delete surge rule');
+        fetchSurgeRules(false);
       }
     }
   };
 
   const handleEditClick = (rule) => {
     setSelectedRule(rule);
-    const ruleZoneId = rule.zoneId?._id || rule.zoneId || '';
+    const ruleZoneId = (rule.zoneId?._id || rule.zoneId || '').toString();
     setEditForm({
       chargeType: rule.chargeType,
       scope: rule.scope,
       zoneId: ruleZoneId,
       zoneIds: ruleZoneId ? [ruleZoneId] : [],
       mode: rule.mode,
-      value: rule.value,
+      value: rule.value !== undefined && rule.value !== null ? rule.value : '',
       startTime: rule.startTime || '',
       endTime: rule.endTime || '',
       effectiveFrom: rule.effectiveFrom || '',
       effectiveUntil: rule.effectiveUntil || '',
       daysOfWeek: rule.daysOfWeek || [],
-      maxBookingValue: rule.maxBookingValue || '',
-      active: rule.active
+      maxBookingValue: (rule.maxBookingValue !== null && rule.maxBookingValue !== undefined) ? rule.maxBookingValue : '',
+      active: rule.active !== undefined ? rule.active : true
     });
     setShowEditModal(true);
   };
 
-  const getZoneHierarchyPath = (zoneId) => {
-    if (!zoneId) return 'Unknown Zone';
-    const zone = zones.find(z => z._id.toString() === zoneId.toString());
-    if (!zone) return 'Global/All';
+  const getZoneHierarchyPath = (zoneIdentifier) => {
+    if (!zoneIdentifier) return 'All Zones';
+    const targetId = (typeof zoneIdentifier === 'object' ? (zoneIdentifier._id || zoneIdentifier.id) : zoneIdentifier)?.toString();
+    if (!targetId) return 'All Zones';
+    const zone = zones.find(z => (z._id || z.id)?.toString() === targetId);
+    if (!zone) return typeof zoneIdentifier === 'object' && zoneIdentifier.name ? zoneIdentifier.name : 'Global/All';
     let path = zone.name;
     let current = zone;
     while (current && current.parentZone) {
-      const parentId = typeof current.parentZone === 'object' ? current.parentZone._id : current.parentZone;
-      const parent = zones.find(z => z._id.toString() === parentId.toString());
+      const parentId = typeof current.parentZone === 'object' ? (current.parentZone._id || current.parentZone.id) : current.parentZone;
+      const parent = zones.find(z => (z._id || z.id)?.toString() === parentId?.toString());
       if (parent) { path = `${parent.name} › ${path}`; current = parent; } else break;
     }
     return path;
@@ -1124,18 +1149,19 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
 
   // Detect conflict: same chargeType + scope + zoneId already exists
   const conflictRule = existingRules.find(r => {
-    if (editingRuleId && r._id === editingRuleId) return false; // exclude self when editing
+    if (editingRuleId && (r._id?.toString() === editingRuleId?.toString())) return false; // exclude self when editing
     if (r.chargeType !== form.chargeType) return false;
     if (r.scope !== form.scope) return false;
     if (form.scope === 'zone') {
       const rZoneId = (r.zoneId?._id || r.zoneId || '').toString();
-      const fZoneId = (form.zoneIds && form.zoneIds[0]) ? form.zoneIds[0].toString() : '';
+      const selectedZone = (form.zoneIds && form.zoneIds[0]) ? form.zoneIds[0] : form.zoneId;
+      const fZoneId = (typeof selectedZone === 'object' ? (selectedZone?._id || selectedZone?.id) : (selectedZone || '')).toString();
       return rZoneId === fZoneId && fZoneId !== '';
     }
     return true; // global scope conflict
   });
 
-  const hasConflict = !!conflictRule;
+  const hasConflict = !editingRuleId ? !!conflictRule : (conflictRule && conflictRule._id?.toString() !== editingRuleId?.toString());
 
   return (
     <form onSubmit={hasConflict ? (e) => e.preventDefault() : onSubmit} className="space-y-5">
@@ -1216,10 +1242,11 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
           selectedZoneIds={form.zoneIds}
           onChange={(newZoneIds) => {
             if (Array.isArray(newZoneIds)) {
-              setForm(prev => ({ ...prev, zoneIds: newZoneIds }));
+              setForm(prev => ({ ...prev, zoneIds: newZoneIds, zoneId: newZoneIds[0] || '' }));
             } else if (newZoneIds && (newZoneIds._id || newZoneIds.id)) {
               const targetId = (newZoneIds._id || newZoneIds.id).toString();
-              setForm(prev => ({ ...prev, zoneIds: (prev.zoneIds || []).filter(id => id.toString() !== targetId) }));
+              const filteredIds = (form.zoneIds || []).filter(id => (typeof id === 'object' ? (id._id || id.id) : id)?.toString() !== targetId);
+              setForm(prev => ({ ...prev, zoneIds: filteredIds, zoneId: filteredIds[0] || '' }));
             }
           }}
           label="Target Zone (Hierarchical Selector) *"

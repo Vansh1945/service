@@ -54,38 +54,38 @@ const CardHoverPopover = ({ title, items = [], onViewAll, badgeColor = 'bg-prima
     <div className={`absolute ${positionClass} top-full mt-2 w-80 sm:w-84 bg-white text-neutral-900 p-4 rounded-2xl shadow-2xl z-[100] border border-neutral-200 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto max-h-84 overflow-y-auto ring-1 ring-neutral-900/10`}>
       <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 mb-3 bg-white">
         <span className="font-bold text-xs text-neutral-900 tracking-wide">{title}</span>
-        <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${badgeColor}`}>
+        <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${badgeColor}`}>
           Top {items.length}
         </span>
       </div>
       <div className="space-y-2">
         {items.map((item, idx) => (
-          <div key={item.id || idx} className="text-xs bg-neutral-50 p-3 rounded-xl border border-neutral-200 space-y-1.5 hover:border-neutral-300 hover:bg-white transition-all shadow-xs">
+          <div key={item.id || idx} className="text-xs bg-neutral-50 p-3 rounded-xl border border-neutral-200 space-y-1.5 hover:border-neutral-300 hover:bg-white transition-all shadow-2xs">
             <div className="flex items-center justify-between font-mono font-bold">
               <span className="text-sm font-extrabold text-emerald-600 font-mono tracking-tight">₹{Number(item.amount || 0).toLocaleString('en-IN')}</span>
-              <span className="text-[10px] font-sans font-bold px-2 py-0.5 bg-white text-neutral-700 rounded-md border border-neutral-200 shadow-2xs capitalize">
+              <span className="text-xs font-sans font-bold px-2 py-0.5 bg-white text-neutral-700 rounded-md border border-neutral-200 shadow-2xs capitalize">
                 {item.status && item.status !== 'none' ? item.status : 'Completed'}
               </span>
             </div>
             <div className="flex items-center justify-between text-neutral-800 text-xs">
               <span className="truncate max-w-[140px] font-bold text-neutral-900">{item.customer}</span>
-              <span className="font-mono text-[10px] text-neutral-600 font-semibold bg-white px-1.5 py-0.5 rounded border border-neutral-200 shadow-2xs">{item.bookingId}</span>
+              <span className="font-mono text-xs text-neutral-700 font-semibold bg-white px-2 py-0.5 rounded-md border border-neutral-200 shadow-2xs">{item.bookingId}</span>
             </div>
             {item.provider && item.provider !== 'Provider' && (
-              <div className="text-[11px] text-neutral-600 truncate font-medium">
-                <span className="text-neutral-400 font-normal">Provider: </span>
+              <div className="text-xs text-neutral-600 truncate font-medium">
+                <span className="text-neutral-500 font-normal">Provider: </span>
                 <span className="text-neutral-700 font-semibold">{item.provider}</span>
               </div>
             )}
             {item.reason && item.reason !== 'Service Request' && (
-              <div className="text-[11px] text-amber-700 truncate italic font-medium">
-                <span className="text-neutral-400 font-normal">Note: </span>
+              <div className="text-xs text-amber-700 truncate italic font-medium">
+                <span className="text-neutral-500 font-normal">Note: </span>
                 {item.reason}
               </div>
             )}
-            <div className="flex items-center justify-between text-neutral-500 pt-1.5 border-t border-neutral-200/80 mt-1 font-medium text-[11px]">
+            <div className="flex items-center justify-between text-neutral-600 pt-1.5 border-t border-neutral-200/80 mt-1 font-medium text-xs">
               <span className="capitalize font-semibold text-neutral-700">{item.paymentMethod}</span>
-              <span className="text-neutral-400">{item.date}</span>
+              <span className="text-neutral-500">{item.date}</span>
             </div>
           </div>
         ))}
@@ -96,7 +96,7 @@ const CardHoverPopover = ({ title, items = [], onViewAll, badgeColor = 'bg-prima
             e.stopPropagation();
             onViewAll();
           }}
-          className="w-full mt-3 pt-2 pb-1.5 border-t border-neutral-100 text-xs text-primary hover:text-primary/80 font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors bg-neutral-50 hover:bg-neutral-100 rounded-xl"
+          className="w-full mt-3 py-2 border-t border-neutral-100 text-xs text-primary hover:text-primary-dark font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors bg-neutral-50 hover:bg-neutral-100 rounded-xl"
         >
           <span>View all records →</span>
         </button>
@@ -323,7 +323,7 @@ const FinanceDashboardPage = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 font-sans bg-neutral-50/50 p-2 sm:p-4 rounded-3xl min-h-screen text-neutral-800 animate-fade-in">
+    <div className="space-y-6 pb-12 font-sans bg-neutral-50/50 p-2 sm:p-4 rounded-2xl min-h-screen text-neutral-800 animate-fade-in">
       <FinanceDashboardViewDetailModal
         isOpen={selectedEntity.isOpen}
         onClose={() => setSelectedEntity({ isOpen: false, type: null, data: null })}
@@ -335,10 +335,10 @@ const FinanceDashboardPage = () => {
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="px-2.5 py-0.5 bg-primary/10 text-primary font-bold text-[10px] uppercase tracking-wider rounded-md border border-primary/20">
+            <span className="px-2.5 py-0.5 bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider rounded-md border border-primary/20">
               Executive Summary
             </span>
-            <span className="text-xs text-neutral-400 font-medium">Real-Time Platform Financial Ledger</span>
+            <span className="text-xs text-neutral-500 font-medium">Real-Time Platform Financial Ledger</span>
           </div>
           <h1 className="text-2xl font-black text-neutral-900 tracking-tight mt-1">
             Admin Finance Dashboard
@@ -350,10 +350,10 @@ const FinanceDashboardPage = () => {
           <button
             onClick={() => refresh(() => loadOverview(), setLoading)}
             disabled={loading}
-            className="p-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-xl transition-all cursor-pointer shadow-xs text-neutral-700 hover:text-neutral-900 flex items-center gap-1.5 font-bold"
+            className="px-3 py-2 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-xl transition-all cursor-pointer shadow-2xs text-neutral-700 hover:text-neutral-900 flex items-center gap-1.5 text-xs font-bold"
             title="Refresh Live Financial Ledger"
           >
-            <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : ''}`} />
+            <FiRefreshCw aria-hidden="true" className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>
@@ -364,7 +364,7 @@ const FinanceDashboardPage = () => {
 
         {/* ROW 1 – COLLECTION OVERVIEW */}
         <div>
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest block mb-2 px-1">
+          <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest block mb-2 px-1">
             ROW 1 — COLLECTION OVERVIEW
           </span>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -509,7 +509,7 @@ const FinanceDashboardPage = () => {
 
         {/* ROW 2 – PAYMENT METHODS */}
         <div>
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest block mb-2 px-1">
+          <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest block mb-2 px-1">
             ROW 2 — PAYMENT METHODS
           </span>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -654,7 +654,7 @@ const FinanceDashboardPage = () => {
 
         {/* ROW 3 – PLATFORM / PROVIDER */}
         <div>
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest block mb-2 px-1">
+          <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest block mb-2 px-1">
             ROW 3 — PLATFORM & PROVIDER
           </span>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -799,7 +799,7 @@ const FinanceDashboardPage = () => {
 
         {/* ROW 4 – SETTLEMENT / ISSUES */}
         <div>
-          <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-widest block mb-2 px-1">
+          <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest block mb-2 px-1">
             ROW 4 — SETTLEMENT & ISSUES
           </span>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -970,13 +970,13 @@ const FinanceDashboardPage = () => {
               <div className="lg:col-span-8 bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                      <FiBarChart2 className="w-4 h-4 text-primary" />
-                      1. Revenue & Collections Trend
-                    </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Gross Collections vs Completed Refunds vs Net Collections</p>
+                    <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <FiBarChart2 aria-hidden="true" className="w-4 h-4 text-primary" />
+                      <span>1. Revenue & Collections Trend</span>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Gross Collections vs Completed Refunds vs Net Collections</p>
                   </div>
-                  <span className="px-2.5 py-1 bg-neutral-100 text-neutral-700 font-bold text-[10px] uppercase rounded-lg">
+                  <span className="px-2.5 py-1 bg-neutral-100 text-neutral-700 font-bold text-xs uppercase rounded-lg">
                     Filtered Period
                   </span>
                 </div>
@@ -1015,11 +1015,11 @@ const FinanceDashboardPage = () => {
               <div className="lg:col-span-4 bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                      <FiPieChart className="w-4 h-4 text-purple-600" />
-                      2. Payment Method Split
-                    </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Online vs Cash vs Wallet vs Mixed</p>
+                    <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <FiPieChart aria-hidden="true" className="w-4 h-4 text-purple-600" />
+                      <span>2. Payment Method Split</span>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Online vs Cash vs Wallet vs Mixed</p>
                   </div>
                 </div>
 
@@ -1055,8 +1055,8 @@ const FinanceDashboardPage = () => {
                       <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }}></span>
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold text-neutral-400 block uppercase">{item.name}</span>
-                          <span className="text-[10px] font-extrabold text-neutral-600">{item.percentage}%</span>
+                          <span className="text-[10px] font-bold text-neutral-500 block uppercase">{item.name}</span>
+                          <span className="text-[10px] font-extrabold text-neutral-700">{item.percentage}%</span>
                         </div>
                         <span className="text-xs font-extrabold text-neutral-900 block truncate">
                           ₹{item.value.toLocaleString('en-IN')}
@@ -1074,11 +1074,11 @@ const FinanceDashboardPage = () => {
               <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                      <FiRotateCcw className="w-4 h-4 text-rose-600" />
-                      3. Refund Trend
-                    </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Completed vs Pending Refunds</p>
+                    <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <FiRotateCcw aria-hidden="true" className="w-4 h-4 text-rose-600" />
+                      <span>3. Refund Trend</span>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Completed vs Pending Refunds</p>
                   </div>
                 </div>
 
@@ -1105,11 +1105,11 @@ const FinanceDashboardPage = () => {
               <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                      <FiLayers className="w-4 h-4 text-indigo-600" />
-                      4. Booking vs Revenue
-                    </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Booking Count vs Revenue (₹)</p>
+                    <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <FiLayers aria-hidden="true" className="w-4 h-4 text-indigo-600" />
+                      <span>4. Booking vs Revenue</span>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Booking Count vs Revenue (₹)</p>
                   </div>
                 </div>
 
@@ -1137,11 +1137,11 @@ const FinanceDashboardPage = () => {
               <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
-                      <FiShield className="w-4 h-4 text-emerald-600" />
-                      5. Settlement Status
-                    </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5">Batch Settlement Lifecycle</p>
+                    <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
+                      <FiShield aria-hidden="true" className="w-4 h-4 text-emerald-600" />
+                      <span>5. Settlement Status</span>
+                    </h2>
+                    <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Batch Settlement Lifecycle</p>
                   </div>
                 </div>
 
@@ -1174,16 +1174,17 @@ const FinanceDashboardPage = () => {
       <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
           <div>
-            <h3 className="text-sm font-bold text-neutral-900">
+            <h2 className="text-sm font-bold text-neutral-900">
               Recent Settlement Batches & Payout Queue
-            </h3>
-            <p className="text-xs text-neutral-400 mt-0.5">Live gateway settlement batches synchronized with backend</p>
+            </h2>
+            <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Live gateway settlement batches synchronized with backend</p>
           </div>
           <button
             onClick={() => navigate('/admin/settlements')}
-            className="text-xs font-bold text-neutral-900 hover:text-primary transition-colors flex items-center gap-1 uppercase tracking-wider text-[11px]"
+            className="text-xs font-bold text-neutral-700 hover:text-primary transition-colors flex items-center gap-1 uppercase tracking-wider"
           >
-            VIEW SETTLEMENTS <FiExternalLink className="w-3.5 h-3.5" />
+            <span>VIEW SETTLEMENTS</span>
+            <FiExternalLink aria-hidden="true" className="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -1191,7 +1192,7 @@ const FinanceDashboardPage = () => {
           {recentSettlements.length > 0 ? (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-neutral-100 text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+                <tr className="border-b border-neutral-100 text-xs font-bold text-neutral-500 uppercase tracking-wider">
                   <th className="py-3 px-2">BATCH ID</th>
                   <th className="py-3 px-2">PROVIDER / GATEWAY</th>
                   <th className="py-3 px-2">AMOUNT</th>
@@ -1205,7 +1206,7 @@ const FinanceDashboardPage = () => {
                     <td className="py-3.5 px-2 font-mono font-bold text-neutral-900">
                       <div>
                         <span>{row.batchId}</span>
-                        {row.typeLabel && <span className="block text-[10px] text-neutral-400 font-sans font-medium">{row.typeLabel}</span>}
+                        {row.typeLabel && <span className="block text-xs text-neutral-500 font-sans font-medium">{row.typeLabel}</span>}
                       </div>
                     </td>
                     <td className="py-3.5 px-2 font-medium text-neutral-700">{row.provider}</td>

@@ -1886,8 +1886,9 @@ const getFinanceOverview = async (req, res, next) => {
     const completedPayout = pStat.totalWithdrawn || 0;
 
     const isGatewaySettled = (t) => {
-      if (t.razorpaySettlementId || t.settlementBatchId) return true;
-      if (t.settlementDate && String(t.settlementStatus || '').toLowerCase() === 'settled') return true;
+      if (t.razorpaySettlementId || t.settlementBatchId || t.settlementId) return true;
+      if (String(t.settlementStatus || '').toLowerCase() === 'settled') return true;
+      if (t.settlementDate) return true;
       return false;
     };
 

@@ -32,7 +32,7 @@ const StatusChip = ({ label, type = 'default' }) => {
     default: 'bg-neutral-100 text-neutral-600 border-neutral-200',
   };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider border rounded-full ${types[type] || types.default}`}>
+    <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider border rounded-full ${types[type] || types.default}`}>
       {label}
     </span>
   );
@@ -264,7 +264,7 @@ const SettlementDetailModal = ({ isOpen, onClose, entityData, settlementId }) =>
           <span className="text-xs text-neutral-500 font-medium">Settlement Details</span>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
+            className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
             Close
           </button>
