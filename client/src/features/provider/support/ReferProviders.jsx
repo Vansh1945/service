@@ -123,10 +123,11 @@ const ReferProviders = () => {
                 Plus, your referred partner gets a <span className="text-white font-bold">{discPercent}% Commission Discount</span> on their first {discJobsLimit} jobs (Max benefit ₹{discMaxCap})!
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:max-w-md mt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:max-w-md mt-2">
               <button 
+                type="button"
                 onClick={handleShare} 
-                className="flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
+                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
               >
                 <FiShare2 className="w-3.5 h-3.5" /> Invite Partners
               </button>
@@ -134,7 +135,7 @@ const ReferProviders = () => {
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Join ${companyName} as a partner with code: ${details?.referralCode} at ${referralLink}`)}`} 
                 target="_blank" 
                 rel="noreferrer" 
-                className="flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-success hover:bg-success/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
+                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-success hover:bg-success/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
               >
                 <FaWhatsapp className="w-4 h-4" /> WhatsApp Share
               </a>

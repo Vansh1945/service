@@ -5,11 +5,11 @@ import DateRangeFilter from './DateRangeFilter';
 /**
  * Renders a configurable list of filter controls (select, date, dateRange, text/number).
  */
-const FilterBar = ({ fields = [], filters = {}, onChange, className = '' }) => {
+const FilterBar = ({ fields = [], filters = {}, onChange, className = '', children }) => {
   if (!fields || fields.length === 0) return null;
 
   return (
-    <div className={`flex flex-wrap items-end gap-3 ${className}`}>
+    <div className={`grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-3 ${className}`}>
       {fields.map((field) => {
         if (field.type === 'dateRange') {
           return (
@@ -55,6 +55,7 @@ const FilterBar = ({ fields = [], filters = {}, onChange, className = '' }) => {
           </div>
         );
       })}
+      {children}
     </div>
   );
 };

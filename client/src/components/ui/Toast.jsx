@@ -30,6 +30,8 @@ toast.warning = (message, options = {}) => {
   return createToast('warning', message, options);
 };
 
+toast.warn = toast.warning;
+
 toast.info = (message, options = {}) => {
   return createToast('info', message, options);
 };

@@ -45,7 +45,7 @@ const PersonalDetailsTab = ({
                   name="name"
                   value={profileData.name || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
               <div>
@@ -55,7 +55,7 @@ const PersonalDetailsTab = ({
                   name="phone"
                   value={profileData.phone || ''}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 />
               </div>
               <div>
@@ -155,7 +155,7 @@ const PersonalDetailsTab = ({
                     name="experience"
                     value={profileData.experience || ''}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -165,7 +165,7 @@ const PersonalDetailsTab = ({
                     name="serviceArea"
                     value={profileData.serviceArea || ''}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-sm font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none"
                   />
                 </div>
               </div>

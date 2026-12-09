@@ -57,7 +57,7 @@ const GeneralTab = ({
             name="defaultCurrency"
             value={systemSettings.defaultCurrency}
             onChange={handleSystemSettingsChange}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="INR">INR (₹) - Indian Rupee</option>
             <option value="USD">USD ($) - US Dollar</option>
@@ -72,7 +72,7 @@ const GeneralTab = ({
             name="timezone"
             value={systemSettings.timezone}
             onChange={handleSystemSettingsChange}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="Asia/Kolkata">Asia/Kolkata (GMT+5:30)</option>
             <option value="UTC">UTC (GMT+0:00)</option>
@@ -87,7 +87,7 @@ const GeneralTab = ({
             name="timeFormat"
             value={systemSettings.timeFormat}
             onChange={handleSystemSettingsChange}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="12h">12-Hour Format (AM/PM)</option>
             <option value="24h">24-Hour Format</option>
@@ -104,7 +104,7 @@ const GeneralTab = ({
             value={systemSettings.address}
             onChange={handleSystemSettingsChange}
             rows="2"
-            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary"
+            className="w-full pl-10 pr-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary text-sm"
             placeholder="Full physical headquarters address"
           />
         </div>

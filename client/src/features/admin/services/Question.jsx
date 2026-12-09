@@ -521,7 +521,7 @@ const AdminQuestions = () => {
                 <div>
                   <label className="block text-secondary mb-2 font-medium">Question Text *</label>
                   <textarea
-                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     rows="4"
                     value={formData.questionText}
                     onChange={(e) => handleChange({ target: { name: 'questionText', value: e.target.value } })}
@@ -545,7 +545,7 @@ const AdminQuestions = () => {
                         />
                         <input
                           type="text"
-                          className="flex-1 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                          className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                           value={option}
                           onChange={(e) => handleOptionChange(index, e.target.value)}
                           required
@@ -580,7 +580,7 @@ const AdminQuestions = () => {
                   <label className="block text-secondary mb-2 font-medium">Category *</label>
                   <select
                     name="category"
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     value={formData.category}
                     onChange={handleChange}
                     required
@@ -670,7 +670,7 @@ const AdminQuestions = () => {
                     <label className="block text-secondary mb-2 font-medium">Category for Bulk Upload *</label>
                     <select
                       name="bulkCategory"
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                       value={bulkCategory}
                       onChange={(e) => setBulkCategory(e.target.value)}
                       required
@@ -711,7 +711,7 @@ const AdminQuestions = () => {
                   </div>
 
                   <textarea
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     rows="6"
                     value={bulkQuestions}
                     onChange={(e) => setBulkQuestions(e.target.value)}
@@ -749,7 +749,7 @@ const AdminQuestions = () => {
                 <div>
                   <label className="block text-secondary mb-1 text-sm font-medium">Category</label>
                   <select
-                    className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     value={filters.category}
                     onChange={(e) => setFilters({ ...filters, category: e.target.value })}
                   >
@@ -765,7 +765,7 @@ const AdminQuestions = () => {
                 <div>
                   <label className="block text-secondary mb-1 text-sm font-medium">Status</label>
                   <select
-                    className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     value={filters.isActive}
                     onChange={(e) => setFilters({ ...filters, isActive: e.target.value })}
                   >
@@ -904,7 +904,7 @@ const AdminQuestions = () => {
                 <div>
                   <label className="block text-secondary mb-2 font-medium">Question Text</label>
                   <textarea
-                    className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     rows="4"
                     value={formData.questionText}
                     onChange={(e) => handleChange({ target: { name: 'questionText', value: e.target.value } })}
@@ -927,7 +927,7 @@ const AdminQuestions = () => {
                         />
                         <input
                           type="text"
-                          className="flex-1 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                          className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                           value={option}
                           onChange={(e) => handleOptionChange(index, e.target.value)}
                           required
@@ -960,7 +960,7 @@ const AdminQuestions = () => {
                   <label className="block text-secondary mb-2 font-medium">Category</label>
                   <select
                     name="category"
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                     value={formData.category}
                     onChange={handleChange}
                     required

@@ -1303,7 +1303,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
               name="effectiveFrom"
               value={form.effectiveFrom || ''}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div>
@@ -1313,7 +1313,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
               name="effectiveUntil"
               value={form.effectiveUntil || ''}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>

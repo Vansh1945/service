@@ -565,7 +565,7 @@ const AdminProfile = () => {
                         placeholder="Full Name"
                         value={registerData.name}
                         onChange={handleRegisterChange}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         disabled={isSubmitting}
                       />
@@ -579,7 +579,7 @@ const AdminProfile = () => {
                         placeholder="Email Address"
                         value={registerData.email}
                         onChange={handleRegisterChange}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         disabled={isSubmitting}
                       />
@@ -593,7 +593,7 @@ const AdminProfile = () => {
                         placeholder="Password"
                         value={registerData.password}
                         onChange={handleRegisterChange}
-                        className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         minLength="6"
                         disabled={isSubmitting}
@@ -616,7 +616,7 @@ const AdminProfile = () => {
                         placeholder="Confirm Password"
                         value={registerData.confirmPassword}
                         onChange={handleRegisterChange}
-                        className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         disabled={isSubmitting}
                       />
@@ -749,7 +749,7 @@ const AdminProfile = () => {
                         placeholder="Full Name"
                         value={editData.name}
                         onChange={handleEditChange}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         disabled={isSubmitting}
                       />
@@ -763,7 +763,7 @@ const AdminProfile = () => {
                         placeholder="Email Address"
                         value={editData.email}
                         onChange={handleEditChange}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         required
                         disabled={isSubmitting}
                       />
@@ -777,7 +777,7 @@ const AdminProfile = () => {
                         placeholder="Current Password (required for changes)"
                         value={editData.currentPassword}
                         onChange={handleEditChange}
-                        className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         disabled={isSubmitting}
                       />
                       <button
@@ -798,7 +798,7 @@ const AdminProfile = () => {
                         placeholder="New Password (optional)"
                         value={editData.newPassword}
                         onChange={handleEditChange}
-                        className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         disabled={isSubmitting}
                       />
                       <button
@@ -819,7 +819,7 @@ const AdminProfile = () => {
                         placeholder="Confirm New Password"
                         value={editData.confirmNewPassword}
                         onChange={handleEditChange}
-                        className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                         disabled={isSubmitting}
                       />
                       <button

@@ -733,7 +733,7 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
                 onChange={handleInputChange}
                 disabled={loading || error}
                 placeholder="Type message..."
-                className="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-white rounded-xl text-xs outline-none transition-all placeholder-gray-400 text-secondary"
+                className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-white rounded-xl text-sm outline-none transition-all placeholder-gray-400 text-secondary"
               />
 
               <button

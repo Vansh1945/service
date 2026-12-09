@@ -950,7 +950,7 @@ const AdminServices = () => {
                         value={formState.title}
                         onChange={handleFormChange}
                         required
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 text-sm"
                         placeholder="e.g. Deep Home Cleaning"
                       />
                     </div>
@@ -973,7 +973,7 @@ const AdminServices = () => {
                       onChange={handleFormChange}
                       required
                       maxLength={150}
-                      className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 h-20"
+                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 h-20 text-sm"
                       placeholder="Summarize the service in a brief sentence for list cards..."
                     />
                     <div className="text-right text-xs text-gray-400 mt-1">
@@ -990,7 +990,7 @@ const AdminServices = () => {
                       value={formState.description}
                       onChange={handleFormChange}
                       required
-                      className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 h-32"
+                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200 h-32 text-sm"
                       placeholder="Describe the service details, what is included, etc..."
                     />
                   </div>
@@ -1013,7 +1013,7 @@ const AdminServices = () => {
                         required
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200"
+                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200 text-sm"
                         placeholder="e.g. 999"
                       />
                     </div>
@@ -1028,7 +1028,7 @@ const AdminServices = () => {
                         onChange={handleFormChange}
                         min="0"
                         step="0.01"
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200"
+                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200 text-sm"
                         placeholder="Discounted price (optional)"
                       />
                     </div>
@@ -1048,7 +1048,7 @@ const AdminServices = () => {
                         min="0.25"
                         max="500"
                         step="0.25"
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200"
+                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200 text-sm"
                         placeholder="Enter duration in hours"
                       />
                     </div>
@@ -1060,7 +1060,7 @@ const AdminServices = () => {
                         name="serviceType"
                         value={formState.serviceType}
                         onChange={handleFormChange}
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200"
+                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-200 text-sm"
                       >
                         <option value="standard">Standard</option>
                         <option value="premium">Premium</option>

@@ -53,6 +53,7 @@ const SearchAndFilterToolbar = ({
   }, [allFields, filters, showActiveChips]);
 
   const hasAnyActive = Boolean(searchValue) || activeChips.length > 0;
+  const inlineClearInFilterBar = primaryFilters.length > 0 && Boolean(onClearAll) && advancedFilters.length === 0 && !actions;
 
   return (
     <div
@@ -78,36 +79,46 @@ const SearchAndFilterToolbar = ({
               fields={primaryFilters}
               filters={filters}
               onChange={onFilterChange}
-            />
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {advancedFilters.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowAdvanced((v) => !v)}
-              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border transition-colors ${
-                showAdvanced
-                  ? 'bg-primary/10 text-primary border-primary/30'
-                  : 'bg-white text-secondary border-neutral-200 hover:bg-neutral-50'
-              }`}
             >
-              {showAdvanced ? (
-                <ChevronUp className="w-3.5 h-3.5" />
-              ) : (
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+              {inlineClearInFilterBar && (
+                <ClearFiltersButton
+                  onClick={onClearAll}
+                  disabled={!hasAnyActive}
+                  className="w-full sm:w-auto justify-center"
+                />
               )}
-              <span>{showAdvanced ? 'Less Filters' : 'More Filters'}</span>
-            </button>
+            </FilterBar>
           )}
-
-          {onClearAll && (
-            <ClearFiltersButton onClick={onClearAll} disabled={!hasAnyActive} />
-          )}
-
-          {actions}
         </div>
+
+        {(advancedFilters.length > 0 || (onClearAll && !inlineClearInFilterBar) || actions) && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {advancedFilters.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border transition-colors ${
+                  showAdvanced
+                    ? 'bg-primary/10 text-primary border-primary/30'
+                    : 'bg-white text-secondary border-neutral-200 hover:bg-neutral-50'
+                }`}
+              >
+                {showAdvanced ? (
+                  <ChevronUp className="w-3.5 h-3.5" />
+                ) : (
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                )}
+                <span>{showAdvanced ? 'Less Filters' : 'More Filters'}</span>
+              </button>
+            )}
+
+            {onClearAll && !inlineClearInFilterBar && (
+              <ClearFiltersButton onClick={onClearAll} disabled={!hasAnyActive} />
+            )}
+
+            {actions}
+          </div>
+        )}
       </div>
 
       <AdvancedFilterPanel

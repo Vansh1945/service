@@ -212,14 +212,6 @@ const updateService = async (req, res, next) => {
             });
         }
 
-        // Check if admin is the creator
-        if (!service.createdBy.equals(req.adminID)) {
-            return res.status(403).json({
-                success: false,
-                message: 'Not authorized to update this service'
-            });
-        }
-
         // Update fields
         Object.keys(updates).forEach(key => {
             service[key] = updates[key];
@@ -279,14 +271,6 @@ const deleteService = async (req, res, next) => {
             });
         }
 
-        // Check if admin is the creator
-        if (!service.createdBy.equals(req.adminID)) {
-            return res.status(403).json({
-                success: false,
-                message: 'Not authorized to delete this service'
-            });
-        }
-
         service.isActive = false;
         await service.save();
 
@@ -308,7 +292,7 @@ const getAllServices = async (req, res, next) => {
     try {
         const { page, limit, search, category } = req.query;
 
-        let query = { createdBy: req.adminID, isDeleted: { $ne: true } };
+        let query = { isDeleted: { $ne: true } };
 
         if (search) {
             query.$text = { $search: search };
@@ -359,14 +343,6 @@ const getServiceById = async (req, res, next) => {
             return res.status(404).json({
                 success: false,
                 message: 'Service not found'
-            });
-        }
-
-        // Check if admin is the creator
-        if (service.createdBy._id.toString() !== req.adminID.toString()) {
-            return res.status(403).json({
-                success: false,
-                message: 'Not authorized to view this service'
             });
         }
 
@@ -927,7 +903,7 @@ const downloadServiceTemplate = async (req, res, next) => {
 // Export services to Excel (Admin only) - Including Images
 const exportServicesToExcel = async (req, res, next) => {
     try {
-        const services = await Service.find({ createdBy: req.adminID })
+        const services = await Service.find({ isDeleted: { $ne: true } })
             .sort({ createdAt: -1 })
             .lean();
 
@@ -1009,7 +985,7 @@ const disableDiscounts = async (req, res, next) => {
             });
         }
 
-        let query = { createdBy: req.adminID };
+        let query = { isDeleted: { $ne: true } };
 
         if (scope === 'category') {
             if (!categoryId) {

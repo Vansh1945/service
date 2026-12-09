@@ -345,6 +345,13 @@ const Calendar = () => {
   const todayBookings = getBookingsForDay(selectedDate);
   const todayJobsCount = todayBookings.length;
   const todayEarnings = todayBookings.reduce((sum, b) => sum + (b.providerEarnings || b.netAmount || 0), 0);
+  const periodEarnings = bookings
+    .filter(b => {
+      const st = b.status?.toLowerCase();
+      return st !== 'cancelled' && st !== 'rejected';
+    })
+    .reduce((sum, b) => sum + (b.providerEarnings || b.netAmount || 0), 0);
+  const periodLabel = view === 'month' ? "Month's Earnings" : view === 'week' ? "Week's Earnings" : "Day's Earnings";
   const emergencyJobsCount = todayBookings.filter(b => b.bookingType === 'emergency').length;
   const upcomingJobsCount = bookings.filter(b => {
     const bDate = new Date(b.date);
@@ -373,7 +380,7 @@ const Calendar = () => {
           icon={FiDollarSign}
           iconBg="bg-success/10"
           iconColor="text-success"
-          subtext="estimated"
+          subtext={view === 'month' ? `estimated • Month: ₹${periodEarnings.toLocaleString('en-IN')}` : 'estimated'}
         />
 
         {/* Emergency Jobs */}
@@ -434,14 +441,23 @@ const Calendar = () => {
         </div>
       </div>
 
-      {/* Date Banner Title */}
-      <div className="mb-4 bg-primary/5 border border-primary/10 rounded-lg py-1.5 px-3 inline-flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-        <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
-          {view === 'month' && getMonthYearString()}
-          {view === 'week' && getWeekRangeString()}
-          {view === 'day' && getDayString()}
-        </span>
+      {/* Date Banner Title & Period Earnings */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-primary/5 border border-primary/10 rounded-lg py-1.5 px-3 inline-flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+          <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
+            {view === 'month' && getMonthYearString()}
+            {view === 'week' && getWeekRangeString()}
+            {view === 'day' && getDayString()}
+          </span>
+        </div>
+
+        <div className="bg-success/10 border border-success/20 rounded-lg py-1.5 px-3 inline-flex items-center gap-1.5">
+          <FiDollarSign className="w-3.5 h-3.5 text-success" />
+          <span className="text-[10px] font-bold text-success uppercase tracking-wider">
+            {periodLabel}: ₹{periodEarnings.toLocaleString('en-IN')}
+          </span>
+        </div>
       </div>
 
       {/* Responsive layout: Grid where Calendar takes 60% and Job List takes 40% on Desktop */}

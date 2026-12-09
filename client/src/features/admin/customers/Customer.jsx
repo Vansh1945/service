@@ -691,7 +691,7 @@ const AdminCustomersDashboard = () => {
                                         type="email"
                                         disabled
                                         value={editForm.email}
-                                        className="w-full px-3 py-2 border border-gray-200 bg-slate-100 text-gray-500 rounded-lg outline-none cursor-not-allowed text-sm"
+                                        className="w-full px-3.5 py-2.5 border border-gray-200 bg-slate-100 text-gray-500 rounded-lg outline-none cursor-not-allowed text-sm"
                                         title="Login ID cannot be modified by administrator"
                                     />
                                 </div>

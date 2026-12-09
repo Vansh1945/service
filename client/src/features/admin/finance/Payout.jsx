@@ -71,7 +71,7 @@ const PayoutModal = ({
                 <label className="block text-sm font-medium mb-1.5">Select Provider *</label>
                 <select
                   required
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer"
                   value={formData.providerId}
                   onChange={e => {
                     const p = providers?.find(pr => pr._id === e.target.value);
@@ -126,7 +126,7 @@ const PayoutModal = ({
                 <label className="block text-sm font-medium mb-1.5">Payout Amount (₹) *</label>
                 <input
                   type="number" step="any" min="0.01" required
-                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm"
                   value={formData.amount}
                   onChange={e => setFormData(p => ({ ...p, amount: e.target.value }))}
                 />
@@ -167,7 +167,7 @@ const PayoutModal = ({
                 <div>
                   <label className="block text-sm font-medium mb-1.5">Payment Method *</label>
                   <select
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer text-slate-800"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer text-slate-800"
                     value={formData.paymentMethod || 'banktransfer'}
                     onChange={e => setFormData(p => ({ ...p, paymentMethod: e.target.value }))}
                   >
@@ -184,23 +184,23 @@ const PayoutModal = ({
 
           <div>
             <label className="block text-sm font-medium mb-1.5">UTR Number {isDirectPayout ? '(optional)' : '*'}</label>
-            <input type="text" required={!isDirectPayout} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm" placeholder="Enter UTR reference" value={formData.utrNo} onChange={e => setFormData(p => ({ ...p, utrNo: e.target.value }))} />
+            <input type="text" required={!isDirectPayout} className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm" placeholder="Enter UTR reference" value={formData.utrNo} onChange={e => setFormData(p => ({ ...p, utrNo: e.target.value }))} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium mb-1.5">Transfer Date *</label>
-              <input type="date" required className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer" value={formData.transferDate} onChange={e => setFormData(p => ({ ...p, transferDate: e.target.value }))} />
+              <input type="date" required className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer" value={formData.transferDate} onChange={e => setFormData(p => ({ ...p, transferDate: e.target.value }))} />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1.5">Transfer Time *</label>
-              <input type="time" required className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer" value={formData.transferTime} onChange={e => setFormData(p => ({ ...p, transferTime: e.target.value }))} />
+              <input type="time" required className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm cursor-pointer" value={formData.transferTime} onChange={e => setFormData(p => ({ ...p, transferTime: e.target.value }))} />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium mb-1.5">Remark / Notes</label>
-            <textarea rows={2} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm resize-none" placeholder="Notes..." value={isDirectPayout ? formData.notes : formData.adminRemark} onChange={e => setFormData(p => ({ ...p, [isDirectPayout ? 'notes' : 'adminRemark']: e.target.value }))} />
+            <textarea rows={2} className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm resize-none" placeholder="Notes..." value={isDirectPayout ? formData.notes : formData.adminRemark} onChange={e => setFormData(p => ({ ...p, [isDirectPayout ? 'notes' : 'adminRemark']: e.target.value }))} />
           </div>
 
           <div className="flex gap-3 pb-2 shrink-0">
@@ -767,7 +767,7 @@ const AdminPayout = () => {
               <div>
                 <label className="block text-sm font-medium text-secondary mb-1.5">Rejection Reason <span className="text-red-400">*</span></label>
                 <textarea required rows={4}
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-400 focus:border-transparent text-sm resize-none"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-400 focus:border-transparent text-sm resize-none"
                   placeholder="Provide a clear reason for rejection…"
                   value={rejectReason}
                   onChange={e => setRejectReason(e.target.value)} />

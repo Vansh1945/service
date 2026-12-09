@@ -204,15 +204,19 @@ const ComposeNotification = () => {
     };
 
     const toggleChannel = (channel) => {
+        const exists = form.channels.includes(channel);
+        if (exists && form.channels.length === 1) {
+            toast.warning('Select at least one delivery channel.');
+            return;
+        }
         setForm(prev => {
-            const exists = prev.channels.includes(channel);
-            if (exists && prev.channels.length === 1) {
-                toast.warn('Select at least one delivery channel.');
+            const prevExists = prev.channels.includes(channel);
+            if (prevExists && prev.channels.length === 1) {
                 return prev;
             }
             return {
                 ...prev,
-                channels: exists ? prev.channels.filter(c => c !== channel) : [...prev.channels, channel]
+                channels: prevExists ? prev.channels.filter(c => c !== channel) : [...prev.channels, channel]
             };
         });
     };
@@ -236,9 +240,16 @@ const ComposeNotification = () => {
             toast.error('Enter title and message before sending a test.');
             return;
         }
-        if (form.channels.includes('email') && !testRecipient.email.trim()) {
-            toast.error('Enter a test email address.');
-            return;
+        if (form.channels.includes('email')) {
+            const email = testRecipient.email.trim();
+            if (!email) {
+                toast.error('Enter a test email address.');
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                toast.error('Enter a valid test email address.');
+                return;
+            }
         }
         if (form.channels.includes('sms') && !testRecipient.phone.trim()) {
             toast.error('Enter a test phone number.');
@@ -254,8 +265,8 @@ const ComposeNotification = () => {
                 ctaText: form.ctaText.trim() || undefined,
                 imageUrl: form.imageUrl || undefined,
                 url: form.url.trim() || '/',
-                testEmail: testRecipient.email.trim() || undefined,
-                testPhone: testRecipient.phone.trim() || undefined,
+                testEmail: form.channels.includes('email') ? testRecipient.email.trim() : undefined,
+                testPhone: form.channels.includes('sms') ? testRecipient.phone.trim() : undefined,
                 smsTemplateId: form.smsTemplateId.trim() || undefined,
                 smsSenderId: form.smsSenderId.trim() || undefined
             });
@@ -356,7 +367,7 @@ const ComposeNotification = () => {
             setBroadcastScope(parsed.broadcastScope);
             toast.success('Draft loaded!');
         } else {
-            toast.warn('No draft found.');
+            toast.warning('No draft found.');
         }
     };
 
@@ -502,7 +513,7 @@ const ComposeNotification = () => {
                                     onChange={handleChange}
                                     placeholder="e.g. Save 20% on AC Servicing this weekend"
                                     maxLength={200}
-                                    className="w-full px-3.5 py-2 border border-blue-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                    className="w-full px-3.5 py-2.5 border border-blue-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                 />
                                 <p className="text-[11px] text-blue-700">Includes automatic unsubscribe footer &amp; excludes unsubscribed users.</p>
                             </div>
@@ -520,7 +531,7 @@ const ComposeNotification = () => {
                                         value={form.smsTemplateId}
                                         onChange={handleChange}
                                         placeholder="DLT Template ID (e.g. 110716...)"
-                                        className="w-full px-3 py-2 border border-amber-200 rounded-lg text-xs bg-white"
+                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-white"
                                     />
                                     <input
                                         type="text"
@@ -529,7 +540,7 @@ const ComposeNotification = () => {
                                         onChange={handleChange}
                                         placeholder="Approved Sender Header (e.g. RAJELC)"
                                         maxLength={20}
-                                        className="w-full px-3 py-2 border border-amber-200 rounded-lg text-xs bg-white"
+                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-white"
                                     />
                                 </div>
                                 <p className="text-[11px] text-amber-800">Promotional SMS only dispatches to recipients with explicit SMS marketing opt-in.</p>
@@ -633,7 +644,7 @@ const ComposeNotification = () => {
                                         placeholder="Enter notification title (e.g. Weekend Special offer! 🎉)"
                                         maxLength={80}
                                         required
-                                        className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-semibold"
+                                        className="w-full pl-3.5 pr-10 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-semibold text-sm"
                                     />
                                     <button
                                         type="button"
@@ -664,7 +675,7 @@ const ComposeNotification = () => {
                                         maxLength={200}
                                         required
                                         rows={3}
-                                        className="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        className="w-full pl-3.5 pr-10 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
                                     />
                                     <button
                                         type="button"
@@ -731,7 +742,7 @@ const ComposeNotification = () => {
                                         value={form.ctaText}
                                         onChange={handleChange}
                                         placeholder="e.g. View Offer"
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
                                     />
                                 </div>
                                 <div>
@@ -744,7 +755,7 @@ const ComposeNotification = () => {
                                         value={form.url}
                                         onChange={handleChange}
                                         placeholder="/customer/services"
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-sm transition-all"
+                                        className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono text-sm transition-all"
                                     />
                                 </div>
                             </div>
@@ -807,7 +818,7 @@ const ComposeNotification = () => {
                                     value={form.city}
                                     onChange={handleChange}
                                     placeholder="e.g. Surat"
-                                    className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm"
+                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm"
                                 />
                             </div>
                             <div>
@@ -818,7 +829,7 @@ const ComposeNotification = () => {
                                     min={0}
                                     value={form.minBookings}
                                     onChange={handleChange}
-                                    className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm"
+                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm"
                                 />
                             </div>
                         </div>
@@ -856,7 +867,7 @@ const ComposeNotification = () => {
                                         onChange={handleChange}
                                         min={new Date().toISOString().slice(0, 16)}
                                         required={isScheduled}
-                                        className="px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm"
+                                        className="px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm"
                                     />
                                     <p className="text-xs text-gray-500 mt-1.5">Automatically broadcast at selected timezone date & time.</p>
                                 </div>

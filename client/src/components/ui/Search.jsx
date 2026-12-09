@@ -43,7 +43,7 @@ const Search = ({
         value={searchTerm}
         onChange={handleChange}
         placeholder={placeholder}
-        className="w-full pl-10 pr-9 py-2 bg-white border border-neutral-200 rounded-xl text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+        className="w-full pl-10 pr-9 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
         {...props}
       />
       {searchTerm && onClear && (

@@ -93,6 +93,7 @@
   <!-- ── Google Tag Manager ── -->
   <script>
     (function (w, d, s, l, i) {
+      if (w.location.hostname === 'localhost' || w.location.hostname === '127.0.0.1' || w.navigator.onLine === false) return;
       if (!i || i.startsWith('%') || i.startsWith('VITE_')) return;
       w[l] = w[l] || [];
       w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
@@ -109,6 +110,7 @@
   <!-- ── Google Analytics (gtag.js) ── -->
   <script>
     (function (id) {
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.navigator.onLine === false) return;
       if (!id || id.startsWith('%') || id.startsWith('VITE_')) return;
       var s = document.createElement('script');
       s.async = true;

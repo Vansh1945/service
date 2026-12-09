@@ -235,9 +235,8 @@ serviceSchema.statics.createService = async function (adminId, serviceData) {
 // Static method for admin to update base price
 serviceSchema.statics.updateBasePrice = async function (adminId, serviceId, newPrice) {
   const service = await this.findById(serviceId);
-
-  if (!service.createdBy.equals(adminId)) {
-    throw new Error('Not authorized to update this service');
+  if (!service) {
+    throw new Error('Service not found');
   }
 
   service.basePrice = newPrice;

@@ -127,7 +127,7 @@ const BroadcastHistory = () => {
 
     const exportToCSV = () => {
         if (history.length === 0) {
-            toast.warn('No records available to export.');
+            toast.warning('No records available to export.');
             return;
         }
         let csvContent = 'data:text/csv;charset=utf-8,';

@@ -614,7 +614,7 @@ const CategoryBanner = () => {
                       name="name"
                       value={newCategory.name}
                       onChange={handleCategoryChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all font-inter"
+                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all font-inter text-sm"
                       placeholder="Enter category name"
                     />
                   </div>
@@ -628,7 +628,7 @@ const CategoryBanner = () => {
                       value={newCategory.description}
                       onChange={handleCategoryChange}
                       rows="3"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all font-inter"
+                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none transition-all font-inter text-sm"
                       placeholder="Enter category description"
                     />
                   </div>

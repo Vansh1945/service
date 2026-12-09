@@ -15,7 +15,7 @@ const FilterDropdown = ({
   id,
 }) => {
   return (
-    <div className={`flex flex-col min-w-[130px] ${className}`}>
+    <div className={`flex flex-col min-w-0 sm:min-w-[130px] ${className}`}>
       {label && (
         <label
           htmlFor={id}

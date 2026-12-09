@@ -33,7 +33,7 @@ const FormField = ({ label, value, onChange, placeholder, type = 'text', textare
           onFocus={onFocus}
           placeholder={placeholder}
           rows={rows}
-          className="w-full p-3 font-mono text-xs border rounded-xl bg-gray-50/50 outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-secondary"
+          className="w-full p-3 font-mono text-sm border rounded-xl bg-gray-50/50 outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-secondary"
         />
       ) : (
         <input
@@ -41,7 +41,7 @@ const FormField = ({ label, value, onChange, placeholder, type = 'text', textare
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-secondary"
+          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all text-secondary"
         />
       )}
     </div>
