@@ -57,7 +57,7 @@ const GeneralTab = ({
             name="defaultCurrency"
             value={systemSettings.defaultCurrency}
             onChange={handleSystemSettingsChange}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface text-sm"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="INR">INR (₹) - Indian Rupee</option>
             <option value="USD">USD ($) - US Dollar</option>
@@ -72,7 +72,7 @@ const GeneralTab = ({
             name="timezone"
             value={systemSettings.timezone}
             onChange={handleSystemSettingsChange}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface text-sm"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="Asia/Kolkata">Asia/Kolkata (GMT+5:30)</option>
             <option value="UTC">UTC (GMT+0:00)</option>
@@ -87,7 +87,7 @@ const GeneralTab = ({
             name="timeFormat"
             value={systemSettings.timeFormat}
             onChange={handleSystemSettingsChange}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface text-sm"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white text-sm"
           >
             <option value="12h">12-Hour Format (AM/PM)</option>
             <option value="24h">24-Hour Format</option>
@@ -196,8 +196,8 @@ const GeneralTab = ({
 
       <div className="border border-gray-200 rounded-2xl p-5 text-center bg-gray-50">
         <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Company Logo</label>
-        {previewLogo && <img src={previewLogo} alt="Company logo preview" loading="lazy" decoding="async" className="mx-auto w-24 h-24 object-contain bg-surface rounded-xl p-1 mb-3" />}
-        <label className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+        {previewLogo && <img src={previewLogo} alt="Company logo preview" loading="lazy" decoding="async" className="mx-auto w-24 h-24 object-contain bg-white rounded-xl p-1 mb-3" />}
+        <label className="inline-flex items-center gap-1.5 bg-primary text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
           <Upload className="w-3.5 h-3.5" /> Select Logo
           <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && setLogoFile(e.target.files[0])} className="hidden" />
         </label>
@@ -205,7 +205,7 @@ const GeneralTab = ({
 
       <div className="border border-gray-200 rounded-2xl p-5 text-center bg-gray-50">
         <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Browser Favicon</label>
-        {previewFavicon && <img src={previewFavicon} alt="Favicon preview" loading="lazy" decoding="async" className="mx-auto w-12 h-12 object-contain bg-surface rounded-lg p-1 mb-3" />}
+        {previewFavicon && <img src={previewFavicon} alt="Favicon preview" loading="lazy" decoding="async" className="mx-auto w-12 h-12 object-contain bg-white rounded-lg p-1 mb-3" />}
         <label className="inline-flex items-center gap-1.5 bg-secondary text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
           <Upload className="w-3.5 h-3.5" /> Select Favicon
           <input type="file" accept="image/*,.ico" onChange={(e) => e.target.files?.[0] && setFaviconFile(e.target.files[0])} className="hidden" />
@@ -214,8 +214,8 @@ const GeneralTab = ({
 
       <div className="border border-gray-200 rounded-2xl p-5 text-center bg-gray-50">
         <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Digital Signature</label>
-        {previewSignature && <img src={previewSignature} alt="Digital signature preview" loading="lazy" decoding="async" className="mx-auto w-24 h-12 object-contain bg-surface rounded-xl p-1 mb-3" />}
-        <label className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
+        {previewSignature && <img src={previewSignature} alt="Digital signature preview" loading="lazy" decoding="async" className="mx-auto w-24 h-12 object-contain bg-white rounded-xl p-1 mb-3" />}
+        <label className="inline-flex items-center gap-1.5 bg-primary text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
           <Upload className="w-3.5 h-3.5" /> Select Signature
           <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && setSignatureFile(e.target.files[0])} className="hidden" />
         </label>
@@ -223,7 +223,7 @@ const GeneralTab = ({
 
       <div className="border border-gray-200 rounded-2xl p-5 text-center bg-gray-50">
         <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Company Seal</label>
-        {previewSeal && <img src={previewSeal} alt="Company seal preview" loading="lazy" decoding="async" className="mx-auto w-16 h-16 object-contain bg-surface rounded-xl p-1 mb-3" />}
+        {previewSeal && <img src={previewSeal} alt="Company seal preview" loading="lazy" decoding="async" className="mx-auto w-16 h-16 object-contain bg-white rounded-xl p-1 mb-3" />}
         <label className="inline-flex items-center gap-1.5 bg-secondary text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer">
           <Upload className="w-3.5 h-3.5" /> Select Seal
           <input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && setSealFile(e.target.files[0])} className="hidden" />

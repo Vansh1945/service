@@ -94,7 +94,7 @@ const ServicesPage = () => {
     };
 
     return (
-        <main className="min-h-screen bg-surface">
+        <main className="min-h-screen bg-white">
             <Helmet>
                 <title>Our Services | {systemSettings.companyName || "Raj Electrical Service"} | Professional Electrical Repair</title>
                 <meta name="description" content={`Explore residential and commercial electrical services in North India. Book ${systemSettings.companyName || "Raj Electrical Service"} for certified house wiring, luxe lighting, panel upgrades, and smart home systems.`} />
@@ -155,7 +155,7 @@ const ServicesPage = () => {
                         >
                             <Link
                                 to="/contact"
-                                className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
+                                className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
                             >
                                 Get Free Quote <ArrowRight className="w-4 h-4" />
                             </Link>
@@ -190,7 +190,7 @@ const ServicesPage = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 viewport={{ once: true }}
-                                className="bg-surface rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col h-full"
+                                className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col h-full"
                             >
                                 <div className="relative h-48 sm:h-52 overflow-hidden">
                                     <img
@@ -226,7 +226,7 @@ const ServicesPage = () => {
 
                                     <button
                                         onClick={() => handleBookNow(service)}
-                                        className="w-full bg-accent text-accent-foreground px-4 py-2.5 rounded-lg font-semibold hover:bg-accent/90 transition-colors flex items-center justify-center gap-2 shadow-md shadow-accent/10 mt-auto"
+                                        className="w-full bg-accent text-white px-4 py-2.5 rounded-lg font-semibold hover:bg-accent/90 transition-colors flex items-center justify-center gap-2 shadow-md shadow-accent/10 mt-auto"
                                     >
                                         Book Now <ArrowRight className="w-4 h-4" />
                                     </button>
@@ -264,7 +264,7 @@ const ServicesPage = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     transition={{ delay: index * 0.1 }}
                                     viewport={{ once: true }}
-                                    className="bg-surface rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
+                                    className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
                                 >
                                     <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
                                         <Icon className="w-6 h-6 text-primary" />
@@ -281,7 +281,7 @@ const ServicesPage = () => {
             {/* ── Supplementary SEO Sections ── */}
 
             {/* Residential & Commercial Support Section */}
-            <section aria-labelledby="support-heading" className="py-16 bg-surface border-t border-gray-100">
+            <section aria-labelledby="support-heading" className="py-16 bg-white border-t border-gray-100">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <span className="text-xs uppercase tracking-[0.2em] font-extrabold text-primary bg-primary/10 px-4 py-1.5 rounded-full">
@@ -405,7 +405,7 @@ const ServicesPage = () => {
                         <div className="flex flex-col sm:flex-row gap-4 justify-center">
                             <a
                                 href={`tel:${phoneNumber}`}
-                                className="inline-flex items-center justify-center gap-2 bg-surface text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                                className="inline-flex items-center justify-center gap-2 bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
                             >
                                 <Phone className="w-4 h-4" />
                                 Call Now

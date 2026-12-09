@@ -413,14 +413,14 @@ const ComposeNotification = () => {
                     <button
                         type="button"
                         onClick={handleLoadDraft}
-                        className="bg-surface border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all"
+                        className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all"
                     >
                         Load Draft
                     </button>
                     <button
                         type="button"
                         onClick={handleSaveDraft}
-                        className="bg-surface border border-gray-355 text-gray-850 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm"
+                        className="bg-white border border-gray-400 text-gray-800 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm"
                     >
                         Save Draft
                     </button>
@@ -430,7 +430,7 @@ const ComposeNotification = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
                 {/* Left Column: Form */}
                 <div className="lg:col-span-2 space-y-6">
-                    <form onSubmit={handleSubmit} className="bg-surface rounded-2xl shadow-sm border border-gray-200 p-5 md:p-6 space-y-6">
+                    <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 md:p-6 space-y-6">
                         {/* Title & Type */}
                         <div>
                             <h2 className="text-lg font-bold text-gray-900 pb-3 border-b border-gray-100 flex items-center gap-2">
@@ -461,7 +461,7 @@ const ComposeNotification = () => {
                                 <select
                                     onChange={handleTemplateSelect}
                                     defaultValue=""
-                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-surface focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                 >
                                     <option value="">-- Select a template (optional) --</option>
                                     {templates.map(t => (
@@ -489,7 +489,7 @@ const ComposeNotification = () => {
                                             onClick={() => toggleChannel(ch.value)}
                                             className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${active
                                                 ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
-                                                : 'border-gray-200 bg-surface text-gray-600 hover:bg-gray-50'
+                                                : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                                                 }`}
                                         >
                                             <Icon size={14} />
@@ -513,7 +513,7 @@ const ComposeNotification = () => {
                                     onChange={handleChange}
                                     placeholder="e.g. Save 20% on AC Servicing this weekend"
                                     maxLength={200}
-                                    className="w-full px-3.5 py-2.5 border border-blue-200 rounded-lg text-sm bg-surface focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                    className="w-full px-3.5 py-2.5 border border-blue-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                 />
                                 <p className="text-[11px] text-blue-700">Includes automatic unsubscribe footer &amp; excludes unsubscribed users.</p>
                             </div>
@@ -531,7 +531,7 @@ const ComposeNotification = () => {
                                         value={form.smsTemplateId}
                                         onChange={handleChange}
                                         placeholder="DLT Template ID (e.g. 110716...)"
-                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-surface"
+                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-white"
                                     />
                                     <input
                                         type="text"
@@ -540,7 +540,7 @@ const ComposeNotification = () => {
                                         onChange={handleChange}
                                         placeholder="Approved Sender Header (e.g. RAJELC)"
                                         maxLength={20}
-                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-surface"
+                                        className="w-full px-3.5 py-2.5 border border-amber-200 rounded-lg text-sm bg-white"
                                     />
                                 </div>
                                 <p className="text-[11px] text-amber-800">Promotional SMS only dispatches to recipients with explicit SMS marketing opt-in.</p>
@@ -560,7 +560,7 @@ const ComposeNotification = () => {
                                         onClick={() => setForm(prev => ({ ...prev, audience: opt.value }))}
                                         className={`py-2.5 px-3 rounded-xl border text-left transition-all duration-200 flex items-center gap-2.5 ${form.audience === opt.value
                                             ? 'border-primary bg-primary/10 text-primary shadow-xs ring-1 ring-primary/30'
-                                            : 'border-gray-200 bg-surface text-gray-700 hover:bg-gray-50'
+                                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                                             }`}
                                     >
                                         <span className="text-lg shrink-0">{opt.icon}</span>
@@ -592,8 +592,8 @@ const ComposeNotification = () => {
                                                 onClick={() => setForm(prev => ({ ...prev, providerStatus: opt.value }))}
                                                 className={`py-1.5 px-3 text-xs font-bold rounded-lg border flex items-center justify-center gap-1.5 transition-all ${
                                                     form.providerStatus === opt.value
-                                                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                                                        : 'bg-surface text-gray-700 border-gray-200 hover:bg-gray-50'
+                                                        ? 'bg-primary text-white border-primary shadow-xs'
+                                                        : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                                                 }`}
                                             >
                                                 <span className="text-xs">{opt.icon}</span>
@@ -607,7 +607,7 @@ const ComposeNotification = () => {
 
                         {/* Priority Selector */}
                         <div>
-                            <label className="block text-sm font-semibold text-gray-750 mb-2">Notification Priority</label>
+                            <label className="block text-sm font-semibold text-gray-700 mb-2">Notification Priority</label>
                             <div className="grid grid-cols-4 gap-2">
                                 {['low', 'normal', 'high', 'critical'].map(prio => (
                                     <button
@@ -617,9 +617,9 @@ const ComposeNotification = () => {
                                         className={`py-2 px-3 text-xs font-bold rounded-lg border uppercase tracking-wider transition-all ${form.priority === prio
                                             ? prio === 'critical' ? 'bg-red-600 border-red-600 text-white shadow-md' :
                                               prio === 'high' ? 'bg-orange-500 border-orange-500 text-white shadow-md' :
-                                              prio === 'normal' ? 'bg-primary border-primary text-primary-foreground shadow-md' :
+                                              prio === 'normal' ? 'bg-primary border-primary text-white shadow-md' :
                                               'bg-gray-600 border-gray-600 text-white shadow-md'
-                                            : 'bg-surface border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                                             }`}
                                     >
                                         {prio}
@@ -632,7 +632,7 @@ const ComposeNotification = () => {
                         <div className="space-y-4">
                             {/* Title input */}
                             <div className="relative">
-                                <label className="block text-sm font-semibold text-gray-755 mb-1.5 flex items-center gap-2">
+                                <label className="block text-sm font-semibold text-gray-800 mb-1.5 flex items-center gap-2">
                                     <FiMessageSquare className="text-gray-400" /> Title *
                                 </label>
                                 <div className="relative">
@@ -655,7 +655,7 @@ const ComposeNotification = () => {
                                     </button>
                                 </div>
                                 {showPicker === 'title' && (
-                                    <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-surface">
+                                    <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-white">
                                         <Suspense fallback={<div className="p-4 text-xs text-gray-500">Loading emoji picker...</div>}>
                                             <EmojiPicker onEmojiClick={handleEmojiClick} skinTonesDisabled width={300} height={350} />
                                         </Suspense>
@@ -665,7 +665,7 @@ const ComposeNotification = () => {
 
                             {/* Body input */}
                             <div className="relative">
-                                <label className="block text-sm font-semibold text-gray-755 mb-1.5">Message Body *</label>
+                                <label className="block text-sm font-semibold text-gray-800 mb-1.5">Message Body *</label>
                                 <div className="relative">
                                     <textarea
                                         name="body"
@@ -686,7 +686,7 @@ const ComposeNotification = () => {
                                     </button>
                                 </div>
                                 {showPicker === 'body' && (
-                                    <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-surface">
+                                    <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-white">
                                         <Suspense fallback={<div className="p-4 text-xs text-gray-500">Loading emoji picker...</div>}>
                                             <EmojiPicker onEmojiClick={handleEmojiClick} skinTonesDisabled width={300} height={350} />
                                         </Suspense>
@@ -735,7 +735,7 @@ const ComposeNotification = () => {
                             {/* CTA Button Text */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-755 mb-1.5">CTA Button Text</label>
+                                    <label className="block text-sm font-semibold text-gray-800 mb-1.5">CTA Button Text</label>
                                     <input
                                         type="text"
                                         name="ctaText"
@@ -746,7 +746,7 @@ const ComposeNotification = () => {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-semibold text-gray-755 mb-1.5 flex items-center gap-2">
+                                    <label className="block text-sm font-semibold text-gray-800 mb-1.5 flex items-center gap-2">
                                         <FiLink className="text-gray-400" /> CTA URL/Route
                                     </label>
                                     <input
@@ -790,7 +790,7 @@ const ComposeNotification = () => {
                                     }}
                                     className={`flex-1 py-3 px-4 rounded-xl font-bold border-2 transition-all duration-200 ${broadcastScope === 'global'
                                         ? 'border-primary bg-primary/5 text-primary'
-                                        : 'border-gray-200 text-gray-650 hover:border-gray-300 bg-surface'
+                                        : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                                         }`}
                                 >
                                     🌐 Global Broadcast
@@ -800,7 +800,7 @@ const ComposeNotification = () => {
                                     onClick={() => setBroadcastScope('zone_specific')}
                                     className={`flex-1 py-3 px-4 rounded-xl font-bold border-2 transition-all duration-200 ${broadcastScope === 'zone_specific'
                                         ? 'border-primary bg-primary/5 text-primary'
-                                        : 'border-gray-200 text-gray-650 hover:border-gray-300 bg-surface'
+                                        : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                                         }`}
                                 >
                                     📍 Zone-Targeted Broadcast
@@ -907,7 +907,7 @@ const ComposeNotification = () => {
                                         value={testRecipient.email}
                                         onChange={(e) => setTestRecipient(prev => ({ ...prev, email: e.target.value }))}
                                         placeholder="Test email address"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-surface"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white"
                                     />
                                 )}
                                 {form.channels.includes('sms') && (
@@ -916,7 +916,7 @@ const ComposeNotification = () => {
                                         value={testRecipient.phone}
                                         onChange={(e) => setTestRecipient(prev => ({ ...prev, phone: e.target.value }))}
                                         placeholder="Test phone (e.g. +919876543210)"
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-surface"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white"
                                     />
                                 )}
                             </div>
@@ -927,7 +927,7 @@ const ComposeNotification = () => {
                                             key={v}
                                             type="button"
                                             onClick={() => setForm(prev => ({ ...prev, body: `${prev.body} ${v}`.trimStart() }))}
-                                            className="px-2 py-0.5 text-[11px] font-mono bg-surface border border-gray-300 rounded-md hover:border-primary text-gray-700"
+                                            className="px-2 py-0.5 text-[11px] font-mono bg-white border border-gray-300 rounded-md hover:border-primary text-gray-700"
                                         >
                                             + {v}
                                         </button>
@@ -950,7 +950,7 @@ const ComposeNotification = () => {
                             <button
                                 type="submit"
                                 disabled={status === 'loading'}
-                                className="flex-1 bg-primary hover:bg-teal-700 text-primary-foreground font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md disabled:opacity-50"
+                                className="flex-1 bg-primary hover:bg-teal-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md disabled:opacity-50"
                             >
                                 {status === 'loading' ? (
                                     <><FiLoader className="animate-spin" /> Processing...</>
@@ -961,7 +961,7 @@ const ComposeNotification = () => {
                             <button
                                 type="button"
                                 onClick={resetForm}
-                                className="bg-surface border border-gray-300 text-gray-700 font-bold px-6 py-3 rounded-xl hover:bg-gray-50 transition-all"
+                                className="bg-white border border-gray-300 text-gray-700 font-bold px-6 py-3 rounded-xl hover:bg-gray-50 transition-all"
                             >
                                 Reset
                             </button>
@@ -972,7 +972,7 @@ const ComposeNotification = () => {
                 {/* Right Column: Audience Consent Summary & Phone Live Preview */}
                 <div className="space-y-6">
                     {/* Est Card */}
-                    <div className="bg-surface border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3">
+                    <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3">
                         <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Eligible Consented Audience</h3>
                         <div className="flex items-baseline gap-2">
                             {estimating ? (
@@ -996,7 +996,7 @@ const ComposeNotification = () => {
                     </div>
 
                     {/* Live Preview UI */}
-                    <div className="bg-surface rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col items-center">
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col items-center">
                         <h3 className="text-sm font-bold text-gray-800 mb-6 w-full flex items-center gap-2">
                             <FiBell className="text-primary" /> Live Mock Preview
                         </h3>
@@ -1029,7 +1029,7 @@ const ComposeNotification = () => {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-center mb-0.5">
                                             <span className="text-[7px] font-bold text-primary uppercase tracking-tight">SERVICE PLATFORM</span>
-                                            <span className="text-[7px] text-gray-450">now</span>
+                                            <span className="text-[7px] text-gray-400">now</span>
                                         </div>
                                         <div className="text-[10px] font-black text-gray-900 leading-tight truncate">
                                             {form.title || 'Notification Title'}
@@ -1041,7 +1041,7 @@ const ComposeNotification = () => {
                                             <img src={form.imageUrl} className="mt-1.5 w-full h-16 object-cover rounded-lg" alt="Attached Preview" />
                                         )}
                                         {form.ctaText && (
-                                            <div className="mt-2 text-center text-[8px] bg-primary text-primary-foreground py-1 rounded font-bold uppercase tracking-wider">
+                                            <div className="mt-2 text-center text-[8px] bg-primary text-white py-1 rounded font-bold uppercase tracking-wider">
                                                 {form.ctaText}
                                             </div>
                                         )}

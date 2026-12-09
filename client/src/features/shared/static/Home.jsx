@@ -92,7 +92,7 @@ const Home = () => {
             return (
               <div
                 key={idx}
-                className="flex items-center gap-3 bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 min-w-[260px] sm:min-w-[280px] lg:min-w-0 flex-shrink-0 snap-start"
+                className="flex items-center gap-3 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 min-w-[260px] sm:min-w-[280px] lg:min-w-0 flex-shrink-0 snap-start"
               >
                 <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${item.bgColor}`}>
                   <IconComponent className="w-5.5 h-5.5" />
@@ -116,7 +116,7 @@ const Home = () => {
 
 
       {/* Why Choose Us Section */}
-      <section aria-labelledby="why-choose-heading" className="py-8 bg-surface border-t border-gray-100">
+      <section aria-labelledby="why-choose-heading" className="py-8 bg-white border-t border-gray-100">
         <div className="w-full px-3 sm:px-4 lg:px-5">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left Column - Content */}
@@ -189,7 +189,7 @@ const Home = () => {
                 </div>
 
                 {/* Floating Badge 1 - Happy Customers */}
-                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 bg-surface rounded-2xl p-3 shadow-xl border border-gray-100/50 flex flex-col gap-1.5 z-10 animate-fade-in min-w-[120px]">
+                <div className="absolute -left-5 sm:-left-6 top-1/2 -translate-y-1/2 bg-white rounded-2xl p-3 shadow-xl border border-gray-100/50 flex flex-col gap-1.5 z-10 animate-fade-in min-w-[120px]">
                   <div className="flex items-center gap-1">
                     <span className="text-sm font-black text-secondary font-poppins">10,000+</span>
                   </div>
@@ -205,7 +205,7 @@ const Home = () => {
                 </div>
 
                 {/* Floating Badge 2 - Customer Rating */}
-                <div className="absolute -right-3 sm:-right-4 bottom-6 bg-surface rounded-2xl p-3 shadow-xl border border-gray-100/50 flex flex-col gap-1 z-10 animate-fade-in min-w-[110px]">
+                <div className="absolute -right-3 sm:-right-4 bottom-6 bg-white rounded-2xl p-3 shadow-xl border border-gray-100/50 flex flex-col gap-1 z-10 animate-fade-in min-w-[110px]">
                   <span className="text-sm font-black text-secondary font-poppins">4.8/5</span>
                   <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider">Customer Rating</span>
                   <div className="flex text-amber-500 gap-0.5">

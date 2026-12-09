@@ -2,7 +2,7 @@ import React, { forwardRef, useId } from 'react';
 import FormFieldWrapper from './FormFieldWrapper';
 
 const BASE_INPUT_CLASSES =
-  'w-full h-10 bg-surface border border-neutral-200 rounded-lg text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed read-only:bg-neutral-50 read-only:text-neutral-600 transition-colors';
+  'w-full h-10 bg-white border border-neutral-200 rounded-lg text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed read-only:bg-neutral-50 read-only:text-neutral-600 transition-colors';
 
 /**
  * Reusable text input field with prefix/suffix icon support, label, helper text, and validation error.

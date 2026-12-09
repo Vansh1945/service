@@ -161,7 +161,7 @@ const BookingTab = ({ systemSettings, handleNestedChange }) => {
           <select
             value={systemSettings.bookingSettings.qrExpiryMinutes || 10}
             onChange={(e) => handleNestedChange('bookingSettings', 'qrExpiryMinutes', Number(e.target.value))}
-            className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-secondary focus:outline-none focus:border-primary focus:bg-surface transition-all shadow-xs"
+            className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-secondary focus:outline-none focus:border-primary focus:bg-white transition-all shadow-xs"
           >
             <option value={5}>5 Minutes</option>
             <option value={10}>10 Minutes (Default)</option>
@@ -176,7 +176,7 @@ const BookingTab = ({ systemSettings, handleNestedChange }) => {
           <select
             value={systemSettings.bookingSettings.bookingMode || 'hybrid'}
             onChange={(e) => handleNestedChange('bookingSettings', 'bookingMode', e.target.value)}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
           >
             <option value="flexible">Flexible</option>
             <option value="slot-based">Slot Based</option>
@@ -239,7 +239,7 @@ const BookingTab = ({ systemSettings, handleNestedChange }) => {
           <select
             value={systemSettings.bookingSettings?.emergencyResponseTime || 60}
             onChange={(e) => handleNestedChange('bookingSettings', 'emergencyResponseTime', Number(e.target.value))}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
           >
             <option value={30}>30 sec</option>
             <option value={60}>60 sec</option>
@@ -254,7 +254,7 @@ const BookingTab = ({ systemSettings, handleNestedChange }) => {
           <select
             value={systemSettings.bookingSettings?.adminResponseTime || 30}
             onChange={(e) => handleNestedChange('bookingSettings', 'adminResponseTime', Number(e.target.value))}
-            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+            className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
           >
             <option value={10}>10 min</option>
             <option value={30}>30 min</option>

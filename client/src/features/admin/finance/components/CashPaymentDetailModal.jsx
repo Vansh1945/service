@@ -25,7 +25,7 @@ const InfoRow = ({ label, value, mono = false, badge, onClick }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', children }) => (
-  <div className="bg-surface rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
+  <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
     <div className="px-4 py-3 border-b border-neutral-100 flex items-center gap-2 bg-neutral-50/60">
       {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
       <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider">{title}</h3>
@@ -102,7 +102,7 @@ const CashPaymentDetailModal = ({ isOpen, onClose, entityData, transactionId }) 
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onClick={onClose}>
-      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
+      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
         
         {/* Light Header */}
         <div className="bg-neutral-50 px-5 py-3.5 flex items-center justify-between border-b border-neutral-200">
@@ -124,17 +124,17 @@ const CashPaymentDetailModal = ({ isOpen, onClose, entityData, transactionId }) 
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button onClick={fetchDetail} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Refresh">
+            <button onClick={fetchDetail} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Refresh">
               <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button onClick={onClose} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
+            <button onClick={onClose} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
               <FiX className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Tabs Bar */}
-        <div className="bg-surface border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="bg-white border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
           {tabs.map(t => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -263,7 +263,7 @@ const CashPaymentDetailModal = ({ isOpen, onClose, entityData, transactionId }) 
         </div>
 
         {/* Footer */}
-        <div className="bg-surface border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500">
+        <div className="bg-white border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500">
           <span>Cash Collection Module • Safe Audit Logging Enabled</span>
           <button onClick={onClose} className="px-4 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold cursor-pointer">
             Close Details

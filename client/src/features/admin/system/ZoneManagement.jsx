@@ -265,7 +265,7 @@ const getProviderMarkerIcon = (status) => {
     className: 'bg-transparent',
     html: `
       <div class="relative flex items-center justify-center">
-        <div class="w-6 h-6 rounded-full bg-surface border-2 flex items-center justify-center shadow-md" style="border-color: ${color};">
+        <div class="w-6 h-6 rounded-full bg-white border-2 flex items-center justify-center shadow-md" style="border-color: ${color};">
           <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${color};"></span>
         </div>
       </div>
@@ -618,7 +618,7 @@ const ZoneManagement = () => {
         <div className="grid grid-cols-2 gap-2 border-t border-primary/10 pt-3 mt-1 text-[10px] font-bold uppercase tracking-wider">
           <button
             onClick={() => { navigate(`/admin/coupons?prefillZone=${zone.id}`); }}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-primary-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white"
             title="Create Coupon"
           >
             <Ticket className="h-3.5 w-3.5" />
@@ -634,7 +634,7 @@ const ZoneManagement = () => {
           </button>
           <button
             onClick={() => { navigate(`/admin/surge?prefillZone=${zone.id}`); }}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent/10 text-accent transition-all hover:bg-accent hover:text-accent-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent/10 text-accent transition-all hover:bg-accent hover:text-white"
             title="Add Surge Charge"
           >
             <Zap className="h-3.5 w-3.5" />
@@ -642,7 +642,7 @@ const ZoneManagement = () => {
           </button>
           <button
             onClick={() => handleOpenAnalytics(zone.id)}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-primary-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white"
             title="View Zone Stats"
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -1265,12 +1265,12 @@ const ZoneManagement = () => {
   }, [bookings]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-150px)] text-gray-850 font-sans relative overflow-hidden overflow-x-hidden">
+    <div className="flex flex-col h-[calc(100vh-150px)] text-gray-800 font-sans relative overflow-hidden overflow-x-hidden">
       {/* Mobile view Tab Selectors */}
       <div className="flex lg:hidden bg-gray-100 p-1.5 rounded-xl mb-4 shrink-0 shadow-sm border border-gray-200">
         <button
           onClick={() => setActiveTab('list')}
-          className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${activeTab === 'list' ? 'bg-primary text-primary-foreground shadow-sm font-extrabold' : 'text-gray-500 hover:text-gray-900'
+          className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${activeTab === 'list' ? 'bg-primary text-white shadow-sm font-extrabold' : 'text-gray-500 hover:text-gray-900'
             }`}
         >
           Zone List & Details
@@ -1280,7 +1280,7 @@ const ZoneManagement = () => {
             setActiveTab('map');
             if (showToast) showToast('Switch to Map: Tap anywhere to place boundary coordinates.', 'info');
           }}
-          className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${activeTab === 'map' ? 'bg-primary text-primary-foreground shadow-sm font-extrabold' : 'text-gray-500 hover:text-gray-900'
+          className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${activeTab === 'map' ? 'bg-primary text-white shadow-sm font-extrabold' : 'text-gray-500 hover:text-gray-900'
             }`}
         >
           Interactive Map View
@@ -1296,7 +1296,7 @@ const ZoneManagement = () => {
           iconBg="bg-primary/10"
           iconColor="text-primary"
           subtext="Configured Areas"
-          className="border border-gray-250 hover:border-primary/40 shadow-sm"
+          className="border border-gray-200 hover:border-primary/40 shadow-sm"
         />
 
         <StatCard
@@ -1306,7 +1306,7 @@ const ZoneManagement = () => {
           iconBg="bg-teal-50"
           iconColor="text-teal-500"
           subtext="Enforcing Dispatch"
-          className="border border-gray-250 hover:border-primary/40 shadow-sm"
+          className="border border-gray-200 hover:border-primary/40 shadow-sm"
         />
 
         <StatCard
@@ -1316,7 +1316,7 @@ const ZoneManagement = () => {
           iconBg="bg-blue-50"
           iconColor="text-blue-500"
           subtext="Active Providers"
-          className="border border-gray-250 hover:border-primary/40 shadow-sm"
+          className="border border-gray-200 hover:border-primary/40 shadow-sm"
         />
 
         <StatCard
@@ -1326,7 +1326,7 @@ const ZoneManagement = () => {
           iconBg="bg-purple-50"
           iconColor="text-purple-500"
           subtext="Operational Density"
-          className="border border-gray-250 hover:border-primary/40 shadow-sm"
+          className="border border-gray-200 hover:border-primary/40 shadow-sm"
         />
       </div>
 
@@ -1334,7 +1334,7 @@ const ZoneManagement = () => {
       <div className="flex-1 flex flex-col lg:flex-row gap-4 relative min-h-0 overflow-hidden">
         {/* Left Side Sidebar Panel - Controls & Zone lists / Form */}
         <div className={`${sidebarOpen ? 'w-full lg:w-96 lg:shrink-0' : 'w-0 lg:w-0'} ${activeTab === 'list' ? 'flex' : 'hidden lg:flex'
-          } bg-surface border border-gray-200 rounded-2xl flex flex-col min-h-0 overflow-hidden overflow-x-hidden transition-all duration-300 relative z-[2] shadow-sm`}>
+          } bg-white border border-gray-200 rounded-2xl flex flex-col min-h-0 overflow-hidden overflow-x-hidden transition-all duration-300 relative z-[2] shadow-sm`}>
           {showForm ? (
             <div className="flex flex-col h-full overflow-hidden p-4">
               {/* Form Header */}
@@ -1378,13 +1378,13 @@ const ZoneManagement = () => {
                       placeholder="e.g. 144001 or Model Town Jalandhar"
                       value={geoQuery}
                       onChange={(e) => setGeoQuery(e.target.value)}
-                      className="flex-1 min-w-0 px-2.5 py-1.5 bg-surface border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary text-slate-900 font-medium placeholder-gray-400"
+                      className="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary text-slate-900 font-medium placeholder-gray-400"
                     />
                     <button
                       type="button"
                       onClick={handleAutoGenerateBoundary}
                       disabled={autoGenerating}
-                      className="px-2.5 py-1.5 bg-primary hover:bg-teal-700 active:scale-95 text-primary-foreground rounded-lg text-[10px] font-bold uppercase tracking-wider disabled:opacity-50 transition-all cursor-pointer shadow-xs shrink-0"
+                      className="px-2.5 py-1.5 bg-primary hover:bg-teal-700 active:scale-95 text-white rounded-lg text-[10px] font-bold uppercase tracking-wider disabled:opacity-50 transition-all cursor-pointer shadow-xs shrink-0"
                     >
                       {autoGenerating ? '...' : 'Generate'}
                     </button>
@@ -1404,7 +1404,7 @@ const ZoneManagement = () => {
                       value={formData.name}
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                       onBlur={handleZoneNameBlur}
-                      className="w-full px-3 py-1.5 bg-surface border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary text-slate-900 font-semibold"
+                      className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary text-slate-900 font-semibold"
                       required
                     />
                   </div>
@@ -1416,7 +1416,7 @@ const ZoneManagement = () => {
                       placeholder="e.g. Jalandhar"
                       value={formData.city}
                       onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
-                      className="w-full px-3 py-1.5 bg-surface border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold"
+                      className="w-full px-3 py-1.5 bg-white border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold"
                       required
                     />
                   </div>
@@ -1446,7 +1446,7 @@ const ZoneManagement = () => {
                           serviceRadius: defaults.serviceRadius
                         }));
                       }}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
+                      className="w-full px-2.5 py-1.5 bg-white border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
                     >
                       <option value="city">🌆 City (Root Level)</option>
                       <option value="service">🏢 Service Zone</option>
@@ -1461,7 +1461,7 @@ const ZoneManagement = () => {
                       <select
                         value={formData.parentZone}
                         onChange={(e) => setFormData(prev => ({ ...prev, parentZone: e.target.value }))}
-                        className="w-full px-2.5 py-1.5 bg-surface border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
                       >
                         <option value="">Select Parent Zone</option>
                         {parentOptions.map(p => (
@@ -1489,7 +1489,7 @@ const ZoneManagement = () => {
                     <select
                       value={formData.priority}
                       onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
+                      className="w-full px-2.5 py-1.5 bg-white border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
                     >
                       <option value="low">🟢 Low</option>
                       <option value="medium">🟡 Medium</option>
@@ -1505,7 +1505,7 @@ const ZoneManagement = () => {
                       value={formData.zoneLevel === 'city' ? 0 : formData.maxProviders}
                       disabled={formData.zoneLevel === 'city'}
                       onChange={(e) => setFormData(prev => ({ ...prev, maxProviders: e.target.value }))}
-                      className={`w-full px-2.5 py-1.5 bg-surface border border-gray-200 rounded-lg text-xs text-slate-900 placeholder-gray-400 font-semibold ${formData.zoneLevel === 'city' ? 'bg-gray-100 cursor-not-allowed opacity-75' : ''}`}
+                      className={`w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-slate-900 placeholder-gray-400 font-semibold ${formData.zoneLevel === 'city' ? 'bg-gray-100 cursor-not-allowed opacity-75' : ''}`}
                       min="0"
                     />
                   </div>
@@ -1518,7 +1518,7 @@ const ZoneManagement = () => {
                     <select
                       value={formData.status}
                       onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
+                      className="w-full px-2.5 py-1.5 bg-white border border-gray-200 text-slate-900 rounded-lg text-xs outline-none focus:ring-2 focus:ring-primary font-semibold cursor-pointer"
                     >
                       <option value="active">✅ Active</option>
                       <option value="inactive">⏸️ Inactive</option>
@@ -1532,7 +1532,7 @@ const ZoneManagement = () => {
                       placeholder="e.g. 5"
                       value={formData.serviceRadius}
                       onChange={(e) => setFormData(prev => ({ ...prev, serviceRadius: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 bg-surface border border-gray-200 rounded-lg text-xs text-slate-900 placeholder-gray-400 font-semibold"
+                      className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-slate-900 placeholder-gray-400 font-semibold"
                       min="1"
                     />
                   </div>
@@ -1582,7 +1582,7 @@ const ZoneManagement = () => {
                   <button
                     onClick={handleStartDrawing}
                     disabled={isDrawing && !editingZoneId}
-                    className="py-1.5 px-3 bg-primary hover:bg-teal-700 active:scale-95 text-primary-foreground rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center gap-1 transition-all disabled:opacity-50 disabled:pointer-events-none"
+                    className="py-1.5 px-3 bg-primary hover:bg-teal-700 active:scale-95 text-white rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center gap-1 transition-all disabled:opacity-50 disabled:pointer-events-none"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[3]" /> Add Zone
                   </button>
@@ -1594,14 +1594,14 @@ const ZoneManagement = () => {
                     <button
                       type="button"
                       onClick={() => setSidebarTab('list')}
-                      className={`flex-1 py-1.5 text-center rounded-lg transition-all ${sidebarTab === 'list' ? 'bg-surface text-slate-900 shadow-xs font-black' : 'text-gray-500 hover:text-gray-900 font-semibold'}`}
+                      className={`flex-1 py-1.5 text-center rounded-lg transition-all ${sidebarTab === 'list' ? 'bg-white text-slate-900 shadow-xs font-black' : 'text-gray-500 hover:text-gray-900 font-semibold'}`}
                     >
                       List View ({filteredZones.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setSidebarTab('tree')}
-                      className={`flex-1 py-1.5 text-center rounded-lg transition-all ${sidebarTab === 'tree' ? 'bg-surface text-slate-900 shadow-xs font-black' : 'text-gray-500 hover:text-gray-900 font-semibold'}`}
+                      className={`flex-1 py-1.5 text-center rounded-lg transition-all ${sidebarTab === 'tree' ? 'bg-white text-slate-900 shadow-xs font-black' : 'text-gray-500 hover:text-gray-900 font-semibold'}`}
                     >
                       Hierarchy Tree
                     </button>
@@ -1654,7 +1654,7 @@ const ZoneManagement = () => {
               </div>
 
               {/* Scrollable list card representation */}
-              <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-surface">
+              <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-white">
                 {sidebarTab === 'tree' ? (
                   /* Tree View Mode */
                   zoneTree.length === 0 ? (
@@ -1674,8 +1674,8 @@ const ZoneManagement = () => {
                         const renderTreeNode = (node, depth = 0) => {
                           const badge = levelBadge[node.zoneLevel] || levelBadge['city'];
                           return (
-                            <div key={node.id} className={depth > 0 ? "pl-3 ml-2 border-l border-gray-200" : "border border-gray-150 rounded-xl p-2 bg-gray-50/50 mb-2 text-left"}>
-                              <div className="flex items-center justify-between p-2 bg-surface rounded-lg border border-gray-200 shadow-2xs text-[11px] font-bold text-slate-800">
+                            <div key={node.id} className={depth > 0 ? "pl-3 ml-2 border-l border-gray-200" : "border border-gray-100 rounded-xl p-2 bg-gray-50/50 mb-2 text-left"}>
+                              <div className="flex items-center justify-between p-2 bg-white rounded-lg border border-gray-200 shadow-2xs text-[11px] font-bold text-slate-800">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <span className={`${badge.dot} rounded-full ${node.status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
                                   <span className="truncate">{node.name}</span>
@@ -1712,7 +1712,7 @@ const ZoneManagement = () => {
                     return (
                       <div
                         key={zone.id}
-                        className="p-3 bg-surface border border-gray-150 rounded-xl hover:border-primary/40 transition-all flex flex-col space-y-2 shadow-2xs select-none text-left"
+                        className="p-3 bg-white border border-gray-100 rounded-xl hover:border-primary/40 transition-all flex flex-col space-y-2 shadow-2xs select-none text-left"
                       >
                         {/* Header: Status, Title, Level badge, Priority */}
                         <div className="flex justify-between items-center gap-1">
@@ -1743,8 +1743,8 @@ const ZoneManagement = () => {
 
                         {/* Compact Badges Info Line */}
                         <div className="flex items-center flex-wrap gap-1 text-[9px] text-gray-500 font-medium">
-                          <span className="bg-gray-50 px-1.5 py-0.5 rounded border border-gray-150 text-slate-700 font-semibold">{zone.city}</span>
-                          <span className="bg-gray-50 px-1.5 py-0.5 rounded border border-gray-150 text-slate-700 font-semibold">{zone.serviceRadius || 0} KM Radius</span>
+                          <span className="bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 text-slate-700 font-semibold">{zone.city}</span>
+                          <span className="bg-gray-50 px-1.5 py-0.5 rounded border border-gray-100 text-slate-700 font-semibold">{zone.serviceRadius || 0} KM Radius</span>
                           {zone.parentZone && (
                             <span className="bg-teal-50 text-teal-800 px-1.5 py-0.5 rounded border border-teal-200 font-semibold truncate max-w-[100px]">
                               Parent: {zone.parentZone?.name || zone.parentZone}
@@ -1753,12 +1753,12 @@ const ZoneManagement = () => {
                         </div>
 
                         {/* Metrics Counter Bar */}
-                        <div className="grid grid-cols-3 gap-1 bg-slate-50/70 border border-gray-150 rounded-lg p-1.5 text-[9.5px] text-slate-600 text-center">
+                        <div className="grid grid-cols-3 gap-1 bg-slate-50/70 border border-gray-100 rounded-lg p-1.5 text-[9.5px] text-slate-600 text-center">
                           <div>
                             <span className="font-black text-slate-900 block">{zoneStats.providersCount}</span>
                             <span className="text-[8px] text-gray-400 font-medium uppercase">Providers</span>
                           </div>
-                          <div className="border-x border-gray-150">
+                          <div className="border-x border-gray-100">
                             <span className="font-black text-slate-900 block">{zoneStats.customerCount}</span>
                             <span className="text-[8px] text-gray-400 font-medium uppercase">Users</span>
                           </div>
@@ -1815,7 +1815,7 @@ const ZoneManagement = () => {
         {/* Collapsible toggle sidebar helper for mobile view */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-surface border border-gray-250 py-4 px-1 rounded-r-xl text-gray-500 hover:text-gray-900 transition-all hidden lg:block shadow-md"
+          className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white border border-gray-200 py-4 px-1 rounded-r-xl text-gray-500 hover:text-gray-900 transition-all hidden lg:block shadow-md"
         >
           {sidebarOpen ? '◀' : '▶'}
         </button>
@@ -1825,12 +1825,12 @@ const ZoneManagement = () => {
           } bg-gray-100 border border-gray-200 rounded-2xl overflow-hidden relative min-h-[350px] shadow-sm`}>
           {/* Custom Drawing Guidance Box */}
           {isDrawing && (
-            <div className="absolute top-4 left-4 z-[1000] bg-surface border border-amber-500/40 rounded-xl p-3 shadow-xl max-w-xs animate-slide-up">
+            <div className="absolute top-4 left-4 z-[1000] bg-white border border-amber-500/40 rounded-xl p-3 shadow-xl max-w-xs animate-slide-up">
               <div className="flex items-center gap-2 mb-1.5">
                 <AlertTriangle className="w-4 h-4 text-amber-600 animate-bounce" />
                 <h4 className="text-[10px] font-black uppercase text-amber-700 tracking-wider">Boundary Drawing active</h4>
               </div>
-              <p className="text-[9px] text-gray-650 leading-relaxed uppercase tracking-wider font-sans">
+              <p className="text-[9px] text-gray-600 leading-relaxed uppercase tracking-wider font-sans">
                 1. Click anywhere on the map to add coordinate vertices.<br />
                 2. Drag any point to reposition its vertex.<br />
                 3. Click a point vertex directly to delete it.<br />
@@ -2051,7 +2051,7 @@ const ZoneManagement = () => {
       {/* Confirmation Modal Overlay before delete */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-surface border border-gray-200 p-6 rounded-2xl shadow-2xl max-w-sm w-full mx-4 text-center space-y-4">
+          <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-2xl max-w-sm w-full mx-4 text-center space-y-4">
             <div className="p-3 bg-red-100 border border-red-200 rounded-full w-14 h-14 flex items-center justify-center mx-auto text-red-500">
               <AlertTriangle className="w-8 h-8 animate-bounce" />
             </div>
@@ -2070,7 +2070,7 @@ const ZoneManagement = () => {
               </button>
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="py-2.5 bg-gray-100 border border-gray-205 hover:bg-gray-200 text-gray-700 rounded-xl transition-all"
+                className="py-2.5 bg-gray-100 border border-gray-200 hover:bg-gray-200 text-gray-700 rounded-xl transition-all"
               >
                 Keep Active
               </button>
@@ -2084,7 +2084,7 @@ const ZoneManagement = () => {
       {/* Analytics Modal Overlay */}
       {analyticsModal.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-200 p-4 select-text">
-          <div className="bg-surface border border-gray-150 p-4 sm:p-5 rounded-2xl shadow-2xl max-w-3xl w-full mx-auto relative flex flex-col max-h-[85vh]">
+          <div className="bg-white border border-gray-100 p-4 sm:p-5 rounded-2xl shadow-2xl max-w-3xl w-full mx-auto relative flex flex-col max-h-[85vh]">
             <button
               onClick={() => setAnalyticsModal({ open: false, zone: null, loading: false })}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-all"
@@ -2122,7 +2122,7 @@ const ZoneManagement = () => {
                 <div className="flex-1 overflow-y-auto space-y-4 pr-1">
                   {/* Stats Grid */}
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-primary/30 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-primary/30 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Total Bookings</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
@@ -2135,7 +2135,7 @@ const ZoneManagement = () => {
                       <p className="text-[8px] text-gray-400 font-medium text-left">All-time jobs in zone</p>
                     </div>
 
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-blue-200 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-blue-200 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Active Providers</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-blue-50 flex items-center justify-center shrink-0">
@@ -2148,7 +2148,7 @@ const ZoneManagement = () => {
                       <p className="text-[8px] text-gray-400 font-medium text-left">Matched to zone</p>
                     </div>
 
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-purple-200 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-purple-200 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Active Users</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-purple-50 flex items-center justify-center shrink-0">
@@ -2161,7 +2161,7 @@ const ZoneManagement = () => {
                       <p className="text-[8px] text-gray-400 font-medium text-left">Linked accounts</p>
                     </div>
 
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-emerald-200 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-emerald-200 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Commission Generated</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-emerald-50 flex items-center justify-center shrink-0">
@@ -2174,7 +2174,7 @@ const ZoneManagement = () => {
                       <p className="text-[8px] text-gray-400 font-medium text-left">Total commission earned</p>
                     </div>
 
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-amber-200 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-amber-200 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Coupon Usage</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-amber-50 flex items-center justify-center shrink-0">
@@ -2187,7 +2187,7 @@ const ZoneManagement = () => {
                       <p className="text-[8px] text-gray-400 font-medium text-left">Successful redemptions</p>
                     </div>
 
-                    <div className="bg-surface border border-gray-150 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-teal-200 transition-all text-left">
+                    <div className="bg-white border border-gray-100 p-2.5 sm:p-3 rounded-xl hover:shadow-xs hover:border-teal-200 transition-all text-left">
                       <div className="flex justify-between items-center">
                         <span className="text-[9px] font-bold text-gray-500 uppercase tracking-wider">Assignment Success</span>
                         <div className="w-5.5 h-5.5 rounded-md bg-teal-50 flex items-center justify-center shrink-0">
@@ -2214,7 +2214,7 @@ const ZoneManagement = () => {
                         <div className="space-y-1.5 min-h-[160px]">
                           {analyticsModal.zone.linkedProviders && analyticsModal.zone.linkedProviders.length > 0 ? (
                             paginatedProviders.map(provider => (
-                              <div key={provider._id} className="p-2 bg-gray-50/70 border border-gray-150 rounded-xl flex justify-between items-center gap-2 hover:bg-surface hover:border-gray-250 transition-all text-left shadow-2xs">
+                              <div key={provider._id} className="p-2 bg-gray-50/70 border border-gray-100 rounded-xl flex justify-between items-center gap-2 hover:bg-white hover:border-gray-200 transition-all text-left shadow-2xs">
                                 <div className="min-w-0 flex-1 text-left">
                                   <h5 className="text-[11px] font-bold text-slate-900 truncate capitalize text-left">{provider.name}</h5>
                                   <p className="text-[9px] text-gray-500 truncate text-left">{provider.email}</p>
@@ -2257,7 +2257,7 @@ const ZoneManagement = () => {
                         <div className="space-y-1.5 min-h-[160px]">
                           {analyticsModal.zone.linkedUsers && analyticsModal.zone.linkedUsers.length > 0 ? (
                             paginatedUsers.map(user => (
-                              <div key={user._id} className="p-2 bg-gray-50/70 border border-gray-150 rounded-xl flex flex-col hover:bg-surface hover:border-gray-250 transition-all text-left shadow-2xs">
+                              <div key={user._id} className="p-2 bg-gray-50/70 border border-gray-100 rounded-xl flex flex-col hover:bg-white hover:border-gray-200 transition-all text-left shadow-2xs">
                                 <h5 className="text-[11px] font-bold text-slate-900 truncate capitalize text-left">{user.name}</h5>
                                 <p className="text-[9px] text-gray-500 truncate text-left">{user.email}</p>
                                 <p className="text-[9px] text-gray-400 font-medium text-left">{user.phone || 'No phone'}</p>
@@ -2451,7 +2451,7 @@ const HierarchicalZoneSelector = ({
       </label>
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3 py-1.5 border border-gray-250 rounded-lg bg-surface cursor-pointer flex justify-between items-center text-[11px] shadow-sm hover:border-gray-400 transition-all font-semibold"
+        className="w-full px-3 py-1.5 border border-gray-200 rounded-lg bg-white cursor-pointer flex justify-between items-center text-[11px] shadow-sm hover:border-gray-400 transition-all font-semibold"
       >
         <span className="text-gray-700 truncate font-semibold">
           {(selectedZoneIds || []).length === 0 ? 'Select Zones (None)' : `${(selectedZoneIds || []).length} Zones Selected`}
@@ -2460,7 +2460,7 @@ const HierarchicalZoneSelector = ({
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 z-[1000] mt-1 bg-surface border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
+        <div className="absolute left-0 right-0 z-[1000] mt-1 bg-white border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
           <AdminSearchBar
             placeholder="Search by state, city, or micro zone..."
             value={searchQuery}
@@ -2497,7 +2497,7 @@ const HierarchicalZoneSelector = ({
                 <button
                   type="button"
                   onClick={() => onChange(zone)}
-                  className="ml-1 inline-flex items-center justify-center focus:outline-none text-gray-400 hover:text-gray-650"
+                  className="ml-1 inline-flex items-center justify-center focus:outline-none text-gray-400 hover:text-gray-600"
                 >
                   <X className="w-2.5 h-2.5 ml-0.5" />
                 </button>

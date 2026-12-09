@@ -79,7 +79,7 @@ const RazorpayManagementPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-blue-50 text-blue-600 rounded-xl mr-3">
@@ -109,7 +109,7 @@ const RazorpayManagementPage = () => {
       </div>
 
       {/* 14-Column Razorpay Table */}
-      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1300px]">

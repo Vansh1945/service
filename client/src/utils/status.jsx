@@ -48,8 +48,8 @@ export const STATUS_DOMAINS = {
 const DEFAULT_STATUS_META = {
   key: 'unknown',
   label: '--',
-  color: 'bg-surface-muted text-text-secondary border-border',
-  className: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-surface-muted text-text-secondary border-border',
+  color: 'bg-gray-50 text-gray-600 border-gray-200',
+  className: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-gray-50 text-gray-600 border-gray-200',
   group: 'unknown',
   isTerminal: false
 };
@@ -217,7 +217,7 @@ export const DOMAIN_STATUS_MAP = {
     refundcompleted: { label: 'Refund Completed', color: 'bg-success-light text-success border-success/30', group: 'completed', isTerminal: true },
     failed: { label: 'Refund Failed', color: 'bg-danger-light text-danger border-danger/30', group: 'failed', isTerminal: true },
     rejected: { label: 'Refund Rejected', color: 'bg-danger-light text-danger border-danger/30', group: 'rejected', isTerminal: true },
-    cancelled: { label: 'Refund Cancelled', color: 'bg-surface-muted text-text-secondary border-border', group: 'cancelled', isTerminal: true }
+    cancelled: { label: 'Refund Cancelled', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'cancelled', isTerminal: true }
   },
 
   [STATUS_DOMAINS.COMPLAINT]: {
@@ -234,13 +234,13 @@ export const DOMAIN_STATUS_MAP = {
     solved: { label: 'Solved', color: 'bg-success-light text-success border-success/30', group: 'resolved', isTerminal: true },
     rejected: { label: 'Rejected', color: 'bg-danger-light text-danger border-danger/30', group: 'closed', isTerminal: true },
     cancelled: { label: 'Cancelled', color: 'bg-danger-light text-danger border-danger/30', group: 'closed', isTerminal: true },
-    closed: { label: 'Closed', color: 'bg-surface-muted text-text-secondary border-border', group: 'closed', isTerminal: true },
+    closed: { label: 'Closed', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'closed', isTerminal: true },
     reopened: { label: 'Reopened', color: 'bg-warning-light text-accent border-accent/30', group: 'open', isTerminal: false }
   },
 
   [STATUS_DOMAINS.SETTLEMENT]: {
-    pending_settlement: { label: 'Pending Settlement', color: 'bg-surface-muted text-text-secondary border-border', group: 'pending', isTerminal: false },
-    pendingsettlement: { label: 'Pending Settlement', color: 'bg-surface-muted text-text-secondary border-border', group: 'pending', isTerminal: false },
+    pending_settlement: { label: 'Pending Settlement', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'pending', isTerminal: false },
+    pendingsettlement: { label: 'Pending Settlement', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'pending', isTerminal: false },
     settled: { label: 'Settled', color: 'bg-success-light text-success border-success/30', group: 'settled', isTerminal: true },
     partially_settled: { label: 'Partially Settled', color: 'bg-primary/10 text-primary border-primary/20', group: 'pending', isTerminal: false },
     failed: { label: 'Settlement Failed', color: 'bg-danger-light text-danger border-danger/30', group: 'failed', isTerminal: true }
@@ -292,7 +292,7 @@ export const DOMAIN_STATUS_MAP = {
     released: { label: 'Reward Released', color: 'bg-success-light text-success border-success/30', group: 'completed', isTerminal: true },
     rejected: { label: 'Rejected', color: 'bg-danger-light text-danger border-danger/30', group: 'failed', isTerminal: true },
     fraudflagged: { label: 'Fraud Flagged', color: 'bg-danger-light text-danger border-danger/30', group: 'flagged', isTerminal: true },
-    expired: { label: 'Expired', color: 'bg-surface-muted text-text-secondary border-border', group: 'expired', isTerminal: true }
+    expired: { label: 'Expired', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'expired', isTerminal: true }
   },
 
   [STATUS_DOMAINS.ASSIGNMENT]: {
@@ -301,7 +301,7 @@ export const DOMAIN_STATUS_MAP = {
     accepted: { label: 'Accepted', color: 'bg-primary/10 text-primary border-primary/25', group: 'accepted', isTerminal: false },
     declined: { label: 'Declined', color: 'bg-danger-light text-danger border-danger/30', group: 'declined', isTerminal: true },
     rejected: { label: 'Rejected', color: 'bg-danger-light text-danger border-danger/30', group: 'declined', isTerminal: true },
-    expired: { label: 'Timed Out', color: 'bg-surface-muted text-text-secondary border-border', group: 'expired', isTerminal: true }
+    expired: { label: 'Timed Out', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'expired', isTerminal: true }
   },
 
   [STATUS_DOMAINS.DISPUTE]: {
@@ -310,7 +310,7 @@ export const DOMAIN_STATUS_MAP = {
     under_investigation: { label: 'Under Investigation', color: 'bg-info-light text-info border-info/30', group: 'open', isTerminal: false },
     investigating: { label: 'Under Investigation', color: 'bg-info-light text-info border-info/30', group: 'open', isTerminal: false },
     resolved: { label: 'Dispute Resolved', color: 'bg-success-light text-success border-success/30', group: 'resolved', isTerminal: true },
-    dismissed: { label: 'Dismissed', color: 'bg-surface-muted text-text-secondary border-border', group: 'resolved', isTerminal: true }
+    dismissed: { label: 'Dismissed', color: 'bg-gray-50 text-gray-600 border-gray-200', group: 'resolved', isTerminal: true }
   },
 
   [STATUS_DOMAINS.SLA]: {
@@ -382,15 +382,15 @@ const STATUS_COLOR_MAP = {
   pendingdeposit: 'bg-warning-light text-warning border-warning/30',
   not_deposited: 'bg-warning-light text-warning border-warning/30',
   notdeposited: 'bg-warning-light text-warning border-warning/30',
-  pending_settlement: 'bg-surface-muted text-text-secondary border-border',
-  pendingsettlement: 'bg-surface-muted text-text-secondary border-border',
+  pending_settlement: 'bg-gray-50 text-gray-600 border-gray-200',
+  pendingsettlement: 'bg-gray-50 text-gray-600 border-gray-200',
   pending_verify: 'bg-warning-light text-warning border-warning/30',
   pendingverify: 'bg-warning-light text-warning border-warning/30',
   pending_verification: 'bg-warning-light text-warning border-warning/30',
   pending_collection: 'bg-warning-light text-warning border-warning/30',
   pending_reconciliation: 'bg-warning-light text-warning border-warning/30',
-  pending_gateway: 'bg-surface-muted text-text-secondary border-border',
-  queued: 'bg-surface-muted text-text-secondary border-border',
+  pending_gateway: 'bg-gray-50 text-gray-600 border-gray-200',
+  queued: 'bg-gray-50 text-gray-600 border-gray-200',
   unverified: 'bg-warning-light text-warning border-warning/30',
 
   // Warning / Mismatch / Hold statuses
@@ -410,11 +410,11 @@ const STATUS_COLOR_MAP = {
   canceled: 'bg-danger-light text-danger border-danger/30',
   failed: 'bg-danger-light text-danger border-danger/30',
   rejected: 'bg-danger-light text-danger border-danger/30',
-  dismissed: 'bg-surface-muted text-text-secondary border-border',
+  dismissed: 'bg-gray-50 text-gray-600 border-gray-200',
   blocked: 'bg-danger-light text-danger border-danger/30',
   suspended: 'bg-danger-light text-danger border-danger/30',
   noshow: 'bg-danger-light text-danger border-danger/30',
-  expired: 'bg-surface-muted text-text-secondary border-border',
+  expired: 'bg-gray-50 text-gray-600 border-gray-200',
   blacklisted: 'bg-slate-800 text-white border-slate-900',
 };
 
@@ -654,7 +654,7 @@ export const getPriorityBadge = (priority) => {
   if (p === 'urgent') return { label: 'Urgent', color: 'bg-rose-100 text-rose-800 border-rose-300' };
   if (p === 'high') return { label: 'High', color: 'bg-warning-light text-accent border-accent/40' };
   if (p === 'medium') return { label: 'Medium', color: 'bg-info-light text-info border-info/40' };
-  return { label: 'Low', color: 'bg-surface-muted text-text-secondary border-border-strong' };
+  return { label: 'Low', color: 'bg-gray-50 text-gray-600 border-gray-300' };
 };
 
 export const getRiskBadge = (riskLevel) => {
@@ -732,7 +732,7 @@ export const getBookingStatusCfg = (status) => {
   if (!status) return BOOKING_STATUS_CONFIG.pending;
   const key = String(status).trim().toLowerCase().replace(/[^a-z]/g, '');
   return BOOKING_STATUS_CONFIG[key] || {
-    color: 'bg-surface-muted text-text-muted border-border',
+    color: 'bg-gray-50 text-gray-500 border-gray-200',
     bar: 'bg-gray-400',
     icon: AlertCircle,
     label: status ? (String(status).charAt(0).toUpperCase() + String(status).slice(1)) : 'Unknown'

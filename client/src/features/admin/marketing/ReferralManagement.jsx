@@ -190,31 +190,31 @@ const ReferralManagement = () => {
         <div className="flex flex-wrap items-center gap-1.5 mt-4 md:mt-0 bg-gray-100 p-1.5 rounded-xl">
           <button
             onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'overview' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'overview' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
           >
             <FiTrendingUp className="w-3.5 h-3.5" /> Overview
           </button>
           <button
             onClick={() => setActiveTab('provider')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'provider' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'provider' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
           >
             <FiUserCheck className="w-3.5 h-3.5" /> Provider Referral
           </button>
           <button
             onClick={() => setActiveTab('customer')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'customer' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'customer' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
           >
             <FiUsers className="w-3.5 h-3.5" /> Customer Referral
           </button>
           <button
             onClick={() => setActiveTab('fraud')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'fraud' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'fraud' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
           >
             <FiAlertTriangle className="w-3.5 h-3.5" /> Fraud &amp; Risk
           </button>
           <button
             onClick={() => setActiveTab('ledger')}
-            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'ledger' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg transition ${activeTab === 'ledger' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'}`}
           >
             <FiList className="w-3.5 h-3.5" /> Reward Ledger
           </button>
@@ -264,7 +264,7 @@ const ReferralManagement = () => {
               {/* Separate Financial Summaries */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Provider Referral Financial Summary */}
-                <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                   <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
                     <FiUserCheck className="w-5 h-5 text-primary" />
                     <h3 className="text-base font-bold text-secondary font-poppins">Provider Referral Financial Summary</h3>
@@ -290,7 +290,7 @@ const ReferralManagement = () => {
                 </div>
 
                 {/* Customer Referral Financial Summary */}
-                <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                   <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
                     <FiUsers className="w-5 h-5 text-accent" />
                     <h3 className="text-base font-bold text-secondary font-poppins">Customer Referral Financial Summary</h3>
@@ -323,7 +323,7 @@ const ReferralManagement = () => {
             <div className="space-y-8 animate-fade-in">
               {/* Sub-section: Milestones */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                   <h3 className="text-base font-bold text-secondary mb-4 font-poppins">Add Provider Milestone Rule</h3>
                   <form onSubmit={handleAddMilestone} className="space-y-4">
                     <div>
@@ -363,7 +363,7 @@ const ReferralManagement = () => {
                   </form>
                 </div>
 
-                <div className="lg:col-span-2 bg-surface p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
                   <h3 className="text-base font-bold text-secondary mb-4 font-poppins">Provider Milestone Performance Rules</h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
@@ -399,7 +399,7 @@ const ReferralManagement = () => {
               </div>
 
               {/* Sub-section: Provider Referrals Table */}
-              <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                 <h3 className="text-base font-bold text-secondary font-poppins">Referred Providers List</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
@@ -467,7 +467,7 @@ const ReferralManagement = () => {
           {/* ==================== 3. CUSTOMER REFERRAL TAB ==================== */}
           {activeTab === 'customer' && (
             <div className="space-y-8 animate-fade-in">
-              <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
                 <h3 className="text-base font-bold text-secondary font-poppins">Customer Referrals List</h3>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">
@@ -538,7 +538,7 @@ const ReferralManagement = () => {
 
           {/* ==================== 4. FRAUD & RISK TAB ==================== */}
           {activeTab === 'fraud' && (
-            <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 animate-fade-in">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                 <h3 className="text-base font-bold text-secondary font-poppins flex items-center gap-2">
                   <FiAlertTriangle className="text-red-500" /> Fraud Flags &amp; Suspicious Referrals
@@ -552,7 +552,7 @@ const ReferralManagement = () => {
                     <select
                       value={fraudProgramFilter}
                       onChange={(e) => setFraudProgramFilter(e.target.value)}
-                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-surface font-medium"
+                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                     >
                       <option value="all">All Programs</option>
                       <option value="provider">Provider Referral</option>
@@ -564,7 +564,7 @@ const ReferralManagement = () => {
                     <select
                       value={fraudRoleFilter}
                       onChange={(e) => setFraudRoleFilter(e.target.value)}
-                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-surface font-medium"
+                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                     >
                       <option value="all">All Roles</option>
                       <option value="provider">Provider</option>
@@ -647,7 +647,7 @@ const ReferralManagement = () => {
 
           {/* ==================== 5. REWARD LEDGER TAB ==================== */}
           {activeTab === 'ledger' && (
-            <div className="bg-surface p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 animate-fade-in">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 animate-fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
                 <h3 className="text-base font-bold text-secondary font-poppins flex items-center gap-2">
                   <FiList className="text-primary" /> Reward Release Ledger &amp; Audit Logs
@@ -661,7 +661,7 @@ const ReferralManagement = () => {
                     <select
                       value={ledgerProgramFilter}
                       onChange={(e) => setLedgerProgramFilter(e.target.value)}
-                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-surface font-medium"
+                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                     >
                       <option value="all">All Programs</option>
                       <option value="provider">Provider Referral</option>
@@ -673,7 +673,7 @@ const ReferralManagement = () => {
                     <select
                       value={ledgerStatusFilter}
                       onChange={(e) => setLedgerStatusFilter(e.target.value)}
-                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-surface font-medium"
+                      className="border border-gray-200 rounded-lg px-2.5 py-1.5 bg-white font-medium"
                     >
                       <option value="all">All Statuses</option>
                       <option value="released">Released</option>

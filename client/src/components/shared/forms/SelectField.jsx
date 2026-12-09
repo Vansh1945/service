@@ -60,7 +60,7 @@ const SelectField = forwardRef(
               aria-describedby={error ? errorId : helperText ? helperId : undefined}
               className={`w-full h-10 appearance-none ${
                 PrefixIcon ? 'pl-9' : 'pl-3'
-              } pr-9 bg-surface border border-neutral-200 rounded-lg text-sm text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed transition-colors cursor-pointer ${
+              } pr-9 bg-white border border-neutral-200 rounded-lg text-sm text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed transition-colors cursor-pointer ${
                 error ? 'border-danger focus:ring-danger/20 focus:border-danger' : ''
               } ${selectClassName}`}
               {...props}

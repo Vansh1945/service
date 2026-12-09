@@ -66,13 +66,13 @@ const ReferProviders = () => {
 
   if (error) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-12 text-center bg-surface rounded-2xl shadow-sm border border-neutral-100">
+      <div className="max-w-7xl mx-auto px-4 py-12 text-center bg-white rounded-2xl shadow-sm border border-neutral-100">
         <FiAlertCircle className="w-12 h-12 text-danger mx-auto mb-4 animate-pulse" />
         <h2 className="text-lg font-bold text-neutral-800 font-poppins">Failed to load referral details</h2>
         <p className="text-neutral-500 text-xs mt-2 font-medium">{error}</p>
         <button 
           onClick={fetchReferralDetails} 
-          className="mt-4 font-bold text-xs px-5 py-2.5 bg-primary text-primary-foreground rounded-xl shadow-sm hover:scale-[0.98] transition-transform duration-200"
+          className="mt-4 font-bold text-xs px-5 py-2.5 bg-primary text-white rounded-xl shadow-sm hover:scale-[0.98] transition-transform duration-200"
         >
           Retry
         </button>
@@ -82,7 +82,7 @@ const ReferProviders = () => {
 
   if (details && details.paused) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-12 text-center bg-surface rounded-2xl shadow-sm border border-neutral-100">
+      <div className="max-w-7xl mx-auto px-4 py-12 text-center bg-white rounded-2xl shadow-sm border border-neutral-100">
         <FiAlertCircle className="w-12 h-12 text-danger mx-auto mb-4 animate-pulse" />
         <h2 className="text-lg font-bold text-neutral-800 font-poppins">Program Temporarily Paused</h2>
         <p className="text-neutral-500 text-xs mt-2 font-medium">Referral program is temporarily unavailable. Check back later.</p>
@@ -127,7 +127,7 @@ const ReferProviders = () => {
               <button 
                 type="button"
                 onClick={handleShare} 
-                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
+                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-primary hover:bg-primary/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
               >
                 <FiShare2 className="w-3.5 h-3.5" /> Invite Partners
               </button>
@@ -135,7 +135,7 @@ const ReferProviders = () => {
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`Join ${companyName} as a partner with code: ${details?.referralCode} at ${referralLink}`)}`} 
                 target="_blank" 
                 rel="noreferrer" 
-                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-success hover:bg-success/90 text-success-foreground gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
+                className="w-full sm:flex-1 h-10 inline-flex items-center justify-center font-bold rounded-xl text-xs px-4 bg-success hover:bg-success/90 text-white gap-1.5 shadow-sm hover:scale-[0.98] transition-transform duration-200 whitespace-nowrap"
               >
                 <FaWhatsapp className="w-4 h-4" /> WhatsApp Share
               </a>
@@ -205,7 +205,7 @@ const ReferProviders = () => {
 
 
         {/* Credentials */}
-        <div className="bg-surface rounded-2xl p-6 shadow-sm border border-neutral-100 space-y-6 text-left">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-100 space-y-6 text-left">
           <h2 className="text-sm font-bold text-neutral-800 font-poppins">Share Your Referral Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Referral Link */}
@@ -217,7 +217,7 @@ const ReferProviders = () => {
                 </div>
                 <button 
                   onClick={() => handleCopy(referralLink, 'link')}
-                  className={`px-4 h-10 text-xs font-bold rounded-xl transition-all hover:scale-[0.98] shrink-0 ${copiedType === 'link' ? 'bg-success text-success-foreground' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/50'}`}
+                  className={`px-4 h-10 text-xs font-bold rounded-xl transition-all hover:scale-[0.98] shrink-0 ${copiedType === 'link' ? 'bg-success text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/50'}`}
                 >
                   {copiedType === 'link' ? 'Copied!' : 'Copy Link'}
                 </button>
@@ -233,7 +233,7 @@ const ReferProviders = () => {
                 </div>
                 <button 
                   onClick={() => handleCopy(details?.referralCode || '', 'code')}
-                  className={`px-4 h-10 text-xs font-bold rounded-xl transition-all hover:scale-[0.98] shrink-0 ${copiedType === 'code' ? 'bg-success text-success-foreground' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/50'}`}
+                  className={`px-4 h-10 text-xs font-bold rounded-xl transition-all hover:scale-[0.98] shrink-0 ${copiedType === 'code' ? 'bg-success text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200/50'}`}
                 >
                   {copiedType === 'code' ? 'Copied!' : 'Copy Code'}
                 </button>
@@ -243,7 +243,7 @@ const ReferProviders = () => {
         </div>
 
         {/* Program Transparency */}
-        <div className="bg-surface rounded-2xl p-6 shadow-sm border border-neutral-100 space-y-4 text-left">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-100 space-y-4 text-left">
           <h2 className="text-sm font-bold text-neutral-800 font-poppins">Program Details & Transparency</h2>
           
           {/* Desktop Grid */}
@@ -261,7 +261,7 @@ const ReferProviders = () => {
             {rules.map((item, idx) => {
               const isOpen = activeRules === idx;
               return (
-                <div key={idx} className="transition-all bg-surface">
+                <div key={idx} className="transition-all bg-white">
                   <button onClick={() => setActiveRules(isOpen ? null : idx)} className="w-full px-4 py-3 flex items-center justify-between text-left font-bold text-xs text-neutral-700 hover:bg-neutral-100/30 transition-colors">
                     <span className="font-poppins">{item.title}</span>
                     <FiChevronDown className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180 text-primary' : 'text-neutral-400'}`} />
@@ -274,12 +274,12 @@ const ReferProviders = () => {
         </div>
 
         {/* Referral History */}
-        <div className="bg-surface rounded-2xl p-6 shadow-sm border border-neutral-100 text-left space-y-4">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-neutral-100 text-left space-y-4">
           <h2 className="text-sm font-bold text-neutral-800 font-poppins">Referral History</h2>
           
           {(!details?.referrals || details.referrals.length === 0) ? (
-            <div className="text-center py-10 bg-surface rounded-2xl border border-neutral-100 p-6">
-              <FiUsers className="w-10 h-10 mx-auto mb-3 text-neutral-350 stroke-[1.5]" />
+            <div className="text-center py-10 bg-white rounded-2xl border border-neutral-100 p-6">
+              <FiUsers className="w-10 h-10 mx-auto mb-3 text-neutral-300 stroke-[1.5]" />
               <h3 className="font-bold text-xs text-neutral-700 font-poppins">No referred partners yet</h3>
               <p className="text-neutral-500 text-[11px] mt-1">Start inviting partners to earn milestone rewards.</p>
             </div>
@@ -319,7 +319,7 @@ const ReferProviders = () => {
                             <div className="flex flex-wrap gap-1 mt-1.5">
                               {ref.milestones?.map((m, idx) => (
                                 <span key={idx} className={`text-[8px] font-bold px-1.5 py-0.5 rounded ${
-                                  m.rewardStatus === 'released' ? 'bg-success text-success-foreground' :
+                                  m.rewardStatus === 'released' ? 'bg-success text-white' :
                                   m.rewardStatus === 'held' ? 'bg-amber-500 text-white' :
                                   m.rewardStatus === 'pending_settlement' ? 'bg-blue-500 text-white' :
                                   'bg-neutral-100 text-neutral-400'
@@ -339,7 +339,7 @@ const ReferProviders = () => {
                               {isExpired ? 'Expired' : normalizeStatus(ref.status) === 'fraudflagged' ? 'Held' : ref.status === 'released' ? 'Active' : 'Pending'}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-right font-black text-neutral-850">₹{unlockedEarnings}</td>
+                          <td className="py-3.5 px-4 text-right font-black text-neutral-800">₹{unlockedEarnings}</td>
                         </tr>
                       );
                     })}
@@ -389,7 +389,7 @@ const ReferProviders = () => {
                         <div className="flex flex-wrap gap-1 mt-2">
                           {ref.milestones?.map((m, idx) => (
                             <span key={idx} className={`text-[8px] font-bold px-1.5 py-0.5 rounded ${
-                              m.rewardStatus === 'released' ? 'bg-success text-success-foreground' :
+                              m.rewardStatus === 'released' ? 'bg-success text-white' :
                               m.rewardStatus === 'held' ? 'bg-amber-500 text-white' :
                               m.rewardStatus === 'pending_settlement' ? 'bg-blue-500 text-white' :
                               'bg-neutral-100 text-neutral-400'

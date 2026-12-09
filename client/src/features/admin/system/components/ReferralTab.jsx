@@ -68,7 +68,7 @@ const ReferralTab = ({
               <select
                 value={currentMode}
                 onChange={(e) => handleNestedChange('referralSettings', 'rewardCalculationMode', e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
               >
                 <option value="commission">Commission Share (% of platform commission)</option>
                 <option value="fixed">Fixed Cash Payout (Fixed milestone cash amount)</option>
@@ -246,7 +246,7 @@ const ReferralTab = ({
               <select
                 value={customerRef.customerReferrerRewardType || 'CASH'}
                 onChange={(e) => handleNestedChange('referralSettings', 'customerReferrerRewardType', e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
               >
                 <option value="CASH">CASH — Wallet Credit (₹)</option>
                 <option value="COUPON">COUPON — Discount Voucher</option>
@@ -265,7 +265,7 @@ const ReferralTab = ({
 
           {/* If Referrer Reward Type is COUPON */}
           {customerRef.customerReferrerRewardType === 'COUPON' && (
-            <div className="p-4 bg-surface border border-gray-200 rounded-xl space-y-4">
+            <div className="p-4 bg-white border border-gray-200 rounded-xl space-y-4">
               <h6 className="text-xs font-bold text-secondary uppercase font-poppins">Referrer Coupon Configuration</h6>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -273,7 +273,7 @@ const ReferralTab = ({
                   <select
                     value={customerCouponConfig.discountType || 'flat'}
                     onChange={(e) => handleTripleNestedChange && handleTripleNestedChange('referralSettings', 'customerReferrerCouponConfig', 'discountType', e.target.value)}
-                    className="w-full px-3 py-2 text-xs border rounded-lg bg-surface"
+                    className="w-full px-3 py-2 text-xs border rounded-lg bg-white"
                   >
                     <option value="flat">Flat Amount (₹)</option>
                     <option value="percentage">Percentage (%)</option>
@@ -310,7 +310,7 @@ const ReferralTab = ({
               <select
                 value={customerRef.newCustomerRewardTrigger || 'FIRST_COMPLETED_BOOKING'}
                 onChange={(e) => handleNestedChange('referralSettings', 'newCustomerRewardTrigger', e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
               >
                 <option value="FIRST_COMPLETED_BOOKING">FIRST_COMPLETED_BOOKING (Prevents Fake Registrations)</option>
                 <option value="REGISTRATION">REGISTRATION (Upon Signup)</option>
@@ -322,7 +322,7 @@ const ReferralTab = ({
               <select
                 value={customerRef.newCustomerRewardType || 'CASH'}
                 onChange={(e) => handleNestedChange('referralSettings', 'newCustomerRewardType', e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-surface"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all font-inter text-secondary bg-white"
               >
                 <option value="CASH">CASH — Wallet Credit (₹)</option>
                 <option value="COUPON">COUPON — Discount Voucher</option>
@@ -341,7 +341,7 @@ const ReferralTab = ({
 
           {/* If New Customer Reward Type is COUPON */}
           {customerRef.newCustomerRewardType === 'COUPON' && (
-            <div className="p-4 bg-surface border border-gray-200 rounded-xl space-y-4">
+            <div className="p-4 bg-white border border-gray-200 rounded-xl space-y-4">
               <h6 className="text-xs font-bold text-secondary uppercase font-poppins">New Customer Coupon Configuration</h6>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -349,7 +349,7 @@ const ReferralTab = ({
                   <select
                     value={newCustCouponConfig.discountType || 'flat'}
                     onChange={(e) => handleTripleNestedChange && handleTripleNestedChange('referralSettings', 'newCustomerCouponConfig', 'discountType', e.target.value)}
-                    className="w-full px-3 py-2 text-xs border rounded-lg bg-surface"
+                    className="w-full px-3 py-2 text-xs border rounded-lg bg-white"
                   >
                     <option value="flat">Flat Amount (₹)</option>
                     <option value="percentage">Percentage (%)</option>

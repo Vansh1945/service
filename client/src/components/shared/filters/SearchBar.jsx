@@ -74,7 +74,7 @@ const SearchBar = ({
         disabled={disabled}
         autoFocus={autoFocus}
         aria-label={ariaLabel}
-        className="w-full h-10 pl-9 pr-8 bg-surface border border-neutral-200 rounded-lg text-base sm:text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full h-10 pl-9 pr-8 bg-white border border-neutral-200 rounded-lg text-base sm:text-sm text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors"
         {...props}
       />
       <div className="absolute right-2.5 flex items-center">

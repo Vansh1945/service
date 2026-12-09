@@ -49,12 +49,12 @@ const PwaInstallBanner = ({ role = 'customer' }) => {
 
   return (
     <div className="fixed top-2 left-1/2 transform -translate-x-1/2 z-[999] w-[92%] max-w-lg animate-in slide-in-from-top-6 duration-350 ease-out">
-      <div className="relative overflow-hidden bg-white/95 backdrop-blur-md border border-slate-150 rounded-2xl shadow-[0_15px_30px_rgba(0,0,0,0.12)] p-4 pr-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="relative overflow-hidden bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl shadow-[0_15px_30px_rgba(0,0,0,0.12)] p-4 pr-10 flex flex-col sm:flex-row items-center justify-between gap-4">
 
         {/* Close Button */}
         <button
           onClick={handleDismiss}
-          className="absolute top-2.5 right-2.5 p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-655 rounded-full transition-all active:scale-90"
+          className="absolute top-2.5 right-2.5 p-1.5 hover:bg-slate-100 text-slate-400 hover:text-slate-700 rounded-full transition-all active:scale-90"
           aria-label="Dismiss banner"
         >
           <FiX className="w-4 h-4" />

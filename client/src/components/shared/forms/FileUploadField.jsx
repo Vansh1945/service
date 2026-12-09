@@ -54,7 +54,7 @@ const FileUploadField = ({
     >
       <div
         onClick={() => !disabled && inputRef.current?.click()}
-        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 bg-surface border border-dashed rounded-xl transition-colors ${
+        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 bg-white border border-dashed rounded-xl transition-colors ${
           disabled
             ? 'bg-neutral-50 border-neutral-200 cursor-not-allowed opacity-60'
             : 'border-neutral-300 hover:border-primary hover:bg-primary/5 cursor-pointer'

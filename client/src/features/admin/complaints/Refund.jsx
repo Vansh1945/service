@@ -112,7 +112,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-secondary/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-surface w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         <div className="px-6 py-4 bg-secondary text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Plus size={20} className="text-primary" />
@@ -134,7 +134,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
               placeholder="e.g. 64f1a2b3c4d5e6f7a8b9c0d1 or BKG-10294"
               value={bookingId}
               onChange={(e) => setBookingId(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-primary focus:bg-surface outline-none"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-primary focus:bg-white outline-none"
             />
           </div>
 
@@ -168,7 +168,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
                 placeholder={refundType === 'full' ? 'Leave empty for full amount' : 'Enter amount in ₹'}
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-bold text-secondary focus:bg-surface outline-none"
+                className="w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-bold text-secondary focus:bg-white outline-none"
               />
             </div>
           </div>
@@ -219,7 +219,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
               placeholder="e.g. Service quality dispute resolution approved by support manager"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-primary focus:bg-surface outline-none"
+              className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:ring-2 focus:ring-primary focus:bg-white outline-none"
             />
           </div>
 
@@ -232,7 +232,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
               placeholder="Additional internal audit details..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:bg-surface outline-none"
+              className="w-full px-3.5 py-2 bg-gray-50 border border-gray-300 rounded-xl text-xs font-medium focus:bg-white outline-none"
             />
           </div>
 
@@ -243,7 +243,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
             </p>
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-gray-150">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
@@ -254,7 +254,7 @@ const CreateManualRefundModal = ({ onClose, onSuccess }) => {
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-50"
+              className="px-5 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-50"
             >
               {submitting ? 'Processing...' : 'Submit Manual Refund'}
             </button>
@@ -352,11 +352,11 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
 
   return (
     <div className="fixed inset-0 z-50 bg-secondary/70 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="px-6 py-4 bg-gray-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold shadow-xs">
               <DollarSign size={20} />
             </div>
             <div>
@@ -462,27 +462,27 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
                 {booking._id && (
                   <button
                     onClick={() => navigate(`/admin/bookings`)}
-                    className="px-3 py-1.5 bg-surface text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-white text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     View Booking <ArrowUpRight size={12} />
                   </button>
                 )}
                 <button
                   onClick={() => navigate(`/admin/payments`)}
-                  className="px-3 py-1.5 bg-surface text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   View Payment <ArrowUpRight size={12} />
                 </button>
                 <button
                   onClick={() => navigate(`/admin/transactions`)}
-                  className="px-3 py-1.5 bg-surface text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-white text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   View Transaction <ArrowUpRight size={12} />
                 </button>
                 {customer._id && (
                   <button
                     onClick={() => navigate(`/admin/customer-wallets`)}
-                    className="px-3 py-1.5 bg-surface text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-white text-gray-700 hover:bg-gray-50 font-bold rounded-lg border border-gray-300 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     View Customer Wallet <ArrowUpRight size={12} />
                   </button>
@@ -611,7 +611,7 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
                   <select
                     value={decisionType}
                     onChange={e => setDecisionType(e.target.value)}
-                    className="w-full p-2 bg-surface border border-purple-200 rounded-lg font-bold text-purple-950 outline-none"
+                    className="w-full p-2 bg-white border border-purple-200 rounded-lg font-bold text-purple-950 outline-none"
                   >
                     <option value="refund_full">Approve Full Refund (₹{totalAmount})</option>
                     <option value="refund_partial">Approve Partial Refund</option>
@@ -627,7 +627,7 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
                       max={totalAmount}
                       value={refundAmount}
                       onChange={e => setRefundAmount(e.target.value)}
-                      className="w-full p-2 bg-surface border border-purple-200 rounded-lg font-bold text-purple-950 outline-none"
+                      className="w-full p-2 bg-white border border-purple-200 rounded-lg font-bold text-purple-950 outline-none"
                     />
                   </div>
                 )}
@@ -640,7 +640,7 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
                   placeholder="Reason for decision..."
                   value={resolutionNotes}
                   onChange={e => setResolutionNotes(e.target.value)}
-                  className="w-full p-2 bg-surface border border-purple-200 rounded-lg text-xs outline-none"
+                  className="w-full p-2 bg-white border border-purple-200 rounded-lg text-xs outline-none"
                 />
               </div>
 
@@ -657,7 +657,7 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
                   <button
                     onClick={handleApproveAction}
                     disabled={submitting}
-                    className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
+                    className="px-5 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-1 cursor-pointer shadow-xs"
                   >
                     <CheckCircle2 size={14} /> Approve & Execute Refund
                   </button>
@@ -818,7 +818,7 @@ const RefundPage = () => {
   return (
     <div className="p-6 bg-gray-50/50 min-h-screen space-y-6">
       {/* Header Title & Create Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-6 rounded-2xl border border-gray-150 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
         <div>
           <h1 className="text-xl font-extrabold text-secondary flex items-center gap-2">
             <DollarSign className="text-primary" size={24} /> Refund Operations Console
@@ -837,7 +837,7 @@ const RefundPage = () => {
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus size={16} /> Create Manual Refund
           </button>
@@ -846,37 +846,37 @@ const RefundPage = () => {
 
       {/* KPI Overview Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block">Total Refunded</span>
           <span className="text-lg font-black text-secondary">₹{kpiStats.totalRefundAmount || 0}</span>
           <span className="text-[10px] text-gray-400 block">{kpiStats.completedCount || 0} Completed Payouts</span>
         </div>
 
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 block">Pending Approval</span>
           <span className="text-lg font-black text-amber-900">₹{kpiStats.pendingAmount || 0}</span>
           <span className="text-[10px] text-amber-600 block">{kpiStats.pendingCount || 0} Pending Claims</span>
         </div>
 
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-700 block">Gateway Refunds</span>
           <span className="text-lg font-black text-blue-950">₹{kpiStats.gatewayRefundAmount || 0}</span>
           <span className="text-[10px] text-gray-400 block">Razorpay Direct Payouts</span>
         </div>
 
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Wallet Refunds</span>
           <span className="text-lg font-black text-emerald-950">₹{kpiStats.walletRefundAmount || 0}</span>
           <span className="text-[10px] text-gray-400 block">Customer Wallet Credits</span>
         </div>
 
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 block">Auto vs Manual</span>
           <span className="text-lg font-black text-indigo-950">{kpiStats.autoCount || 0} / {kpiStats.manualCount || 0}</span>
           <span className="text-[10px] text-gray-400 block">System / Admin Ratio</span>
         </div>
 
-        <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-1">
+        <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-red-700 block">Failed Payouts</span>
           <span className="text-lg font-black text-red-900">{kpiStats.failedCount || 0}</span>
           <span className="text-[10px] text-red-500 block">Action Required</span>
@@ -884,19 +884,19 @@ const RefundPage = () => {
       </div>
 
       {/* Console Controls & Filters Bar */}
-      <div className="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs space-y-3">
+      <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs space-y-3">
         {/* Navigation Tabs */}
-        <div className="flex items-center justify-between border-b border-gray-150 pb-3">
+        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
           <div className="flex items-center gap-3 text-xs font-bold">
             <button
               onClick={() => { setActiveTab('ledger'); setPagination(p => ({ ...p, page: 1 })); }}
-              className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${activeTab === 'ledger' ? 'bg-primary text-primary-foreground' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${activeTab === 'ledger' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
             >
               Refund Ledger Console
             </button>
             <button
               onClick={() => { setActiveTab('disputes'); setPagination(p => ({ ...p, page: 1 })); }}
-              className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${activeTab === 'disputes' ? 'bg-primary text-primary-foreground' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              className={`px-4 py-2 rounded-xl transition-colors cursor-pointer ${activeTab === 'disputes' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
             >
               Cancellation & Dispute Cases
             </button>
@@ -920,7 +920,7 @@ const RefundPage = () => {
               placeholder="Search Refund ID, Booking ID, Customer, Gateway..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none focus:bg-surface"
+              className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl font-medium outline-none focus:bg-white"
             />
           </div>
 
@@ -963,11 +963,11 @@ const RefundPage = () => {
       </div>
 
       {/* Main Operations Table */}
-      <div className="bg-surface rounded-2xl shadow-xs border border-gray-150 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
         <div className="overflow-x-auto">
           {activeTab === 'ledger' ? (
             <table className="w-full text-left border-collapse">
-              <thead className="bg-gray-50/80 border-b border-gray-150 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+              <thead className="bg-gray-50/80 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-3 py-3">Refund ID</th>
                   <th className="px-3 py-3">Booking ID</th>
@@ -1044,7 +1044,7 @@ const RefundPage = () => {
             </table>
           ) : (
             <table className="w-full text-left border-collapse">
-              <thead className="bg-gray-50/80 border-b border-gray-150 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+              <thead className="bg-gray-50/80 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Booking ID</th>
                   <th className="px-4 py-3">Customer</th>

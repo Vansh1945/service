@@ -208,7 +208,7 @@ const SearchBar = ({ placeholder = "Search services, categories, bookings..." })
             }
           }}
           onKeyDown={handleKeyDown}
-          className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-surface transition-all font-inter text-xs text-secondary placeholder-gray-400"
+          className="w-full pl-10 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-white transition-all font-inter text-xs text-secondary placeholder-gray-400"
         />
         {query && (
           <button
@@ -233,7 +233,7 @@ const SearchBar = ({ placeholder = "Search services, categories, bookings..." })
 
       {/* Suggestions Dropdown */}
       {isOpen && query.trim() && !isBookingsPage && (
-        <div className="absolute left-0 right-0 mt-2 bg-surface border border-gray-200 rounded-2xl shadow-xl z-[999] overflow-hidden max-h-[420px] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-2xl shadow-xl z-[999] overflow-hidden max-h-[420px] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150">
           {totalSuggestionsCount === 0 ? (
             <div className="p-4 text-center text-xs text-gray-500">
               No matching categories, services, or bookings found.

@@ -251,7 +251,7 @@ const PaymentManagementPage = () => {
   return (
     <div className="space-y-5">
       {/* ── Header Banner ──────────────────────────────────────────────── */}
-      <div className="bg-surface p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <span className="px-2.5 py-0.5 bg-success-light text-success font-bold text-[10px] uppercase tracking-wider rounded-md border border-emerald-200">
@@ -292,7 +292,7 @@ const PaymentManagementPage = () => {
           </div>
           <button
             onClick={handleClearUrlFilters}
-            className="flex items-center space-x-1 text-xs text-neutral-500 hover:text-neutral-900 font-bold px-2 py-1 bg-surface border border-neutral-200 rounded-lg shadow-xs hover:bg-neutral-50 cursor-pointer"
+            className="flex items-center space-x-1 text-xs text-neutral-500 hover:text-neutral-900 font-bold px-2 py-1 bg-white border border-neutral-200 rounded-lg shadow-xs hover:bg-neutral-50 cursor-pointer"
           >
             <FiX className="w-3.5 h-3.5" /><span>Clear</span>
           </button>
@@ -300,7 +300,7 @@ const PaymentManagementPage = () => {
       )}
 
       {/* ── Payment Records Table ───────────────────────────────────────── */}
-      <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={12} standalone />
         ) : error ? (

@@ -472,7 +472,7 @@ const LiveTrackingPage = () => {
       className: 'bg-transparent',
       html: `
         <div class="relative flex items-center justify-center">
-          <div class="w-8 h-8 rounded-full bg-surface border-2 flex items-center justify-center shadow-md" style="border-color: ${color}; box-shadow: 0 0 8px ${shadow};">
+          <div class="w-8 h-8 rounded-full bg-white border-2 flex items-center justify-center shadow-md" style="border-color: ${color}; box-shadow: 0 0 8px ${shadow};">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H9a2 2 0 0 0-2 2v7.5M3 16h2"/><circle cx="16.5" cy="16.5" r="2.5"/><circle cx="5.5" cy="16.5" r="2.5"/></svg>
           </div>
           <span class="w-3 h-3 rounded-full absolute -top-0.5 -right-0.5 border-2 border-white ${pulseClass}" style="background-color: ${color};"></span>
@@ -491,7 +491,7 @@ const LiveTrackingPage = () => {
       className: 'bg-transparent',
       html: `
         <div class="relative flex items-center justify-center">
-          <div class="w-8 h-8 rounded-full bg-surface border-2 flex items-center justify-center shadow-md" style="border-color: ${color};">
+          <div class="w-8 h-8 rounded-full bg-white border-2 flex items-center justify-center shadow-md" style="border-color: ${color};">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           </div>
           <span class="w-3.5 h-3.5 rounded-full absolute -top-1 -right-1 border-2 border-white bg-teal-500 flex items-center justify-center text-[7px] text-white font-bold font-sans">${isRepeat ? '⭐' : 'U'}</span>
@@ -694,7 +694,7 @@ const LiveTrackingPage = () => {
         <div className="grid grid-cols-2 gap-2 border-t border-primary/10 pt-3 mt-1 text-[10px] font-bold uppercase tracking-wider">
           <button
             onClick={() => { navigate(`/admin/coupons?prefillZone=${zoneId}`); }}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-primary-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white"
             title="Create Coupon"
           >
             <Ticket className="h-3.5 w-3.5" />
@@ -710,7 +710,7 @@ const LiveTrackingPage = () => {
           </button>
           <button
             onClick={() => { navigate(`/admin/surge?prefillZone=${zoneId}`); }}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent/10 text-accent transition-all hover:bg-accent hover:text-accent-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent/10 text-accent transition-all hover:bg-accent hover:text-white"
             title="Add Surge Charge"
           >
             <Zap className="h-3.5 w-3.5" />
@@ -718,7 +718,7 @@ const LiveTrackingPage = () => {
           </button>
           <button
             onClick={() => { navigate(`/admin/zone-management?analyticsZone=${zoneId}`); }}
-            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-primary-foreground"
+            className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-primary/10 text-primary transition-all hover:bg-primary hover:text-white"
             title="View Zone Stats"
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -830,7 +830,7 @@ const LiveTrackingPage = () => {
   return (
     <div className="flex flex-col h-[calc(100vh-150px)] bg-neutral-50 text-neutral-800 overflow-hidden font-sans select-none rounded-xl border border-neutral-200 shadow-sm">
       {/* Top Telemetry Header Bar */}
-      <div className="bg-surface border-b border-neutral-200 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-[2] shadow-sm">
+      <div className="bg-white border-b border-neutral-200 px-6 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-[2] shadow-sm">
         <div className="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-start">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-primary/10 rounded-lg">
@@ -849,7 +849,7 @@ const LiveTrackingPage = () => {
           <div className="flex items-center gap-1.5 md:hidden shrink-0">
             <button
               onClick={() => navigate('/admin/chat-monitor')}
-              className="p-2 bg-primary text-primary-foreground rounded-lg transition-all active:scale-95 flex items-center justify-center shrink-0"
+              className="p-2 bg-primary text-white rounded-lg transition-all active:scale-95 flex items-center justify-center shrink-0"
               title="Open Chat Monitor"
             >
               <MessageSquare className="w-4 h-4" />
@@ -895,7 +895,7 @@ const LiveTrackingPage = () => {
           </div>
           <button
             onClick={() => navigate('/admin/chat-monitor')}
-            className="hidden md:flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-teal-700 text-primary-foreground rounded-lg font-semibold text-xs transition-all hover:scale-105 active:scale-95 shrink-0"
+            className="hidden md:flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-teal-700 text-white rounded-lg font-semibold text-xs transition-all hover:scale-105 active:scale-95 shrink-0"
             title="Open Chat Monitor"
           >
             <MessageSquare className="w-4 h-4" />
@@ -913,25 +913,25 @@ const LiveTrackingPage = () => {
 
       <div className="flex-1 flex flex-col-reverse lg:flex-row overflow-hidden relative">
         {/* Left Side Sidebar - Telemetry Panel & Dispatch Control */}
-        <div className="w-full lg:w-80 h-[40%] lg:h-full bg-surface border-t lg:border-t-0 lg:border-r border-neutral-200 flex flex-col relative z-10 shrink-0">
+        <div className="w-full lg:w-80 h-[40%] lg:h-full bg-white border-t lg:border-t-0 lg:border-r border-neutral-200 flex flex-col relative z-10 shrink-0">
           <div className="p-4 border-b border-neutral-200 shrink-0">
             {/* Nav Tabs */}
             <div className="flex bg-neutral-100 p-1 rounded-lg border border-neutral-200 mb-3">
               <button
                 onClick={() => { setActiveTab('providers'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'providers' ? 'bg-surface text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
+                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'providers' ? 'bg-white text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
               >
                 Fleet
               </button>
               <button
                 onClick={() => { setActiveTab('bookings'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'bookings' ? 'bg-surface text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
+                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'bookings' ? 'bg-white text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
               >
                 Bookings
               </button>
               <button
                 onClick={() => { setActiveTab('logs'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'logs' ? 'bg-surface text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
+                className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all uppercase tracking-wider ${activeTab === 'logs' ? 'bg-white text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}
               >
                 Logs
               </button>
@@ -952,7 +952,7 @@ const LiveTrackingPage = () => {
             )}
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-surface">
+          <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-white">
             {/* FLEET LIST */}
             {activeTab === 'providers' && (
               filteredProviders.length > 0 ? (
@@ -964,11 +964,11 @@ const LiveTrackingPage = () => {
                     <div
                       key={provider._id}
                       onClick={() => handleFocusProvider(provider)}
-                      className="p-3 bg-surface hover:bg-gray-50 border border-gray-100 hover:border-gray-200 rounded-xl cursor-pointer transition-all flex items-center justify-between group shadow-sm"
+                      className="p-3 bg-white hover:bg-gray-50 border border-gray-100 hover:border-gray-200 rounded-xl cursor-pointer transition-all flex items-center justify-between group shadow-sm"
                     >
                       <div className="flex items-center space-x-3 min-w-0">
                         <div className="relative">
-                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-150 flex items-center justify-center font-black text-sm uppercase text-primary group-hover:bg-gray-200 transition-colors">
+                          <div className="w-9 h-9 rounded-xl bg-gray-100 border border-gray-100 flex items-center justify-center font-black text-sm uppercase text-primary group-hover:bg-gray-200 transition-colors">
                             {provider.name?.charAt(0) || 'P'}
                           </div>
                           <span
@@ -1026,10 +1026,10 @@ const LiveTrackingPage = () => {
                     <div
                       key={booking._id}
                       onClick={() => handleFocusBooking(booking)}
-                      className="p-3 bg-surface hover:bg-gray-50 border border-gray-100 hover:border-gray-200 rounded-xl cursor-pointer transition-all space-y-2 group shadow-sm"
+                      className="p-3 bg-white hover:bg-gray-50 border border-gray-100 hover:border-gray-200 rounded-xl cursor-pointer transition-all space-y-2 group shadow-sm"
                     >
                       <div className="flex justify-between items-center">
-                        <span className="px-2 py-0.5 rounded text-[8px] font-black uppercase bg-gray-100 border border-gray-250 text-primary group-hover:border-primary/30 transition-colors">
+                        <span className="px-2 py-0.5 rounded text-[8px] font-black uppercase bg-gray-100 border border-gray-200 text-primary group-hover:border-primary/30 transition-colors">
                           {booking.status}
                         </span>
                         <span className="text-[8px] font-mono font-extrabold text-gray-400 uppercase">#{booking.bookingId || booking._id?.slice(-8)}</span>
@@ -1038,7 +1038,7 @@ const LiveTrackingPage = () => {
                         <h4 className="text-xs font-black text-gray-800 group-hover:text-primary transition-colors truncate">
                           {booking.services?.[0]?.serviceDetails?.title || booking.services?.[0]?.service?.title || 'Premium Service'}
                         </h4>
-                        <p className="text-[10px] text-gray-550 truncate mt-0.5">Customer: {booking.customer?.name || 'Client'}</p>
+                        <p className="text-[10px] text-gray-500 truncate mt-0.5">Customer: {booking.customer?.name || 'Client'}</p>
                       </div>
                       <div className="flex items-center justify-between text-[8px] text-gray-400 font-extrabold tracking-wider uppercase pt-1 border-t border-gray-100">
                         <span className="flex items-center gap-1">
@@ -1168,7 +1168,7 @@ const LiveTrackingPage = () => {
                 {/* Action Hub Modal */}
                 {legacyZonePopupEnabled && actionHubModal.open && actionHubModal.zone && (
                   <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-md animate-in fade-in duration-200">
-                    <div className="bg-surface dark:bg-slate-800 text-gray-900 dark:text-gray-100 border border-slate-300/50 rounded-2xl shadow-xl max-w-md w-full mx-4 p-6 space-y-4 relative overflow-hidden">
+                    <div className="bg-white dark:bg-slate-800 text-gray-900 dark:text-gray-100 border border-slate-300/50 rounded-2xl shadow-xl max-w-md w-full mx-4 p-6 space-y-4 relative overflow-hidden">
                       {/* Ambient background glow using theme colors */}
                       <div className="absolute -top-20 -left-20 w-48 h-48 bg-primary/20 rounded-full blur-3xl pointer-events-none" />
                       <div className="absolute -bottom-20 -right-20 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />

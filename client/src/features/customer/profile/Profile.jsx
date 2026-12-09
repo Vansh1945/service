@@ -234,7 +234,7 @@ const SavedAddressesSection = ({ profile, onBack }) => {
         (profile.address.city || profile.address.street || profile.address.formattedAddress);
 
     return (
-        <div className="bg-surface rounded-2xl border border-neutral-100 p-5 shadow-sm space-y-4">
+        <div className="bg-white rounded-2xl border border-neutral-100 p-5 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-neutral-100">
                 <div className="flex items-center gap-2.5">
                     {onBack && (
@@ -256,7 +256,7 @@ const SavedAddressesSection = ({ profile, onBack }) => {
                 </div>
                 <button
                     onClick={handleOpenAddModal}
-                    className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-xl shadow-sm hover:bg-primary-dark transition-all self-start sm:self-auto"
+                    className="flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-sm hover:bg-teal-700 transition-all self-start sm:self-auto"
                 >
                     <Plus className="w-4 h-4" /> Add Address
                 </button>
@@ -299,7 +299,7 @@ const SavedAddressesSection = ({ profile, onBack }) => {
                             key={addr._id}
                             className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between space-y-2.5 ${addr.isDefault
                                     ? 'border-primary/40 bg-primary/5 shadow-xs'
-                                    : 'border-neutral-100 bg-surface hover:border-neutral-200'
+                                    : 'border-neutral-100 bg-white hover:border-neutral-200'
                                 }`}
                         >
                             <div>
@@ -466,7 +466,7 @@ const UserProfile = () => {
 
                     {/* Desktop Sidebar Layout */}
                     <div className="hidden xl:block space-y-4">
-                        <div className="bg-surface rounded-2xl border border-neutral-100 p-2 shadow-sm">
+                        <div className="bg-white rounded-2xl border border-neutral-100 p-2 shadow-sm">
                             {navigationItems.map((item) => (
                                 <button
                                     key={item.id}
@@ -499,7 +499,7 @@ const UserProfile = () => {
                         </div>
 
                         {/* Compact Quick Stats */}
-                        <div className="bg-surface border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
+                        <div className="bg-white border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
                             <h4 className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Quick Stats</h4>
                             <div className="space-y-2 text-xs font-bold text-secondary">
                                 <div className="flex justify-between items-center">
@@ -546,7 +546,7 @@ const UserProfile = () => {
                                                 if (action.action) action.action();
                                                 else { setActiveTab(action.id); setIsEditing(false); }
                                             }}
-                                            className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-surface border border-neutral-100 shadow-sm hover:bg-neutral-50 transition-colors"
+                                            className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-white border border-neutral-100 shadow-sm hover:bg-neutral-50 transition-colors"
                                         >
                                             <div className={`p-2.5 rounded-xl ${action.color}`}>
                                                 {action.icon}

@@ -207,7 +207,7 @@ const Feedback = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-neutral-50 font-inter">
-        <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div className="bg-white border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
           <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             <div className="h-5 bg-neutral-200 rounded w-24 animate-pulse"></div>
             <div className="h-7 bg-neutral-200 rounded-full w-24 animate-pulse"></div>
@@ -233,7 +233,7 @@ const Feedback = () => {
   return (
     <div className="min-h-screen bg-neutral-50 font-inter text-neutral-800 antialiased pb-20 sm:pb-8">
       {/* Header */}
-      <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-0 z-30">
+      <div className="bg-white border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 py-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -251,7 +251,7 @@ const Feedback = () => {
             </div>
             <button
               onClick={openAddFeedbackModal}
-              className="flex items-center gap-1 px-3 py-1 bg-primary text-primary-foreground rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+              className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" /> Write Review
             </button>
@@ -261,7 +261,7 @@ const Feedback = () => {
 
       <div className="max-w-4xl mx-auto px-4 mt-3.5 space-y-3">
         {/* Summary Card */}
-        <div className="bg-surface rounded-[18px] p-3 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] grid grid-cols-4 gap-2 text-center">
+        <div className="bg-white rounded-[18px] p-3 border border-neutral-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] grid grid-cols-4 gap-2 text-center">
           <div className="border-r border-neutral-100 last:border-0 flex flex-col justify-center py-0.5">
             <span className="text-[9px] text-neutral-400 font-bold uppercase tracking-wider block">Avg Rating</span>
             <div className="flex items-center justify-center gap-0.5 mt-0.5">
@@ -316,7 +316,7 @@ const Feedback = () => {
                 selectBookingForFeedback(pendingBooking);
                 setIsAddingFeedback(true);
               }}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-1 rounded-full text-[11px] font-semibold transition-colors shadow-sm flex-shrink-0"
+              className="bg-primary hover:bg-primary/90 text-white px-3 py-1 rounded-full text-[11px] font-semibold transition-colors shadow-sm flex-shrink-0"
             >
               Write Review
             </button>
@@ -325,7 +325,7 @@ const Feedback = () => {
 
         {/* Reviews List */}
         {feedbacks.length === 0 ? (
-          <div className="bg-surface rounded-[18px] border border-neutral-100 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+          <div className="bg-white rounded-[18px] border border-neutral-100 p-8 text-center shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
             <div className="w-10 h-10 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-3 border border-neutral-100">
               <Star className="w-5 h-5 text-neutral-300" />
             </div>
@@ -333,7 +333,7 @@ const Feedback = () => {
             <p className="text-[10px] text-neutral-400 mb-3.5">Your reviews will appear here</p>
             <button
               onClick={openAddFeedbackModal}
-              className="bg-primary text-primary-foreground px-4 py-1.5 rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+              className="bg-primary text-white px-4 py-1.5 rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
             >
               Write First Review
             </button>
@@ -348,7 +348,7 @@ const Feedback = () => {
               const overallRating = ((feedback.serviceFeedback?.rating + feedback.providerFeedback?.rating) / 2).toFixed(1);
 
               return (
-                <div key={feedback._id} className="bg-surface rounded-[18px] border border-neutral-100 p-3 hover:shadow-[0_8px_30px_rgba(0,0,0,0.03)] transition-all shadow-[0_8px_30px_rgb(0,0,0,0.01)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div key={feedback._id} className="bg-white rounded-[18px] border border-neutral-100 p-3 hover:shadow-[0_8px_30px_rgba(0,0,0,0.03)] transition-all shadow-[0_8px_30px_rgb(0,0,0,0.01)] flex flex-col md:flex-row md:items-center justify-between gap-3">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     {/* Service Image / Icon */}
                     <div className="relative w-11 h-11 rounded-xl flex items-center justify-center bg-primary/10 text-primary flex-shrink-0 border border-primary/20 overflow-hidden">
@@ -444,7 +444,7 @@ const Feedback = () => {
       {/* Add/Edit/View Modal */}
       {(isViewing || isEditing || isAddingFeedback) && (
         <div className="fixed inset-0 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4 z-[9999]" onClick={isAddingFeedback ? closeAddFeedbackModal : closeModal}>
-          <div className="bg-surface w-full sm:max-w-md sm:rounded-[18px] rounded-t-[18px] shadow-2xl flex flex-col max-h-[85vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-full sm:max-w-md sm:rounded-[18px] rounded-t-[18px] shadow-2xl flex flex-col max-h-[85vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
             <div className="flex justify-between items-center px-4 py-3 border-b border-neutral-100">
               <div>
@@ -640,7 +640,7 @@ const Feedback = () => {
                       type="submit"
                       loading={submitting}
                       loadingText="Saving..."
-                      className="flex-1 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+                      className="flex-1 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
                     >
                       {isEditing ? 'Update Review' : 'Submit Review'}
                     </Processing>

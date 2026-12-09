@@ -25,7 +25,7 @@ const InfoRow = ({ label, value, mono = false, badge, highlight }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', children, noPad = false }) => (
-  <div className="bg-surface rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
+  <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
     {title && (
       <div className="px-4 py-3 border-b border-neutral-100 flex items-center gap-2 bg-neutral-50/60">
         {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
@@ -715,7 +715,7 @@ const TransactionLedgerDetailModal = ({ isOpen, onClose, initialData }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onClick={onClose}>
-      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
+      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
 
         {/* Light Header */}
         <div className="bg-neutral-50 px-5 py-3.5 flex items-center justify-between border-b border-neutral-200 shrink-0">
@@ -746,14 +746,14 @@ const TransactionLedgerDetailModal = ({ isOpen, onClose, initialData }) => {
                 <div className="font-black text-xs text-rose-700"><PriceDisplay amount={d.debitAmount} /></div>
               </div>
             )}
-            <button onClick={onClose} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer ml-1" title="Close">
+            <button onClick={onClose} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer ml-1" title="Close">
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Tabs Bar */}
-        <div className="bg-surface border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="bg-white border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
           {TABS.map(tab => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -801,7 +801,7 @@ const TransactionLedgerDetailModal = ({ isOpen, onClose, initialData }) => {
         </div>
 
         {/* Footer */}
-        <div className="bg-surface border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500 shrink-0">
+        <div className="bg-white border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500 shrink-0">
           <span className="font-mono text-neutral-600 font-medium">TXN • {String(d._id || '').slice(-12).toUpperCase()}</span>
           <div className="flex items-center gap-2">
             <button

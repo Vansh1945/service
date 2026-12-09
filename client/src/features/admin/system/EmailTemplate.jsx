@@ -368,7 +368,7 @@ const EmailTemplate = () => {
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto font-inter">
       {/* Header Panel */}
-      <div className="bg-surface rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent font-inter">
             Email Template Management
@@ -403,7 +403,7 @@ const EmailTemplate = () => {
       {/* Main Workspace Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Navigation: Template Selector Tabs */}
-        <div className="lg:col-span-3 bg-surface rounded-2xl border border-gray-200 p-4 shadow-sm space-y-2">
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-2">
           <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-gray-400 font-inter">
             System Templates ({Object.keys(TEMPLATE_METADATA).length})
           </div>
@@ -416,7 +416,7 @@ const EmailTemplate = () => {
                   key={key}
                   onClick={() => setSelectedType(key)}
                   className={`w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 text-left font-medium text-sm group ${active
-                      ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                      ? 'bg-primary text-white shadow-lg shadow-primary/20'
                       : 'text-secondary hover:bg-primary/5 hover:text-primary'
                     }`}
                 >
@@ -439,9 +439,9 @@ const EmailTemplate = () => {
         </div>
 
         {/* Center: Template Editor Workspace */}
-        <div className="lg:col-span-5 bg-surface rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
           {/* Active Template Information banner */}
-          <div className="border-b border-gray-150 pb-4">
+          <div className="border-b border-gray-100 pb-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg font-bold text-secondary font-inter">
                 Editing: {currentMeta?.name}
@@ -459,7 +459,7 @@ const EmailTemplate = () => {
                     }`}
                 >
                   <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface shadow ring-0 transition duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${isActive ? 'translate-x-5' : 'translate-x-0'
                       }`}
                   />
                 </button>
@@ -525,7 +525,7 @@ const EmailTemplate = () => {
           </div>
 
           {/* Action CTA Panel */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-150">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
             {/* Restore Default Button */}
             <Button
               variant="outline"
@@ -565,7 +565,7 @@ const EmailTemplate = () => {
         <div className="lg:col-span-4 space-y-6">
 
           {/* Visual Variable Badges Box */}
-          <div className="bg-surface rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
             <div className="flex items-center space-x-2">
               <FiSliders className="text-primary w-5 h-5" />
               <h3 className="font-bold text-secondary text-sm uppercase tracking-wider font-inter">
@@ -580,7 +580,7 @@ const EmailTemplate = () => {
                 <button
                   key={variable}
                   onClick={() => insertVariable(variable)}
-                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-50 border border-gray-150 text-primary hover:border-primary hover:bg-primary/5 transition-all duration-150 cursor-pointer shadow-sm"
+                  className="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gray-50 border border-gray-100 text-primary hover:border-primary hover:bg-primary/5 transition-all duration-150 cursor-pointer shadow-sm"
                 >
                   <span className="text-[10px] text-primary/70 font-mono">{"{{"}</span>
                   <span className="font-mono text-secondary">{variable}</span>
@@ -597,7 +597,7 @@ const EmailTemplate = () => {
           </div>
 
           {/* Sandboxed Live Compiled HTML Preview */}
-          <div className="bg-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col h-[580px]">
+          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col h-[580px]">
             {/* Preview Toolbar */}
             <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center space-x-2">
@@ -611,7 +611,7 @@ const EmailTemplate = () => {
               <div className="flex bg-gray-200/80 p-0.5 rounded-lg border border-gray-300">
                 <button
                   onClick={() => setPreviewDevice('desktop')}
-                  className={`p-1.5 rounded-md transition-all ${previewDevice === 'desktop' ? 'bg-surface text-primary shadow-sm' : 'text-gray-500 hover:text-secondary'
+                  className={`p-1.5 rounded-md transition-all ${previewDevice === 'desktop' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-secondary'
                     }`}
                   title="Desktop View"
                 >
@@ -619,7 +619,7 @@ const EmailTemplate = () => {
                 </button>
                 <button
                   onClick={() => setPreviewDevice('mobile')}
-                  className={`p-1.5 rounded-md transition-all ${previewDevice === 'mobile' ? 'bg-surface text-primary shadow-sm' : 'text-gray-500 hover:text-secondary'
+                  className={`p-1.5 rounded-md transition-all ${previewDevice === 'mobile' ? 'bg-white text-primary shadow-sm' : 'text-gray-500 hover:text-secondary'
                     }`}
                   title="Mobile View"
                 >
@@ -629,7 +629,7 @@ const EmailTemplate = () => {
             </div>
 
             {/* Compiled subject line info box */}
-            <div className="px-4 py-2.5 border-b border-gray-150 bg-gray-50/50 flex items-center gap-2">
+            <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/50 flex items-center gap-2">
               <span className="text-[10px] uppercase font-bold text-gray-400 select-none">Subject:</span>
               <span className="text-xs font-semibold text-secondary truncate">
                 {previewSubject || '(Subject Draft Preview)'}
@@ -640,7 +640,7 @@ const EmailTemplate = () => {
             <div className="flex-1 bg-gray-100 p-4 flex justify-center items-stretch overflow-hidden relative">
               {isPreviewLoading && (
                 <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 flex items-center justify-center">
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-gray-100 shadow-md">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-gray-100 shadow-md">
                     <div className=" rounded-full h-4 w-4 border-b-2 border-primary"></div>
                     <span className="text-xs text-gray-500 font-semibold font-inter">Compiling template...</span>
                   </div>
@@ -649,13 +649,13 @@ const EmailTemplate = () => {
 
               {previewHtml ? (
                 <div
-                  className={`bg-surface rounded-xl shadow-md border border-gray-200 overflow-hidden transition-all duration-300 flex flex-col ${previewDevice === 'mobile' ? 'w-[360px] max-w-full' : 'w-full'
+                  className={`bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden transition-all duration-300 flex flex-col ${previewDevice === 'mobile' ? 'w-[360px] max-w-full' : 'w-full'
                     }`}
                 >
                   <iframe
                     title="Live Sandboxed Preview"
                     srcDoc={previewHtml}
-                    className="w-full h-full border-0 bg-surface"
+                    className="w-full h-full border-0 bg-white"
                     sandbox="allow-same-origin"
                   />
                 </div>

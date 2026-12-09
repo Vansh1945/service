@@ -489,7 +489,7 @@ const CustomerRegistration = () => {
                           <span className="text-gray-400 uppercase tracking-wider">Password Strength</span>
                           <span className={textCls}>{label}</span>
                         </div>
-                        <div className="w-full bg-gray-150 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
                           <div className={`h-full transition-all duration-300 ${colorCls} ${widthPct}`} />
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">

@@ -16,10 +16,34 @@ export default {
     extend: {
       colors: {
         /* Brand core accent definitions */
-        primary: withOpacity('--color-primary'),       /* Teal - Selected states, navigation tags, action triggers */
-        background: withOpacity('--color-background'), /* White - Base layout frames and page shells */
-        secondary: withOpacity('--color-secondary'),   /* Dark Gray - Body headings and side navigation panels */
-        accent: withOpacity('--color-accent'),         /* Orange - Urgent indicators and CTA button highlighting */
+        primary: {
+          DEFAULT: withOpacity('--color-primary'),            /* Teal - Selected states, navigation tags, action triggers */
+          dark: withOpacity('--color-primary-dark'),
+          hover: withOpacity('--color-primary-hover'),
+          foreground: withOpacity('--color-primary-foreground'),
+        },
+        background: withOpacity('--color-background'),      /* White - Base layout frames and page shells */
+        surface: {
+          DEFAULT: withOpacity('--color-surface'),            /* White - Modals, cards, panels, dropdowns */
+          muted: withOpacity('--color-surface-muted'),        /* Subtle Off-White - Muted card/section surfaces */
+        },
+        secondary: {
+          DEFAULT: withOpacity('--color-secondary'),          /* Dark Gray - Body headings and side navigation panels */
+          foreground: withOpacity('--color-secondary-foreground'),
+        },
+        accent: {
+          DEFAULT: withOpacity('--color-accent'),             /* Orange - Urgent indicators and CTA button highlighting */
+          dark: withOpacity('--color-accent-dark'),
+          foreground: withOpacity('--color-accent-foreground'),
+        },
+        border: {
+          DEFAULT: withOpacity('--color-border'),
+          strong: withOpacity('--color-border-strong'),
+        },
+        text: {
+          secondary: withOpacity('--color-text-secondary'),
+          muted: withOpacity('--color-text-muted'),
+        },
         
         /* Neutral palette scale mapping to global CSS tokens */
         neutral: {
@@ -61,20 +85,24 @@ export default {
         
         /* Standard system notification/alert status values */
         danger: {
-          DEFAULT: withOpacity('--color-danger'),      /* Red - Warning flags, delete actions, errors */
-          light: withOpacity('--color-danger-light'),  /* Soft Red - Badge background fills */
+          DEFAULT: withOpacity('--color-danger'),             /* Red - Warning flags, delete actions, errors */
+          light: withOpacity('--color-danger-light'),         /* Soft Red - Badge background fills */
+          foreground: withOpacity('--color-danger-foreground'),
         },
         success: {
-          DEFAULT: withOpacity('--color-success'),      /* Green - Done triggers, successful balances */
-          light: withOpacity('--color-success-light'),  /* Soft Green - Complete badges fills */
+          DEFAULT: withOpacity('--color-success'),            /* Green - Done triggers, successful balances */
+          light: withOpacity('--color-success-light'),        /* Soft Green - Complete badges fills */
+          foreground: withOpacity('--color-success-foreground'),
         },
         warning: {
-          DEFAULT: withOpacity('--color-warning'),      /* Amber - Pending tasks alert, feedback stars */
-          light: withOpacity('--color-warning-light'),  /* Soft Amber - Pending statuses badge background */
+          DEFAULT: withOpacity('--color-warning'),            /* Amber - Pending tasks alert, feedback stars */
+          light: withOpacity('--color-warning-light'),        /* Soft Amber - Pending statuses badge background */
+          foreground: withOpacity('--color-warning-foreground'),
         },
         info: {
-          DEFAULT: withOpacity('--color-info'),         /* Blue - Tips, instruction headers, info notes */
-          light: withOpacity('--color-info-light'),     /* Soft Blue - Announcement panels background */
+          DEFAULT: withOpacity('--color-info'),               /* Blue - Tips, instruction headers, info notes */
+          light: withOpacity('--color-info-light'),           /* Soft Blue - Announcement panels background */
+          foreground: withOpacity('--color-info-foreground'),
         },
       },
       borderRadius: {

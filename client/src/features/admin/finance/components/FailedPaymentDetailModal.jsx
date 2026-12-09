@@ -29,7 +29,7 @@ const InfoRow = ({ label, value, mono = false, badge, onClick }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-rose-600', children }) => (
-  <div className="bg-surface rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
     <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
       {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
       <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">{title}</h3>
@@ -187,7 +187,7 @@ const FailedPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) =>
                 onClick={() => setActiveTab(t.id)}
                 className={`py-3.5 px-4 font-extrabold text-xs flex items-center gap-2 border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'border-primary text-primary bg-surface shadow-xs'
+                    ? 'border-primary text-primary bg-white shadow-xs'
                     : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60'
                 }`}
               >
@@ -413,13 +413,13 @@ const FailedPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) =>
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-surface border-t border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-white border-t border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
           <div className="text-xs text-slate-500 font-medium">
             Payment Failure Console &bull; Centralized Exception Diagnostics
           </div>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             Close Diagnostics
           </button>

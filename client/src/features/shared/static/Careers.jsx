@@ -76,7 +76,7 @@ const CareersPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-surface">
+    <main className="min-h-screen bg-white">
       <Helmet>
         <title>Careers | {systemSettings.companyName || "Raj Electrical Services"} | Join as an Electrical Partner</title>
         <meta name="description" content={`Join ${systemSettings.companyName || "Raj Electrical Services"} in North India as a certified electrical partner. Connect with local clients, earn Secure Payments, and grow your service business.`} />
@@ -136,7 +136,7 @@ const CareersPage = () => {
             >
               <Link
                 to="/register-provider"
-                className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
+                className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
               >
                 Apply Now <ArrowRight className="w-4 h-4" />
               </Link>
@@ -200,7 +200,7 @@ const CareersPage = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className="bg-surface rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
                 >
                   <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
                     <Icon className="w-6 h-6 text-primary" />
@@ -215,7 +215,7 @@ const CareersPage = () => {
       </section>
 
       {/* How to Get Started Section */}
-      <section aria-labelledby="steps-heading" className="py-10 md:py-16 bg-surface overflow-hidden">
+      <section aria-labelledby="steps-heading" className="py-10 md:py-16 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 id="steps-heading" className="text-3xl font-bold text-gray-900 mb-4">How to Get Started</h2>
@@ -236,12 +236,12 @@ const CareersPage = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
                     viewport={{ once: true }}
-                    className="text-center relative bg-surface"
+                    className="text-center relative bg-white"
                   >
-                    <div className="w-24 h-24 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary/30 border-8 border-white">
+                    <div className="w-24 h-24 bg-primary text-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl shadow-primary/30 border-8 border-white">
                       <Icon className="w-10 h-10" />
                     </div>
-                    <div className="absolute top-0 right-1/2 translate-x-12 bg-surface text-primary w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 border-primary/20 shadow-sm">
+                    <div className="absolute top-0 right-1/2 translate-x-12 bg-white text-primary w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 border-primary/20 shadow-sm">
                       {index + 1}
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-3">{step.title}</h3>
@@ -291,7 +291,7 @@ const CareersPage = () => {
               <div className="mt-8">
                 <Link
                   to="/register-provider"
-                  className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-accent/90 transition-all shadow-lg shadow-accent/20"
+                  className="inline-flex items-center justify-center gap-2 bg-accent text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-accent/90 transition-all shadow-lg shadow-accent/20"
                 >
                   Join Now <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -387,7 +387,7 @@ const CareersPage = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 to="/register-provider"
-                className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-md shadow-accent/20"
+                className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-md shadow-accent/20"
               >
                 Apply Now <ArrowRight className="w-4 h-4" />
               </Link>

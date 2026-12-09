@@ -602,7 +602,7 @@ const AdminFinancialReportCenter = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={exportToCSV} className="px-3.5 py-2 bg-surface border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50 transition-all shadow-sm flex items-center gap-1.5">
+          <button onClick={exportToCSV} className="px-3.5 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50 transition-all shadow-sm flex items-center gap-1.5">
             <FiDownload className="w-3.5 h-3.5" /> CSV
           </button>
           <button onClick={exportToExcel} className="px-3.5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-all shadow-sm flex items-center gap-1.5">
@@ -617,52 +617,52 @@ const AdminFinancialReportCenter = () => {
       {/* TOP FINANCIAL SUMMARY CARDS */}
       {summaryData && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Booking Value</p>
             <p className="text-base md:text-lg font-black text-gray-900 mt-0.5">{formatCurrency(summaryData.totalBookingValue || 0)}</p>
             <p className="text-[9px] font-medium text-gray-400 mt-1">Gross Order / Service Demand</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Collected Payments</p>
             <p className="text-base md:text-lg font-black text-blue-600 mt-0.5">{formatCurrency(summaryData.totalCustomerPayments || 0)}</p>
             <p className="text-[9px] font-medium text-blue-400 mt-1">Actual Customer Collections</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Platform Commission</p>
             <p className="text-base md:text-lg font-black text-purple-600 mt-0.5">{formatCurrency(summaryData.platformCommission || 0)}</p>
             <p className="text-[9px] font-medium text-purple-400 mt-1">Gross Commission Share</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Provider Earnings</p>
             <p className="text-base md:text-lg font-black text-emerald-600 mt-0.5">{formatCurrency(summaryData.providerEarnings || 0)}</p>
             <p className="text-[9px] font-medium text-emerald-400 mt-1">Provider Net Payable</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Actual Refunded</p>
             <p className="text-base md:text-lg font-black text-rose-600 mt-0.5">{formatCurrency(summaryData.totalRefunds || 0)}</p>
             <p className="text-[9px] font-medium text-rose-400 mt-1">Financially Completed Refunds</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Payouts</p>
             <p className="text-base md:text-lg font-black text-indigo-600 mt-0.5">{formatCurrency(summaryData.totalPayouts || 0)}</p>
             <p className="text-[9px] font-medium text-indigo-400 mt-1">Disbursed Provider Payouts</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Referral Rewards</p>
             <p className="text-base md:text-lg font-black text-cyan-600 mt-0.5">{formatCurrency(summaryData.referralRewards || 0)}</p>
             <p className="text-[9px] font-medium text-cyan-400 mt-1">Released Referral Rewards</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Coupon Subsidy</p>
             <p className="text-base md:text-lg font-black text-teal-600 mt-0.5">{formatCurrency(summaryData.couponSubsidy || 0)}</p>
             <p className="text-[9px] font-medium text-teal-400 mt-1">Platform Funded Discounts</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Cash Recovery (Est.)</p>
             <p className="text-base md:text-lg font-black text-amber-600 mt-0.5">{formatCurrency(summaryData.cashRecovery || 0)}</p>
             <p className="text-[9px] font-medium text-amber-500 mt-1">Commission in Provider Cash</p>
           </div>
-          <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm bg-gradient-to-br from-emerald-500 to-teal-700 text-white">
             <p className="text-[10px] font-bold text-emerald-100 uppercase tracking-wider">Net Platform Revenue</p>
             <p className="text-base md:text-lg font-black mt-0.5">{formatCurrency(summaryData.netPlatformRevenue || 0)}</p>
             <p className="text-[9px] font-medium text-emerald-200 mt-1">Net Retained Earnings</p>
@@ -671,7 +671,7 @@ const AdminFinancialReportCenter = () => {
       )}
 
       {/* REPORT TABS BY CATEGORY */}
-      <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {REPORT_CATEGORIES.map(cat => (
             <button
@@ -695,7 +695,7 @@ const AdminFinancialReportCenter = () => {
             <div
               key={rep.id}
               onClick={() => setSelectedReport(rep.id)}
-              className={`p-4 rounded-2xl border cursor-pointer transition-all ${selectedReport === rep.id ? 'bg-primary/5 border-primary shadow-sm' : 'bg-surface border-gray-100 hover:border-gray-200'
+              className={`p-4 rounded-2xl border cursor-pointer transition-all ${selectedReport === rep.id ? 'bg-primary/5 border-primary shadow-sm' : 'bg-white border-gray-100 hover:border-gray-200'
                 }`}
             >
               <div className="flex items-center justify-between">
@@ -709,17 +709,17 @@ const AdminFinancialReportCenter = () => {
       </div>
 
       {/* FILTER BAR */}
-      <div className="bg-surface p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FiFilter className="w-4 h-4 text-primary" />
             <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">Report Filters (Synchronized with Global Bar)</h3>
             {activeFilterCount > 0 && (
-              <span className="px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-full">{activeFilterCount} Active</span>
+              <span className="px-2 py-0.5 bg-primary text-white text-[10px] font-bold rounded-full">{activeFilterCount} Active</span>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => fetchReportData()} className="px-3 py-1.5 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:bg-primary/90 transition-all">
+            <button onClick={() => fetchReportData()} className="px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-lg hover:bg-primary/90 transition-all">
               Apply Filters
             </button>
             <button onClick={resetFilters} className="px-3 py-1.5 bg-gray-100 text-gray-600 text-xs font-bold rounded-lg hover:bg-gray-200 transition-all">
@@ -798,7 +798,7 @@ const AdminFinancialReportCenter = () => {
       </div>
 
       {/* REPORT PREVIEW TABLE */}
-      <div className="bg-surface rounded-2xl border border-gray-100 shadow-sm overflow-hidden space-y-4">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden space-y-4">
         <div className="p-4 bg-gray-50/50 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FiLayers className="w-4 h-4 text-primary" />

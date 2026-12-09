@@ -331,8 +331,8 @@ const AdminFeedback = () => {
       {/* ── Details Modal ── */}
       {showModal && selectedFeedback && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-surface z-10">
+          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
               <h3 className="text-lg font-semibold text-secondary">Feedback Details</h3>
               <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                 <X className="w-5 h-5 text-gray-400" />
@@ -380,7 +380,7 @@ const AdminFeedback = () => {
                   </div>
                   <div>
                     <span className="text-gray-500">Comment</span>
-                    <p className="mt-1 p-3 bg-surface rounded border border-gray-100 text-secondary text-sm">
+                    <p className="mt-1 p-3 bg-white rounded border border-gray-100 text-secondary text-sm">
                       {selectedFeedback.providerFeedback?.comment || 'No comment provided'}
                     </p>
                   </div>
@@ -406,7 +406,7 @@ const AdminFeedback = () => {
                   </div>
                   <div>
                     <span className="text-gray-500">Comment</span>
-                    <p className="mt-1 p-3 bg-surface rounded border border-gray-100 text-secondary text-sm">
+                    <p className="mt-1 p-3 bg-white rounded border border-gray-100 text-secondary text-sm">
                       {selectedFeedback.serviceFeedback?.comment || 'No comment provided'}
                     </p>
                   </div>

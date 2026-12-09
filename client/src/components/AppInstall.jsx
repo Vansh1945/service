@@ -73,7 +73,7 @@ const RoleSelection = ({ customerBranding, providerBranding, onSelect, onShare }
 const IosInstructions = ({ activeBranding, selectedRole, onBack, onClose }) => (
   <div className="p-6 md:p-8 space-y-6 animate-fade-in">
     <div className="space-y-2 text-center">
-      <div className="w-16 h-16 mx-auto bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-550 mb-4">
+      <div className="w-16 h-16 mx-auto bg-amber-500/10 rounded-2xl flex items-center justify-center text-amber-500 mb-4">
         {activeBranding?.icon || activeBranding?.logo ? (
           <img src={activeBranding.icon || activeBranding.logo} alt="Selected App" className="w-10 h-10 object-cover rounded-lg" />
         ) : (
@@ -94,7 +94,7 @@ const IosInstructions = ({ activeBranding, selectedRole, onBack, onClose }) => (
         "Scroll down and tap Add to Home Screen.",
         `Confirm by tapping Add in the top-right corner to launch ${activeBranding?.shortName || 'App'}.`
       ].map((step, idx) => (
-        <div key={idx} className="flex items-start gap-3 text-xs text-slate-650">
+        <div key={idx} className="flex items-start gap-3 text-xs text-slate-600">
           <span className="w-5 h-5 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold flex-shrink-0">{idx + 1}</span>
           <p className="mt-0.5">{step}</p>
         </div>
@@ -102,7 +102,7 @@ const IosInstructions = ({ activeBranding, selectedRole, onBack, onClose }) => (
     </div>
 
     <div className="flex justify-between pt-2">
-      <button onClick={onBack} className="px-4 py-2 text-slate-650 hover:bg-slate-100 rounded-xl font-medium text-xs transition-all">
+      <button onClick={onBack} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium text-xs transition-all">
         Back
       </button>
       <button onClick={onClose} className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-95">
@@ -131,19 +131,19 @@ const AndroidInstructions = ({ activeBranding, selectedRole, onBack, onClose }) 
     </div>
 
     <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-3 font-poppins">
-      <div className="flex items-start gap-3 text-xs text-slate-650">
+      <div className="flex items-start gap-3 text-xs text-slate-600">
         <span className="w-5 h-5 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold flex-shrink-0">1</span>
         <p className="mt-0.5">
           Tap the browser menu button <strong className="text-slate-900">⋮</strong> or <strong className="text-slate-900">⋯</strong> (usually in top-right or bottom-center).
         </p>
       </div>
-      <div className="flex items-start gap-3 text-xs text-slate-650">
+      <div className="flex items-start gap-3 text-xs text-slate-600">
         <span className="w-5 h-5 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold flex-shrink-0">2</span>
         <p className="mt-0.5 flex items-center gap-1.5">
           Look for <strong className="text-slate-900">Install App</strong> or <strong className="text-slate-900">Add to Home Screen</strong> <FiPlusSquare className="inline text-slate-700" />.
         </p>
       </div>
-      <div className="flex items-start gap-3 text-xs text-slate-650">
+      <div className="flex items-start gap-3 text-xs text-slate-600">
         <span className="w-5 h-5 rounded-full bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold flex-shrink-0">3</span>
         <p className="mt-0.5">
           Click install to launch the application instantly as a standalone app!
@@ -152,7 +152,7 @@ const AndroidInstructions = ({ activeBranding, selectedRole, onBack, onClose }) 
     </div>
 
     <div className="flex justify-between pt-2">
-      <button onClick={onBack} className="px-4 py-2 text-slate-650 hover:bg-slate-100 rounded-xl font-medium text-xs transition-all">
+      <button onClick={onBack} className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-medium text-xs transition-all">
         Back
       </button>
       <button onClick={onClose} className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs shadow-md transition-all active:scale-95">
@@ -381,7 +381,7 @@ const AppInstall = () => {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-lg bg-surface border border-slate-100 rounded-3xl shadow-2xl overflow-hidden relative animate-scale-up">
+      <div className="w-full max-w-lg bg-white border border-slate-100 rounded-3xl shadow-2xl overflow-hidden relative animate-scale-up">
         {/* Close Button */}
         <button
           onClick={() => setIsOpen(false)}

@@ -207,7 +207,7 @@ const AdminFilterBar = ({ onApply, className = '' }) => {
   ].reduce((a, b) => a + b, 0);
 
   return (
-    <div className={`bg-surface rounded-xl shadow-xs border border-gray-200/90 p-4 mb-4 transition-all duration-200 ${className}`}>
+    <div className={`bg-white rounded-xl shadow-xs border border-gray-200/90 p-4 mb-4 transition-all duration-200 ${className}`}>
       <div className="flex flex-col gap-3.5">
         {/* Header Bar */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2.5 border-b border-gray-100">
@@ -239,7 +239,7 @@ const AdminFilterBar = ({ onApply, className = '' }) => {
                 type="button"
                 onClick={() => setFilterType('calendar')}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${filterType === 'calendar'
-                  ? 'bg-surface text-secondary shadow-xs'
+                  ? 'bg-white text-secondary shadow-xs'
                   : 'text-gray-500 hover:text-secondary'
                   }`}
               >
@@ -249,7 +249,7 @@ const AdminFilterBar = ({ onApply, className = '' }) => {
                 type="button"
                 onClick={() => setFilterType('financial')}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${filterType === 'financial'
-                  ? 'bg-surface text-secondary shadow-xs'
+                  ? 'bg-white text-secondary shadow-xs'
                   : 'text-gray-500 hover:text-secondary'
                   }`}
               >
@@ -274,7 +274,7 @@ const AdminFilterBar = ({ onApply, className = '' }) => {
               <button
                 type="button"
                 onClick={onApply}
-                className="px-4 py-1 bg-primary hover:bg-teal-700 text-primary-foreground rounded-lg text-[11px] font-bold transition-all shadow-xs"
+                className="px-4 py-1 bg-primary hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold transition-all shadow-xs"
               >
                 Apply
               </button>
@@ -473,7 +473,7 @@ export const AdminLocalFilterBar = ({
 
   if (isInline) {
     return (
-      <div className={`bg-surface rounded-xl border border-gray-150 p-3.5 mb-6 shadow-sm ${className}`}>
+      <div className={`bg-white rounded-xl border border-gray-100 p-3.5 mb-6 shadow-sm ${className}`}>
         <div className="flex flex-wrap items-center gap-3 justify-between">
           <div className="flex flex-wrap items-center gap-3 flex-1 min-w-0">
             {hasSearch && (
@@ -521,7 +521,7 @@ export const AdminLocalFilterBar = ({
                         value={filters[field.key] ?? ''}
                         onChange={(e) => onChange(field.key, e.target.value)}
                         placeholder={field.placeholder || ''}
-                        className="w-full px-2.5 py-1.5 bg-gray-50/50 border border-gray-250 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-inter"
+                        className="w-full px-2.5 py-1.5 bg-gray-50/50 border border-gray-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-inter"
                       />
                     )}
                   </div>
@@ -547,7 +547,7 @@ export const AdminLocalFilterBar = ({
   }
 
   return (
-    <div className={`bg-surface rounded-xl border border-gray-150 p-4 mb-6 shadow-sm ${className}`}>
+    <div className={`bg-white rounded-xl border border-gray-100 p-4 mb-6 shadow-sm ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Left Side: Search Bar OR Inline Fields */}
         <div className="flex-1">
@@ -624,7 +624,7 @@ export const AdminLocalFilterBar = ({
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className="p-1.5 text-gray-500 hover:text-secondary rounded-lg border border-gray-250 hover:bg-gray-50 transition-colors flex items-center gap-1.5 text-xs font-semibold font-inter cursor-pointer"
+              className="p-1.5 text-gray-500 hover:text-secondary rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center gap-1.5 text-xs font-semibold font-inter cursor-pointer"
             >
               <FiFilter className="w-4 h-4 text-primary" />
               <span>{showFilters ? 'Hide Filters' : 'More Filters'}</span>

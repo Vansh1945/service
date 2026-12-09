@@ -79,7 +79,7 @@ const SettlementsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-emerald-50 text-emerald-600 rounded-xl mr-3">
@@ -102,13 +102,13 @@ const SettlementsPage = () => {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Gross Booking Collections</p>
           <h2 className="text-2xl font-black text-slate-900 mt-1">
             <PriceDisplay amount={data.summary?.bookingSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Provider Share Payable</p>
           <p className="text-xs font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
             ✓ Transferred: <PriceDisplay amount={data.summary?.totalProviderPaid || 0} />
@@ -117,13 +117,13 @@ const SettlementsPage = () => {
             <PriceDisplay amount={data.summary?.providerSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Platform Net Commission</p>
           <h2 className="text-2xl font-black text-emerald-600 mt-1">
             <PriceDisplay amount={data.summary?.commissionSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Reconciliation Status</p>
           <h2 className="text-2xl font-black mt-1 flex items-center gap-1.5">
             {data.summary?.settlementDifference != null ? (
@@ -144,7 +144,7 @@ const SettlementsPage = () => {
       </div>
 
       {/* Exact 13-Column Settlement Table */}
-      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1300px]">

@@ -273,7 +273,7 @@ const ProviderSupportPage = () => {
   return (
     <div className="min-h-screen bg-neutral-50/50 font-inter">
       {/* Header */}
-      <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      <div className="bg-white border-b border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-neutral-50 transition-colors">
@@ -286,7 +286,7 @@ const ProviderSupportPage = () => {
           </div>
           <button
             onClick={() => setOpenNewComplaint(true)}
-            className="bg-primary text-primary-foreground px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-primary/95 transition-colors shadow-sm"
+            className="bg-primary text-white px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-primary/95 transition-colors shadow-sm"
           >
             + Open Ticket
           </button>
@@ -295,7 +295,7 @@ const ProviderSupportPage = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-5 space-y-5">
         {/* Navigation Tabs */}
-        <div className="flex items-center justify-between gap-3 border border-neutral-100 bg-surface rounded-xl p-1 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+        <div className="flex items-center justify-between gap-3 border border-neutral-100 bg-white rounded-xl p-1 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
           <Tabs
             tabs={[
               { id: 'tickets', label: 'My Tickets', icon: FileText, count: complaints.length },
@@ -318,7 +318,7 @@ const ProviderSupportPage = () => {
         {activeTab === 'tickets' && (
           <div className="space-y-5">
             {/* My Tickets Section */}
-            <div className="bg-surface rounded-xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
+            <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
               <div className="px-5 py-4 border-b border-neutral-100 flex justify-between items-center">
                 <div>
                   <h2 className="text-sm font-bold text-secondary">My Support History</h2>
@@ -335,7 +335,7 @@ const ProviderSupportPage = () => {
                   </div>
                   <p className="text-sm font-semibold text-secondary mb-1">No support tickets found</p>
                   <p className="text-xs text-neutral-400 mb-5">Need help with something? Raise a support ticket.</p>
-                  <button onClick={() => setOpenNewComplaint(true)} className="bg-primary text-primary-foreground px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/95 transition-all">
+                  <button onClick={() => setOpenNewComplaint(true)} className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm hover:bg-primary/95 transition-all">
                     + Open Support Ticket
                   </button>
                 </div>
@@ -373,7 +373,7 @@ const ProviderSupportPage = () => {
 
         {activeTab === 'faqs' && (
           <div className="space-y-4">
-            <div className="bg-surface rounded-xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
+            <div className="bg-white rounded-xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
               <div className="px-5 py-4 border-b border-neutral-100">
                 <h2 className="text-sm font-bold text-secondary">FAQs & Guidelines</h2>
               </div>
@@ -399,8 +399,8 @@ const ProviderSupportPage = () => {
       {/* New Ticket Modal */}
       {openNewComplaint && (
         <div className="fixed inset-0 bg-black/25 flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 overflow-y-auto" onClick={() => { setOpenNewComplaint(false); resetForm(); }}>
-          <div className="bg-surface w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] my-auto border border-neutral-150 animate-scale-up" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center px-5 py-4 border-b border-neutral-100 sticky top-0 bg-surface z-10">
+          <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] my-auto border border-neutral-100 animate-scale-up" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center px-5 py-4 border-b border-neutral-100 sticky top-0 bg-white z-10">
               <div>
                 <h3 className="text-base sm:text-lg font-poppins font-bold text-secondary">Raise Support Ticket</h3>
                 <p className="text-xs text-neutral-400">Response within 24 hours</p>
@@ -483,7 +483,7 @@ const ProviderSupportPage = () => {
                     {formData.previewImages.map((preview, idx) => (
                       <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-neutral-200">
                         <img src={preview} className="w-full h-full object-cover" alt="" />
-                        <button onClick={() => removeImage(idx)} className="absolute -top-1 -right-1 bg-danger text-danger-foreground rounded-full p-0.5 shadow-sm"><X className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => removeImage(idx)} className="absolute -top-1 -right-1 bg-danger text-white rounded-full p-0.5 shadow-sm"><X className="h-3.5 w-3.5" /></button>
                       </div>
                     ))}
                   </div>
@@ -491,13 +491,13 @@ const ProviderSupportPage = () => {
               </div>
             </div>
 
-            <div className="px-5 py-4 border-t border-neutral-100 flex gap-3 sticky bottom-0 bg-surface">
+            <div className="px-5 py-4 border-t border-neutral-100 flex gap-3 sticky bottom-0 bg-white">
               <button onClick={() => { setOpenNewComplaint(false); resetForm(); }} className="flex-1 py-2.5 border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold hover:bg-neutral-50 transition-colors text-neutral-600">Cancel</button>
               <Processing
                 onClick={handleSubmitTicket}
                 loading={submittingTicket}
                 loadingText="Submitting..."
-                className="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-primary-foreground bg-primary hover:bg-primary/95 flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                className="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-primary hover:bg-primary/95 flex items-center justify-center gap-1.5 shadow-sm transition-all"
               >
                 Submit Ticket
               </Processing>
@@ -509,7 +509,7 @@ const ProviderSupportPage = () => {
       {/* Ticket Detail Modal */}
       {openComplaintDetail && selectedComplaint && (
         <div className="fixed inset-0 bg-black/25 flex items-end sm:items-center justify-center p-0 sm:p-4 z-50" onClick={() => setOpenComplaintDetail(false)}>
-          <div className="bg-surface w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] border border-neutral-150 animate-scale-up" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] border border-neutral-100 animate-scale-up" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 py-4 border-b border-neutral-100 flex justify-between items-center">
               <div>
                 <h3 className="text-base sm:text-lg font-poppins font-bold text-secondary">Ticket Details</h3>
@@ -557,7 +557,7 @@ const ProviderSupportPage = () => {
                           selectedComplaint.evidenceComparison.beforeWorkImages.map((img, i) => (
                             <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded-lg border border-neutral-200" alt="Before" />
                           ))
-                        ) : <span className="text-[8px] text-neutral-350">None</span>}
+                        ) : <span className="text-[8px] text-neutral-300">None</span>}
                       </div>
                     </div>
                     <div className="p-2 flex flex-col items-center justify-center">
@@ -567,7 +567,7 @@ const ProviderSupportPage = () => {
                           selectedComplaint.evidenceComparison.afterWorkImages.map((img, i) => (
                             <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded-lg border border-neutral-200" alt="After" />
                           ))
-                        ) : <span className="text-[8px] text-neutral-350">None</span>}
+                        ) : <span className="text-[8px] text-neutral-300">None</span>}
                       </div>
                     </div>
                     <div className="p-2 flex flex-col items-center justify-center bg-danger/5">
@@ -577,7 +577,7 @@ const ProviderSupportPage = () => {
                           selectedComplaint.evidenceComparison.complaintImages.map((img, i) => (
                             <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded-lg border border-danger/10" alt="Customer proof" />
                           ))
-                        ) : <span className="text-[8px] text-neutral-350">None</span>}
+                        ) : <span className="text-[8px] text-neutral-300">None</span>}
                       </div>
                     </div>
                   </div>
@@ -652,7 +652,7 @@ const ProviderSupportPage = () => {
                       disabled={!replyText.trim()}
                       loading={submittingReply}
                       loadingText="Submitting..."
-                      className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:bg-primary/95 disabled:opacity-50 flex items-center justify-center gap-2 transition-all"
+                      className="w-full py-2.5 bg-primary text-white rounded-xl text-xs sm:text-sm font-bold shadow-sm hover:bg-primary/95 disabled:opacity-50 flex items-center justify-center gap-2 transition-all"
                     >
                       <MessageSquare className="w-4 h-4" /> Submit Response
                     </Processing>
@@ -662,7 +662,7 @@ const ProviderSupportPage = () => {
               )}
             </div>
             <div className="px-5 py-4 border-t border-neutral-100 bg-neutral-50/50">
-              <button onClick={() => setOpenComplaintDetail(false)} className="w-full py-2.5 border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold bg-surface hover:bg-neutral-50 transition-colors text-neutral-600">Close</button>
+              <button onClick={() => setOpenComplaintDetail(false)} className="w-full py-2.5 border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-neutral-50 transition-colors text-neutral-600">Close</button>
             </div>
           </div>
         </div>

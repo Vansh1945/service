@@ -250,7 +250,7 @@ const ServiceListingPage = () => {
         <PwaInstallBanner role="customer" />
 
         {/* Horizontal Categories Ribbon */}
-        <div className="relative bg-surface rounded-2xl border border-gray-100 p-2 md:p-3.5 shadow-sm">
+        <div className="relative bg-white rounded-2xl border border-gray-100 p-2 md:p-3.5 shadow-sm">
           <div
             className="flex items-start gap-4 md:gap-6 overflow-x-auto py-1.5 px-1 scrollbar-hide scroll-smooth"
             style={{
@@ -272,7 +272,7 @@ const ServiceListingPage = () => {
                 >
                   <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 shadow-sm border ${isActive
                     ? 'bg-primary/10 border-primary text-primary scale-105 ring-2 ring-primary/20'
-                    : 'bg-gray-50 border-gray-150 text-gray-500 hover:border-primary/30 hover:bg-surface group-hover:scale-105'
+                    : 'bg-gray-50 border-gray-100 text-gray-500 hover:border-primary/30 hover:bg-white group-hover:scale-105'
                     }`}>
                     {isUrlIcon ? (
                       <img
@@ -320,7 +320,7 @@ const ServiceListingPage = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => handleSortChange(e.target.value)}
-                  className="pl-3.5 pr-8 py-2.5 bg-surface border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-semibold text-gray-700 cursor-pointer appearance-none shadow-sm min-w-[130px]"
+                  className="pl-3.5 pr-8 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-semibold text-gray-700 cursor-pointer appearance-none shadow-sm min-w-[130px]"
                 >
                   <option value="popular">Sort by: Popular</option>
                   <option value="rating">Sort by: Top Rated</option>
@@ -336,7 +336,7 @@ const ServiceListingPage = () => {
               {/* Filters Trigger */}
               <button
                 onClick={() => setShowFilters(!showFilters)}
-                className={`flex items-center gap-2 px-4 py-2.5 bg-surface border rounded-xl hover:bg-gray-50 active:scale-95 transition-all text-xs font-semibold shadow-sm ${showFilters ? 'border-primary text-primary bg-primary/5' : 'border-gray-200 text-gray-700'
+                className={`flex items-center gap-2 px-4 py-2.5 bg-white border rounded-xl hover:bg-gray-50 active:scale-95 transition-all text-xs font-semibold shadow-sm ${showFilters ? 'border-primary text-primary bg-primary/5' : 'border-gray-200 text-gray-700'
                   }`}
               >
                 <Filter className="w-3.5 h-3.5" />
@@ -359,10 +359,10 @@ const ServiceListingPage = () => {
               />
 
               {/* Drawer Content */}
-              <div className="fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-surface rounded-t-3xl p-5 shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none z-10 transition-transform duration-300">
+              <div className="fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl p-5 shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none z-10 transition-transform duration-300">
                 {/* Drawer Header for mobile */}
                 <div className="flex flex-col items-center gap-2 lg:hidden mb-4">
-                  <div className="w-12 h-1 bg-gray-250 rounded-full" />
+                  <div className="w-12 h-1 bg-gray-200 rounded-full" />
                   <div className="flex items-center justify-between w-full mt-2">
                     <span className="text-sm font-extrabold text-secondary font-poppins">Filters</span>
                     <button type="button" onClick={() => setShowFilters(false)} className="text-xs font-bold text-primary">Done</button>
@@ -410,7 +410,7 @@ const ServiceListingPage = () => {
                 <div className="flex justify-center pt-2">
                   <button
                     onClick={() => navigate('/customer/services-list')}
-                    className="px-8 py-3 bg-surface hover:bg-gray-50 text-primary border border-primary/20 hover:border-primary/40 rounded-xl text-sm font-bold shadow-sm transition-all active:scale-95 duration-200"
+                    className="px-8 py-3 bg-white hover:bg-gray-50 text-primary border border-primary/20 hover:border-primary/40 rounded-xl text-sm font-bold shadow-sm transition-all active:scale-95 duration-200"
                   >
                     View More Services
                   </button>
@@ -421,7 +421,7 @@ const ServiceListingPage = () => {
         </div>
 
         {/* Bottom Features Strip */}
-        <div className="bg-surface rounded-2xl border border-gray-150 p-4 md:p-6 shadow-sm mt-1.5">
+        <div className="bg-white rounded-2xl border border-gray-100 p-4 md:p-6 shadow-sm mt-1.5">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-6 md:divide-x md:divide-gray-100">
             <div className="flex flex-col items-center text-center px-2">
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-2">
@@ -466,7 +466,7 @@ const ServiceListingPage = () => {
         </div>
 
         {/* Sticky Bottom Bar for Mobile */}
-        <div className="lg:hidden fixed bottom-16 left-0 right-0 bg-surface border-t border-gray-150 px-3 py-3 shadow-lg flex items-center gap-2 z-40">
+        <div className="lg:hidden fixed bottom-16 left-0 right-0 bg-white border-t border-gray-100 px-3 py-3 shadow-lg flex items-center gap-2 z-40">
           {/* Category Select Dropdown */}
           <div className="flex-1 relative">
             <select
@@ -503,7 +503,7 @@ const ServiceListingPage = () => {
           {/* Filter Button */}
           <button
             onClick={() => setShowFilters(true)}
-            className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-surface border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
+            className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
           >
             <Filter className="w-3.5 h-3.5 text-primary" />
             <span>Filters</span>

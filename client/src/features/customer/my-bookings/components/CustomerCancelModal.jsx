@@ -79,7 +79,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in">
       <div 
-        className="relative w-full max-w-lg overflow-hidden bg-surface rounded-2xl shadow-xl border border-gray-200 flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg overflow-hidden bg-white rounded-2xl shadow-xl border border-gray-200 flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - Simple clean header */}
@@ -113,7 +113,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
               disabled={loading}
             >
               {CANCELLATION_REASONS.map((r) => (
@@ -127,7 +127,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder="Please specify your cancellation reason..."
                 rows={2}
-                className="w-full mt-2 px-3.5 py-2 bg-surface border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full mt-2 px-3.5 py-2 bg-white border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
                 required
                 disabled={loading}
               />
@@ -167,7 +167,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
                     className={`relative p-3.5 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
                       refundDestination === 'original_payment' 
                         ? 'border-primary bg-primary/5 ring-1 ring-primary/30' 
-                        : 'border-gray-200 bg-surface hover:border-gray-300'
+                        : 'border-gray-200 bg-white hover:border-gray-300'
                     }`}
                   >
                     <input
@@ -179,7 +179,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
                       className="sr-only"
                       disabled={loading}
                     />
-                    <div className={`p-2 rounded-lg shrink-0 ${refundDestination === 'original_payment' ? 'bg-primary text-primary-foreground' : 'bg-gray-100 text-gray-600'}`}>
+                    <div className={`p-2 rounded-lg shrink-0 ${refundDestination === 'original_payment' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'}`}>
                       <CreditCard className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -200,7 +200,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
                     className={`relative p-3.5 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3 ${
                       refundDestination === 'wallet' 
                         ? 'border-primary bg-primary/5 ring-1 ring-primary/30' 
-                        : 'border-gray-200 bg-surface hover:border-gray-300'
+                        : 'border-gray-200 bg-white hover:border-gray-300'
                     }`}
                   >
                     <input
@@ -212,7 +212,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
                       className="sr-only"
                       disabled={loading}
                     />
-                    <div className={`p-2 rounded-lg shrink-0 ${refundDestination === 'wallet' ? 'bg-primary text-primary-foreground' : 'bg-gray-100 text-gray-600'}`}>
+                    <div className={`p-2 rounded-lg shrink-0 ${refundDestination === 'wallet' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'}`}>
                       <Wallet className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -271,7 +271,7 @@ const CustomerCancelModal = ({ isOpen, onClose, onConfirm, booking, loading }) =
               type="submit"
               loading={loading}
               loadingText="Processing..."
-              className="bg-danger hover:bg-red-700 text-danger-foreground text-xs shadow-md"
+              className="bg-danger hover:bg-red-700 text-white text-xs shadow-md"
             >
               Confirm Cancellation
             </Processing>

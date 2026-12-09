@@ -50,7 +50,7 @@ const TableActionMenu = ({ actions = [], item, className = '' }) => {
 
       {isOpen && (
         <div
-          className={`absolute right-0 z-40 w-44 rounded-xl bg-surface p-1.5 shadow-lg border border-neutral-200/80 ${
+          className={`absolute right-0 z-40 w-44 rounded-xl bg-white p-1.5 shadow-lg border border-neutral-200/80 ${
             openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
           }`}
           onClick={(e) => e.stopPropagation()}

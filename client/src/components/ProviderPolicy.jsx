@@ -25,7 +25,7 @@ export const ProviderPolicy = ({ isOpen, type, onClose, onAccept }) => {
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-secondary/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-background w-full max-w-2xl rounded-2xl border border-gray-200 shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-150 bg-gray-50/50 rounded-t-2xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50 rounded-t-2xl">
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-primary" />
             <h3 className="font-bold text-secondary text-base md:text-lg">
@@ -70,7 +70,7 @@ export const ProviderPolicy = ({ isOpen, type, onClose, onAccept }) => {
               <h4 className="font-bold text-secondary text-sm">5. Zero Tolerance & Legal Compliance</h4>
               <p>Zero tolerance for theft, fraud, harassment, property damage, or offline payment bypass. Any safety incident will result in immediate account ban, payout hold, and FIR submission to police authorities with complete device and location logs.</p>
 
-              <div className="p-3 bg-gray-50 border border-gray-150 rounded-lg text-xs text-gray-400 text-center mt-6">
+              <div className="p-3 bg-gray-50 border border-gray-100 rounded-lg text-xs text-gray-400 text-center mt-6">
                 --- End of Provider Agreement ---
               </div>
             </div>
@@ -95,7 +95,7 @@ export const ProviderPolicy = ({ isOpen, type, onClose, onAccept }) => {
               <h4 className="font-bold text-secondary text-sm">4. Account Suspension & Investigation</h4>
               <p>The platform reserves the right to suspend accounts, audit KYC files, and hold pending payouts during active complaint or fraud investigations.</p>
 
-              <div className="p-3 bg-gray-50 border border-gray-150 rounded-lg text-xs text-gray-400 text-center mt-6">
+              <div className="p-3 bg-gray-50 border border-gray-100 rounded-lg text-xs text-gray-400 text-center mt-6">
                 --- End of Terms and Conditions ---
               </div>
             </div>
@@ -120,7 +120,7 @@ export const ProviderPolicy = ({ isOpen, type, onClose, onAccept }) => {
               <h4 className="font-bold text-secondary text-sm">4. Law Enforcement & Safety Disclosure</h4>
               <p>In case of criminal incidents, fraud, or serious safety complaints, we will cooperate fully with police authorities by sharing identity docs, location logs, and contact records.</p>
 
-              <div className="p-3 bg-gray-50 border border-gray-150 rounded-lg text-xs text-gray-400 text-center mt-6">
+              <div className="p-3 bg-gray-50 border border-gray-100 rounded-lg text-xs text-gray-400 text-center mt-6">
                 --- End of Privacy Policy ---
               </div>
             </div>
@@ -128,7 +128,7 @@ export const ProviderPolicy = ({ isOpen, type, onClose, onAccept }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-150 bg-gray-50/50 rounded-b-2xl flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div className="px-6 py-4 border-t border-gray-100 bg-gray-50/50 rounded-b-2xl flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div>
             {!hasScrolled ? (
               <span className="text-xs text-red-500 font-semibold flex items-center gap-1">

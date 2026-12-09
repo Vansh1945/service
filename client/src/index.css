@@ -7,16 +7,28 @@
     /* Brand Accent Colors */
     --color-primary: #0D9488;
     /* Teal – Main links, positive actions, selected tabs, hero banners */
+    --color-primary-dark: #0F766E;
+    --color-primary-hover: #0F766E;
+    --color-primary-foreground: #FFFFFF;
     --color-background: #FFFFFF;
     /* White – Page layout context, main panel background */
+    --color-surface: #FFFFFF;
+    --color-surface-muted: #f9fafb;
     --color-secondary: #374151;
     /* Dark Gray – Body copy text, sidebar headings, standard labels */
+    --color-secondary-foreground: #FFFFFF;
     --color-accent: #F97316;
     /* Orange – Strong actions, urgent alerts, key highlight features */
+    --color-accent-dark: #EA580C;
+    --color-accent-foreground: #FFFFFF;
+    --color-border: #e5e7eb;
+    --color-border-strong: #d1d5db;
+    --color-text-secondary: #4b5563;
+    --color-text-muted: #6b7280;
 
     /* Neutral Scale (Grays) - Used for layouts, grids, panels, borders, and varying contrasts */
-    --color-neutral-50: #FFFFFF;
-    /* White - Page shell shade, alternate row backgrounds */
+    --color-neutral-50: #f9fafb;
+    /* Subtle Off-White - Section shades, inner cards, alternate row backgrounds */
     --color-neutral-100: #f3f4f6;
     /* Light Grey - Card borders, list dividers, standard hover fills */
     --color-neutral-200: #e5e7eb;
@@ -41,18 +53,22 @@
     /* Red - Primary delete options, negative states, error messages */
     --color-danger-light: #FEF2F2;
     /* Soft Red - Warning/Error badge background fills */
+    --color-danger-foreground: #FFFFFF;
     --color-success: #10B981;
     /* Green - Complete status indicators, success check icons */
     --color-success-light: #ECFDF5;
     /* Soft Green - Completed/Paid badge backgrounds */
+    --color-success-foreground: #FFFFFF;
     --color-warning: #F59E0B;
     /* Amber - Pending approvals, action warnings, ratings stars */
     --color-warning-light: #FEF3C7;
     /* Soft Amber - Pending state badge backgrounds */
+    --color-warning-foreground: #FFFFFF;
     --color-info: #3B82F6;
     /* Blue - General notifications, tips, system announcement links */
     --color-info-light: #EFF6FF;
     /* Soft Blue - System tip/info badge backgrounds */
+    --color-info-foreground: #FFFFFF;
 
     /* Rounded Borders Scaling */
     --radius-sm: 0.125rem;

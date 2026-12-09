@@ -149,9 +149,9 @@ const getStatusBadgeClass = (status) => {
 
 // Response Speed Badge styling based on thresholds (<800ms green, 800-1500ms yellow, >1500ms red)
 const getSpeedBadgeClass = (speedStr) => {
-  if (speedStr === '-') return 'text-slate-450';
+  if (speedStr === '-') return 'text-slate-400';
   const speed = parseInt(speedStr);
-  if (isNaN(speed)) return 'text-slate-450';
+  if (isNaN(speed)) return 'text-slate-400';
   if (speed < 800) return 'bg-success-light text-success border-emerald-200/40';
   if (speed >= 800 && speed < 1500) return 'bg-warning-light text-warning border-amber-200/40';
   return 'bg-danger-light text-danger border-rose-200/40';
@@ -353,7 +353,7 @@ const SystemLogs = () => {
 
             <button
               onClick={handleDownload}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground border border-primary/10 rounded-xl shadow-sm hover:shadow-md transition-all font-bold text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-primary text-white border border-primary/10 rounded-xl shadow-sm hover:shadow-md transition-all font-bold text-sm"
             >
               <FiDownload size={14} /> Download
             </button>
@@ -400,7 +400,7 @@ const SystemLogs = () => {
         </div>
 
         {/* Filters Panel */}
-        <div className="bg-surface p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 justify-between items-center animate-slide-up">
+        <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 justify-between items-center animate-slide-up">
           <div className="flex overflow-x-auto gap-2 w-full md:w-auto pb-1 md:pb-0">
             {['ALL', 'INFO', 'WARNING', 'ERROR', 'SUCCESS'].map(filter => (
               <button
@@ -434,7 +434,7 @@ const SystemLogs = () => {
         </div>
 
         {/* Real-time Logs Dashboard Grid Container */}
-        <div className="bg-surface rounded-2xl shadow-xl border border-gray-100 overflow-hidden animate-slide-up">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden animate-slide-up">
           <div className="overflow-x-auto max-h-[600px]">
             <table className="w-full min-w-[1000px] text-left border-collapse">
               <thead>

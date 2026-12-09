@@ -323,7 +323,7 @@ const ComplaintsPage = () => {
     <div className="min-h-screen bg-gray-50 font-inter">
 
       {/* Header */}
-      <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-0 z-30">
+      <div className="bg-white border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 py-2.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -341,7 +341,7 @@ const ComplaintsPage = () => {
             </div>
             <button
               onClick={() => setOpenNewComplaint(true)}
-              className="flex items-center gap-1 px-3 py-1 bg-primary text-primary-foreground rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+              className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-full text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" /> Create Ticket
             </button>
@@ -367,14 +367,14 @@ const ComplaintsPage = () => {
 
         {/* Support History Content */}
         {loading ? (
-          <div className="bg-surface rounded-xl border border-neutral-100 p-6 shadow-sm"><LoadingSpinner /></div>
+          <div className="bg-white rounded-xl border border-neutral-100 p-6 shadow-sm"><LoadingSpinner /></div>
         ) : error ? (
-          <div className="bg-surface rounded-xl border border-neutral-100 p-6 text-center shadow-sm">
+          <div className="bg-white rounded-xl border border-neutral-100 p-6 text-center shadow-sm">
             <AlertCircle className="h-8 w-8 text-red-400 mx-auto mb-2" />
             <p className="text-xs text-red-500">{error}</p>
           </div>
         ) : complaints.length === 0 ? (
-          <div className="bg-surface rounded-xl border border-neutral-100 p-8 text-center shadow-sm">
+          <div className="bg-white rounded-xl border border-neutral-100 p-8 text-center shadow-sm">
             <div className="w-10 h-10 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-2.5">
               <MessageSquare className="h-5 w-5 text-neutral-400" />
             </div>
@@ -404,7 +404,7 @@ const ComplaintsPage = () => {
                 <div
                   key={complaint._id}
                   onClick={() => viewComplaintDetails(complaint._id)}
-                  className="bg-surface rounded-xl border border-neutral-200/80 p-3 hover:border-neutral-300 transition-colors duration-150 cursor-pointer flex flex-col justify-between group"
+                  className="bg-white rounded-xl border border-neutral-200/80 p-3 hover:border-neutral-300 transition-colors duration-150 cursor-pointer flex flex-col justify-between group"
                 >
                   <div>
                     {/* Ticket Header: Complaint ID & Status / Category badges */}
@@ -471,7 +471,7 @@ const ComplaintsPage = () => {
             <button
               key={i}
               onClick={item.action}
-              className="bg-surface rounded-xl border border-gray-100 p-3 flex flex-col items-center text-center gap-1.5 hover:shadow-md transition-all active:scale-95"
+              className="bg-white rounded-xl border border-gray-100 p-3 flex flex-col items-center text-center gap-1.5 hover:shadow-md transition-all active:scale-95"
             >
               <div className="bg-gray-50 rounded-full p-2">{item.icon}</div>
               <span className="text-xs font-semibold text-secondary">{item.label}</span>
@@ -487,13 +487,13 @@ const ComplaintsPage = () => {
               <p className="text-sm font-semibold text-primary">Hi, {user?.name?.split(' ')[0] || 'User'}!</p>
               <p className="text-xs text-gray-600 mt-0.5">Need help? Create a ticket and we'll respond within 24 hours.</p>
             </div>
-            <button onClick={() => setOpenNewComplaint(true)} className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-xs font-medium">Get Help</button>
+            <button onClick={() => setOpenNewComplaint(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-xs font-medium">Get Help</button>
           </div>
         </div>
 
         {/* Recent Bookings Help */}
         {bookings.filter(b => b.status === 'completed').length > 0 && (
-          <div className="bg-surface rounded-xl border border-gray-100 overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-100">
               <h3 className="text-sm font-semibold text-secondary">Need help with recent booking?</h3>
             </div>
@@ -536,7 +536,7 @@ const ComplaintsPage = () => {
             </button>
             <button
               onClick={() => toast.info('Phone support hotline coming soon!')}
-              className="bg-surface text-secondary px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 transition-colors"
+              className="bg-white text-secondary px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-gray-100 transition-colors"
             >
               Call
             </button>
@@ -553,7 +553,7 @@ const ComplaintsPage = () => {
           onClick={() => { setOpenNewComplaint(false); resetForm(); }}
           onKeyUp={(e) => { if (e.key === 'Escape') { setOpenNewComplaint(false); resetForm(); } }}
         >
-          <div className="bg-surface w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
               <div>
                 <h3 className="text-base font-bold text-secondary">New Ticket</h3>
@@ -593,7 +593,7 @@ const ComplaintsPage = () => {
                     name="complaintType"
                     value={formData.complaintType}
                     onChange={handleInputChange}
-                    className="w-full px-3.5 py-2.5 text-sm border border-neutral-200 rounded-lg focus:ring-2 focus:ring-primary/20 bg-surface"
+                    className="w-full px-3.5 py-2.5 text-sm border border-neutral-200 rounded-lg focus:ring-2 focus:ring-primary/20 bg-white"
                   >
                     <option value="">Select Reason</option>
                     {getComplaintReasonsForStatus(selectedBooking?.status).map(opt => (
@@ -638,7 +638,7 @@ const ComplaintsPage = () => {
                             const el = document.getElementById('booking-dropdown-menu');
                             if (el) el.classList.toggle('hidden');
                           }}
-                          className={`w-full px-3 py-2.5 text-xs font-medium border border-neutral-200 rounded-xl bg-surface text-neutral-800 shadow-2xs transition-all flex items-center justify-between gap-2 ${isDisabled ? 'bg-neutral-100/70 text-neutral-400 cursor-not-allowed border-neutral-200' : 'hover:border-neutral-300 cursor-pointer'}`}
+                          className={`w-full px-3 py-2.5 text-xs font-medium border border-neutral-200 rounded-xl bg-white text-neutral-800 shadow-2xs transition-all flex items-center justify-between gap-2 ${isDisabled ? 'bg-neutral-100/70 text-neutral-400 cursor-not-allowed border-neutral-200' : 'hover:border-neutral-300 cursor-pointer'}`}
                         >
                           {selectedBooking ? (
                             <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -657,7 +657,7 @@ const ComplaintsPage = () => {
                         {!isDisabled && (
                           <div
                             id="booking-dropdown-menu"
-                            className="hidden absolute top-full left-0 right-0 mt-1.5 bg-surface border border-neutral-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-neutral-100 w-full"
+                            className="hidden absolute top-full left-0 right-0 mt-1.5 bg-white border border-neutral-200 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto divide-y divide-neutral-100 w-full"
                           >
                             <div
                               onClick={() => {
@@ -791,7 +791,7 @@ const ComplaintsPage = () => {
           onClick={() => setOpenComplaintDetail(false)}
           onKeyUp={(e) => { if (e.key === 'Escape') { setOpenComplaintDetail(false); } }}
         >
-          <div className="bg-surface w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-2xl flex flex-col max-h-[90vh] animate-slide-up" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
               <div>
                 <h3 className="text-base font-bold text-secondary">Ticket Details</h3>
@@ -842,7 +842,7 @@ const ComplaintsPage = () => {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-neutral-750 leading-relaxed">
+                <p className="text-xs text-neutral-700 leading-relaxed">
                   {selectedComplaint.description?.includes(']')
                     ? selectedComplaint.description.split(']').slice(1).join(']').trim()
                     : selectedComplaint.description}
@@ -850,7 +850,7 @@ const ComplaintsPage = () => {
               </div>
 
               {/* ── Evidence Section ── */}
-              <div className="bg-surface rounded-xl border border-neutral-200/80 p-4 shadow-sm space-y-3">
+              <div className="bg-white rounded-xl border border-neutral-200/80 p-4 shadow-sm space-y-3">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Evidence Comparison</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {/* Before */}
@@ -861,7 +861,7 @@ const ComplaintsPage = () => {
                         selectedComplaint.evidenceComparison.beforeWorkImages.map((img, i) => (
                           <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded border cursor-pointer hover:border-primary transition-all" alt="Before" onClick={() => setPreviewImage(img)} />
                         ))
-                      ) : <span className="text-[9px] text-neutral-450 italic">None</span>}
+                      ) : <span className="text-[9px] text-neutral-400 italic">None</span>}
                     </div>
                   </div>
 
@@ -873,7 +873,7 @@ const ComplaintsPage = () => {
                         selectedComplaint.evidenceComparison.afterWorkImages.map((img, i) => (
                           <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded border cursor-pointer hover:border-primary transition-all" alt="After" onClick={() => setPreviewImage(img)} />
                         ))
-                      ) : <span className="text-[9px] text-neutral-455 italic">None</span>}
+                      ) : <span className="text-[9px] text-neutral-500 italic">None</span>}
                     </div>
                   </div>
 
@@ -885,7 +885,7 @@ const ComplaintsPage = () => {
                         selectedComplaint.images.map((img, i) => (
                           <CDNImage key={i} src={img} width={100} className="w-8 h-8 object-cover rounded border cursor-pointer hover:border-primary transition-all" alt="Customer" onClick={() => setPreviewImage(img)} />
                         ))
-                      ) : <span className="text-[9px] text-neutral-450 italic">None</span>}
+                      ) : <span className="text-[9px] text-neutral-400 italic">None</span>}
                     </div>
                   </div>
 
@@ -897,14 +897,14 @@ const ComplaintsPage = () => {
                         selectedComplaint.booking.complaintProofs.filter(p => p.uploadedBy === 'provider').map((proof, i) => (
                           <CDNImage key={i} src={proof.secure_url || proof.url} width={100} className="w-8 h-8 object-cover rounded border cursor-pointer hover:border-primary transition-all" alt="Provider" onClick={() => setPreviewImage(proof.secure_url || proof.url)} />
                         ))
-                      ) : <span className="text-[9px] text-neutral-450 italic">None</span>}
+                      ) : <span className="text-[9px] text-neutral-400 italic">None</span>}
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* ── Resolution Timeline ── */}
-              <div className="bg-surface rounded-xl border border-neutral-200/80 p-4 shadow-sm space-y-3">
+              <div className="bg-white rounded-xl border border-neutral-200/80 p-4 shadow-sm space-y-3">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Resolution Timeline</p>
                 {(() => {
                   const status = (selectedComplaint.status || '').toLowerCase();
@@ -961,14 +961,14 @@ const ComplaintsPage = () => {
                           const dotColor = isDone ? step.color : 'bg-neutral-200';
                           return (
                             <div key={i} className="relative flex items-center gap-3">
-                              <div className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${isDone ? dotColor + ' text-white' : 'border-2 border-neutral-300 bg-surface'}`}>
+                              <div className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${isDone ? dotColor + ' text-white' : 'border-2 border-neutral-300 bg-white'}`}>
                                 {isDone ? (
                                   <Check className="w-3 h-3 stroke-[3]" />
                                 ) : (
                                   <div className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary animate-pulse' : 'bg-neutral-300'}`} />
                                 )}
                               </div>
-                              <p className={`text-xs ${isActive ? 'text-primary font-bold' : isDone ? 'text-neutral-800 font-semibold' : 'text-neutral-450'}`}>
+                              <p className={`text-xs ${isActive ? 'text-primary font-bold' : isDone ? 'text-neutral-800 font-semibold' : 'text-neutral-400'}`}>
                                 {step.label}
                               </p>
                             </div>
@@ -1025,14 +1025,14 @@ const ComplaintsPage = () => {
 
               {/* ── Support Response (Admin Response Chat Card) ── */}
               {selectedComplaint.resolutionNotes && (
-                <div className="bg-surface rounded-xl border border-neutral-200 p-4 shadow-sm max-w-[90%] mr-auto">
+                <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm max-w-[90%] mr-auto">
                   <div className="flex items-center gap-2 mb-1.5">
                     <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
                       ST
                     </div>
                     <div>
                       <span className="text-xs font-bold text-neutral-800">Support Team</span>
-                      <span className="text-[8px] text-neutral-450 ml-2">
+                      <span className="text-[8px] text-neutral-400 ml-2">
                         {selectedComplaint.updatedAt ? formatDateTime(selectedComplaint.updatedAt) : 'Just now'}
                       </span>
                     </div>
@@ -1048,7 +1048,7 @@ const ComplaintsPage = () => {
                 <div className="bg-orange-50 rounded-xl p-4 border border-orange-100">
                   <p className="text-xs font-bold text-orange-700 mb-1">Not satisfied with the resolution?</p>
                   <p className="text-[10px] text-orange-500 mb-3">You can reopen this ticket within 7 days.</p>
-                  <textarea rows="2" value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} placeholder="Tell us why you're not satisfied..." className="w-full px-3 py-2 text-sm border border-orange-200 bg-surface rounded-lg focus:ring-2 focus:ring-orange-300 resize-none" />
+                  <textarea rows="2" value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} placeholder="Tell us why you're not satisfied..." className="w-full px-3 py-2 text-sm border border-orange-200 bg-white rounded-lg focus:ring-2 focus:ring-orange-300 resize-none" />
                   <Processing onClick={handleReopenComplaint} disabled={!reopenReason.trim()} loading={false} className="mt-2 w-full py-2 bg-orange-500 text-white rounded-lg text-sm font-bold disabled:opacity-50 hover:bg-orange-600 transition-colors flex items-center justify-center gap-2">
                     <RotateCcw className="w-3.5 h-3.5" /> Reopen Ticket
                   </Processing>

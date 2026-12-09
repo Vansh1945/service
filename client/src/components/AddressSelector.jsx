@@ -164,7 +164,7 @@ const AddressSelector = ({
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-bold transition-all ${
                     isSel
                       ? 'border-primary bg-primary/10 text-primary shadow-xs'
-                      : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-surface'
+                      : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                   }`}
                 >
                   <IconComp className="w-3.5 h-3.5" />
@@ -177,7 +177,7 @@ const AddressSelector = ({
       )}
 
       {/* Section Header with Map Selector Trigger */}
-      <div className={`flex justify-between items-center ${compact ? 'pb-1 border-b border-gray-100' : 'pb-2 border-b border-gray-150'}`}>
+      <div className={`flex justify-between items-center ${compact ? 'pb-1 border-b border-gray-100' : 'pb-2 border-b border-gray-100'}`}>
         <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">Address Details</span>
         <button
           type="button"
@@ -199,7 +199,7 @@ const AddressSelector = ({
             value={address.houseNumber || ''}
             onChange={(e) => handleFieldChange('houseNumber', e.target.value)}
             placeholder="House No., Flat 4B"
-            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface text-secondary font-medium`}
+            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white text-secondary font-medium`}
           />
         </div>
         <div className="flex flex-col gap-0.5 w-full">
@@ -210,7 +210,7 @@ const AddressSelector = ({
             value={address.road || ''}
             onChange={(e) => handleFieldChange('road', e.target.value)}
             placeholder="MG Road, Phase 1"
-            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface text-secondary font-medium`}
+            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white text-secondary font-medium`}
           />
         </div>
       </div>
@@ -225,7 +225,7 @@ const AddressSelector = ({
             value={address.landmark || ''}
             onChange={(e) => handleFieldChange('landmark', e.target.value)}
             placeholder="Near Temple"
-            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface text-secondary font-medium`}
+            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white text-secondary font-medium`}
           />
         </div>
         <div className="flex flex-col gap-0.5 w-full">
@@ -236,7 +236,7 @@ const AddressSelector = ({
             value={address.area || ''}
             onChange={(e) => handleFieldChange('area', e.target.value)}
             placeholder="Sector 15"
-            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface text-secondary font-medium`}
+            className={`w-full ${compact ? 'px-2 py-1 text-xs' : 'px-3 py-2 text-sm'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white text-secondary font-medium`}
           />
         </div>
       </div>
@@ -255,7 +255,7 @@ const AddressSelector = ({
               name="state"
               value={address.state || ''}
               onChange={(e) => handleStateChange(e.target.value)}
-              className={`w-full ${compact ? 'pl-6 pr-6 py-1 text-xs' : 'pl-8 pr-8 py-2 text-sm'} bg-surface border border-gray-200 rounded-lg text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none`}
+              className={`w-full ${compact ? 'pl-6 pr-6 py-1 text-xs' : 'pl-8 pr-8 py-2 text-sm'} bg-white border border-gray-200 rounded-lg text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none`}
             >
               <option value="">State</option>
               {address.state && !states.some(s => s.name === address.state) && (
@@ -285,7 +285,7 @@ const AddressSelector = ({
               name="city"
               value={address.city || ''}
               onChange={(e) => handleCityChange(e.target.value)}
-              className={`w-full ${compact ? 'pl-6 pr-6 py-1 text-xs' : 'pl-8 pr-8 py-2 text-sm'} bg-surface border border-gray-200 rounded-lg text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none disabled:bg-gray-50 disabled:text-gray-400`}
+              className={`w-full ${compact ? 'pl-6 pr-6 py-1 text-xs' : 'pl-8 pr-8 py-2 text-sm'} bg-white border border-gray-200 rounded-lg text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none disabled:bg-gray-50 disabled:text-gray-400`}
               disabled={!address.state}
             >
               <option value="">City</option>

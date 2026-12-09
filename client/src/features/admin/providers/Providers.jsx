@@ -705,7 +705,7 @@ const AdminProvidersPage = () => {
               accessor: (provider) => {
                 const daysPending = getDaysPending(provider.registrationDate || provider.createdAt);
                 return (
-                  <div className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold transition-all ${daysPending > 7 ? 'bg-accent text-accent-foreground shadow-2xs' : 'bg-amber-100 text-amber-800'
+                  <div className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold transition-all ${daysPending > 7 ? 'bg-accent text-white shadow-2xs' : 'bg-amber-100 text-amber-800'
                     }`}>
                     <Clock className="w-3 h-3 mr-1" />
                     {daysPending} days
@@ -720,7 +720,7 @@ const AdminProvidersPage = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => fetchProviderDetails(provider._id)}
-                    className="p-1.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all duration-200 shadow-2xs"
+                    className="p-1.5 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200 shadow-2xs"
                     title="View Details"
                   >
                     <Eye className="w-4 h-4" />
@@ -745,7 +745,7 @@ const AdminProvidersPage = () => {
           ]}
         />
         {totalPages > 1 && (
-          <div className="mt-4 bg-surface p-4 rounded-xl shadow-2xs border border-neutral-200/80">
+          <div className="mt-4 bg-white p-4 rounded-xl shadow-2xs border border-neutral-200/80">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
@@ -848,7 +848,7 @@ const ProviderTableRow = React.memo(({ provider, onViewDetails, onApprove, onRej
         </div>
       </td>
       <td className="p-4">
-        <div className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold transition-all ${daysPending > 7 ? 'bg-accent text-accent-foreground shadow-sm' : 'bg-yellow-100 text-yellow-800'
+        <div className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold transition-all ${daysPending > 7 ? 'bg-accent text-white shadow-sm' : 'bg-yellow-100 text-yellow-800'
           }`}>
           <Clock className="w-3 h-3 mr-1" />
           {daysPending} days
@@ -887,8 +887,8 @@ const ProviderTableRow = React.memo(({ provider, onViewDetails, onApprove, onRej
 // Hoisted Document View Modal
 const DocumentViewModal = React.memo(({ documentView, closeDocumentView }) => (
   <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-    <div className="bg-surface rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden transform transition-all duration-300 scale-100">
-      <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-surface">
+    <div className="bg-white rounded-xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-hidden transform transition-all duration-300 scale-100">
+      <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
         <h3 className="text-lg font-semibold text-secondary">
           {documentView.type === 'image' ? 'Image Preview' : 'Document View'}
         </h3>
@@ -922,7 +922,7 @@ const DocumentViewModal = React.memo(({ documentView, closeDocumentView }) => (
         ) : (
           <iframe
             src={documentView.url}
-            className="w-full h-[calc(90vh-100px)] min-h-[400px] border-0 bg-surface rounded-lg shadow-sm"
+            className="w-full h-[calc(90vh-100px)] min-h-[400px] border-0 bg-white rounded-lg shadow-sm"
             title="Document"
           />
         )}
@@ -945,7 +945,7 @@ const ProviderDetailsModal = ({
 
   return (
     <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-surface rounded-2xl shadow-xl max-w-4xl w-full my-6 max-h-[90vh] flex flex-col overflow-hidden border border-neutral-200/80 animate-scale-up">
+      <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full my-6 max-h-[90vh] flex flex-col overflow-hidden border border-neutral-200/80 animate-scale-up">
         {/* Sticky Header */}
         <div className="bg-neutral-50/80 px-6 py-4 border-b border-neutral-200/70 sticky top-0 z-20 flex items-center justify-between backdrop-blur-xs">
           <h2 className="text-lg font-bold text-neutral-800">Provider Details</h2>
@@ -962,7 +962,7 @@ const ProviderDetailsModal = ({
           {/* Profile Header Card */}
           <div className="bg-neutral-50/50 p-5 rounded-xl border border-neutral-200/70 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-              <div className="w-16 h-16 bg-surface border border-neutral-200 rounded-full flex items-center justify-center overflow-hidden shadow-2xs shrink-0">
+              <div className="w-16 h-16 bg-white border border-neutral-200 rounded-full flex items-center justify-center overflow-hidden shadow-2xs shrink-0">
                 {selectedProvider.profilePicUrl && selectedProvider.profilePicUrl !== 'default-provider.jpg' ? (
                   <img
                     src={selectedProvider.profilePicUrl}
@@ -1003,7 +1003,7 @@ const ProviderDetailsModal = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* Personal Information */}
-            <div className="bg-surface rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
+            <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
               <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider flex items-center border-b border-neutral-100 pb-3">
                 <User className="w-4 h-4 mr-2 text-primary" />
                 Personal Information
@@ -1046,7 +1046,7 @@ const ProviderDetailsModal = ({
             </div>
 
             {/* Professional Details */}
-            <div className="bg-surface rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
+            <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
               <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider flex items-center border-b border-neutral-100 pb-3">
                 <Briefcase className="w-4 h-4 mr-2 text-primary" />
                 Professional Details
@@ -1105,7 +1105,7 @@ const ProviderDetailsModal = ({
             </div>
 
             {/* Address Information */}
-            <div className="bg-surface rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
+            <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
               <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider flex items-center border-b border-neutral-100 pb-3">
                 <Home className="w-4 h-4 mr-2 text-primary" />
                 Address Information
@@ -1200,7 +1200,7 @@ const ProviderDetailsModal = ({
             </div>
 
             {/* Bank Details */}
-            <div className="bg-surface rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
+            <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-3">
               <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider flex items-center border-b border-neutral-100 pb-3">
                 <CreditCard className="w-4 h-4 mr-2 text-primary" />
                 Bank Details
@@ -1315,7 +1315,7 @@ const ProviderDetailsModal = ({
           </div>
 
           {/* Documents Section */}
-          <div className="bg-surface rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-4">
+          <div className="bg-white rounded-xl p-5 border border-neutral-200/80 shadow-2xs space-y-4">
             <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider flex items-center border-b border-neutral-100 pb-3">
               <FileImage className="w-4 h-4 mr-2 text-primary" />
               Documents
@@ -1417,7 +1417,7 @@ const ProviderDetailsModal = ({
           </div>
 
           {/* Agreement PDF and Approval Letter PDF */}
-          <div className="bg-surface p-5 rounded-xl border border-neutral-200/80 shadow-2xs space-y-3">
+          <div className="bg-white p-5 rounded-xl border border-neutral-200/80 shadow-2xs space-y-3">
             <div className="flex items-center border-b border-neutral-100 pb-3">
               <FileText className="w-4 h-4 mr-2 text-primary" />
               <span className="text-xs font-bold text-neutral-700 uppercase tracking-wider">Legal Contracts & Signatures</span>
@@ -1472,7 +1472,7 @@ const ProviderDetailsModal = ({
                 {selectedProvider.digitalSignature?.signatureUrl && (
                   <div className="flex items-center gap-2">
                     <span>Signature:</span>
-                    <img src={selectedProvider.digitalSignature.signatureUrl} alt="Signature Log" className="h-6 object-contain bg-surface border rounded" />
+                    <img src={selectedProvider.digitalSignature.signatureUrl} alt="Signature Log" className="h-6 object-contain bg-white border rounded" />
                   </div>
                 )}
               </div>
@@ -1549,7 +1549,7 @@ const ApprovalModal = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <div className="flex items-center justify-center mb-4">
             {isApprove ? (
@@ -1583,7 +1583,7 @@ const ApprovalModal = ({
                 {/* Proposed bank details */}
                 <div className="space-y-2">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Submitted Bank Details</span>
-                  <div className="space-y-2 bg-surface p-3 rounded-lg border border-teal-50">
+                  <div className="space-y-2 bg-white p-3 rounded-lg border border-teal-50">
                     <div>
                       <span className="text-gray-500 block text-[9px] uppercase font-bold">Holder Name</span>
                       <div className="font-bold text-secondary text-xs">{selectedProvider.bankDetails?.accountName || 'N/A'}</div>
@@ -1610,7 +1610,7 @@ const ApprovalModal = ({
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Passbook Document</span>
                   {selectedProvider.bankDetails?.passbookImage ? (
                     <div className="space-y-2">
-                      <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden border border-teal-150 relative">
+                      <div className="aspect-video bg-gray-100 rounded-lg overflow-hidden border border-teal-100 relative">
                         {selectedProvider.bankDetails.passbookImage.toLowerCase().endsWith('.pdf') ? (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-teal-50/20 text-center">
                             <FileText className="w-8 h-8 text-rose-500 mb-1" />
@@ -1629,7 +1629,7 @@ const ApprovalModal = ({
                           href={selectedProvider.bankDetails.passbookImage}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 py-1.5 bg-surface border border-teal-200 text-teal-700 hover:bg-teal-50 rounded-lg text-[9px] font-bold text-center transition-colors"
+                          className="flex-1 py-1.5 bg-white border border-teal-200 text-teal-700 hover:bg-teal-50 rounded-lg text-[9px] font-bold text-center transition-colors"
                         >
                           Open Full Image
                         </a>
@@ -1683,7 +1683,7 @@ const ApprovalModal = ({
             <button
               onClick={onCancel}
               disabled={processing}
-              className="flex-1 px-4 py-2.5 bg-gray-150 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-bold text-xs"
+              className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-bold text-xs"
             >
               Cancel
             </button>

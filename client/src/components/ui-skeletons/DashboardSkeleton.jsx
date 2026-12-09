@@ -13,13 +13,13 @@ const DashboardSkeleton = ({
     return Array.from({ length: statsCount }).map((_, idx) => (
       <div
         key={idx}
-        className="bg-surface rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex items-center justify-between"
+        className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex items-center justify-between"
       >
         <div className="space-y-2 flex-1 mr-4">
           <div className="h-3 bg-slate-200 rounded w-2/3"></div>
           <div className="h-6 bg-slate-200 rounded w-1/2"></div>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-slate-150 shrink-0"></div>
+        <div className="w-10 h-10 rounded-xl bg-slate-100 shrink-0"></div>
       </div>
     ));
   }, [statsCount]);
@@ -38,7 +38,7 @@ const DashboardSkeleton = ({
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-slate-850 border border-slate-800 p-4 rounded-xl flex flex-col justify-between h-32">
+            <div key={i} className="bg-slate-800 border border-slate-800 p-4 rounded-xl flex flex-col justify-between h-32">
               <div className="flex justify-between items-start">
                 <div className="h-3 bg-slate-800 rounded w-16"></div>
                 <div className="w-7 h-7 bg-slate-800 rounded-lg"></div>
@@ -56,7 +56,7 @@ const DashboardSkeleton = ({
   const providerPerformance = useMemo(() => {
     if (type !== 'provider') return null;
     return (
-      <div className="bg-surface rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
+      <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)]">
         <div className="flex items-center justify-between mb-6">
           <div className="h-5 bg-slate-200 rounded w-48"></div>
           <div className="w-16 h-5 bg-slate-200 rounded-full"></div>
@@ -78,7 +78,7 @@ const DashboardSkeleton = ({
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Header Block */}
-        <div className="bg-surface rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-2 flex-1">
             <div className="h-6 bg-slate-200 rounded w-1/3 md:w-1/4"></div>
             <div className="h-3.5 bg-slate-200 rounded w-1/2 md:w-1/3"></div>
@@ -100,12 +100,12 @@ const DashboardSkeleton = ({
         {/* Charts Section */}
         {showCharts && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-surface rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] h-[320px] flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] h-[320px] flex flex-col justify-between">
               <div className="h-5 bg-slate-200 rounded w-1/3 mb-4"></div>
               <div className="flex-1 bg-slate-100 rounded-xl mb-4 w-full"></div>
               <div className="h-10 bg-slate-200 rounded w-full"></div>
             </div>
-            <div className="bg-surface rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] h-[320px] flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] h-[320px] flex flex-col justify-between">
               <div className="h-5 bg-slate-200 rounded w-1/3 mb-4"></div>
               <div className="flex-1 bg-slate-100 rounded-xl mb-4 w-full"></div>
               <div className="h-10 bg-slate-200 rounded w-full"></div>
@@ -119,7 +119,7 @@ const DashboardSkeleton = ({
 
             {/* Recent Bookings / List skeleton */}
             {showRecentBookings && (
-              <div className="lg:col-span-2 bg-surface rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
+              <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
                 <div className="flex justify-between items-center pb-4 border-b border-slate-100">
                   <div className="h-5 bg-slate-200 rounded w-36"></div>
                   <div className="h-4 bg-slate-200 rounded w-16"></div>
@@ -142,7 +142,7 @@ const DashboardSkeleton = ({
 
             {/* Activity Feed Skeleton */}
             {showActivity && (
-              <div className="bg-surface rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
                 <div className="flex justify-between items-center pb-4 border-b border-slate-100">
                   <div className="h-5 bg-slate-200 rounded w-36"></div>
                   <div className="h-3 bg-slate-200 rounded w-12"></div>
@@ -161,14 +161,14 @@ const DashboardSkeleton = ({
 
             {/* Table Skeleton */}
             {showTable && (
-              <div className="bg-surface rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] p-5 space-y-4">
                 <div className="h-5 bg-slate-200 rounded w-1/4"></div>
                 <div className="border border-slate-100 rounded-xl overflow-hidden">
                   <div className="bg-slate-50 h-10 border-b border-slate-100 flex items-center px-4">
                     <div className="h-3 bg-slate-200 rounded w-full"></div>
                   </div>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <div key={i} className="h-12 border-b border-slate-150 flex items-center px-4">
+                    <div key={i} className="h-12 border-b border-slate-100 flex items-center px-4">
                       <div className="h-3 bg-slate-200 rounded w-full"></div>
                     </div>
                   ))}

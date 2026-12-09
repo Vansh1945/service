@@ -42,7 +42,7 @@ const RatingBadge = ({ rating }) => {
 };
 
 const FeedbackCard = ({ feedback }) => (
-    <div className="bg-surface rounded-2xl border border-neutral-100 p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:translate-y-[-2px] transition-all duration-300">
+    <div className="bg-white rounded-2xl border border-neutral-100 p-4 sm:p-5 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:translate-y-[-2px] transition-all duration-300">
         <div className="flex flex-col sm:flex-row items-start gap-4">
             <img
                 src={feedback.customerAvatar || `https://ui-avatars.com/api/?name=${feedback.customerName || 'Customer'}&background=0D9488&color=fff`}
@@ -60,7 +60,7 @@ const FeedbackCard = ({ feedback }) => (
                         <span className="text-[10px] font-bold text-neutral-400 uppercase font-poppins tracking-wider">
                             ID: #{feedback.bookingId.slice(-8)}
                         </span>
-                        <span className="text-[10px] text-neutral-450 font-medium flex items-center gap-1">
+                        <span className="text-[10px] text-neutral-400 font-medium flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-neutral-400" />
                             {formatDate(feedback.date)}
                         </span>
@@ -190,7 +190,7 @@ const ProviderFeedback = () => {
     if (isLoading) {
         return (
             <div className="min-h-screen bg-neutral-50 font-inter">
-                <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+                <div className="bg-white border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
                     <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
                         <div className="h-6 bg-neutral-200 rounded-lg w-32 animate-pulse"></div>
                     </div>
@@ -198,10 +198,10 @@ const ProviderFeedback = () => {
                 <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[...Array(4)].map((_, i) => (
-                            <div key={i} className="h-24 bg-surface border border-neutral-100 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] animate-pulse flex items-center justify-between">
+                            <div key={i} className="h-24 bg-white border border-neutral-100 rounded-2xl p-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)] animate-pulse flex items-center justify-between">
                                 <div className="space-y-2 flex-grow">
                                     <div className="h-3 bg-neutral-200 rounded w-16"></div>
-                                    <div className="h-6 bg-neutral-250 rounded w-12"></div>
+                                    <div className="h-6 bg-neutral-200 rounded w-12"></div>
                                 </div>
                                 <div className="w-10 h-10 rounded-full bg-neutral-200 shrink-0"></div>
                             </div>
@@ -233,7 +233,7 @@ const ProviderFeedback = () => {
     return (
         <div className="min-h-screen bg-neutral-50 font-inter pb-12">
             {/* Header */}
-            <div className="bg-surface border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+            <div className="bg-white border-b border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
                 <div className="max-w-7xl mx-auto px-4 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
@@ -296,9 +296,9 @@ const ProviderFeedback = () => {
                 {/* Analytics Tab */}
                 {activeTab === 'ratings' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch animate-fade-in">
-                        <div className="bg-surface rounded-2xl p-5 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] h-full flex flex-col justify-between">
+                        <div className="bg-white rounded-2xl p-5 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] h-full flex flex-col justify-between">
                             <div>
-                                <h3 className="text-xs font-bold text-neutral-450 uppercase tracking-wider mb-4 font-poppins">Rating Distribution</h3>
+                                <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 font-poppins">Rating Distribution</h3>
                                 <div className="space-y-3.5">
                                     {[5, 4, 3, 2, 1].map(rating => {
                                         const count = ratingsStats.ratingBreakdown[rating];
@@ -320,9 +320,9 @@ const ProviderFeedback = () => {
                             </div>
                         </div>
 
-                        <div className="bg-surface rounded-2xl p-5 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] h-full flex flex-col justify-between">
+                        <div className="bg-white rounded-2xl p-5 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)] h-full flex flex-col justify-between">
                             <div>
-                                <h3 className="text-xs font-bold text-neutral-450 uppercase tracking-wider mb-4 flex items-center gap-2 font-poppins">
+                                <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-4 flex items-center gap-2 font-poppins">
                                     <TrendingUp className="w-4 h-4 text-primary" /> Monthly Trend
                                 </h3>
                                 <div className="grid grid-cols-3 gap-3 md:gap-4">
@@ -387,9 +387,9 @@ const ProviderFeedback = () => {
                             {paginatedFeedback.length > 0 ? (
                                 paginatedFeedback.map(feedback => <FeedbackCard key={feedback.id} feedback={feedback} />)
                             ) : (
-                                <div className="bg-surface rounded-2xl p-12 text-center border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
+                                <div className="bg-white rounded-2xl p-12 text-center border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
                                     <div className="w-14 h-14 bg-neutral-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-neutral-100/50">
-                                        <MessageSquare className="w-6 h-6 text-neutral-350" />
+                                        <MessageSquare className="w-6 h-6 text-neutral-300" />
                                     </div>
                                     <h3 className="text-sm font-bold text-neutral-800 mb-1 font-poppins">No Feedback Found</h3>
                                     <p className="text-xs font-medium text-neutral-500 max-w-xs mx-auto">Try adjusting your filters or search query to see reviews.</p>

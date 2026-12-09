@@ -296,8 +296,8 @@ const TemplateManagement = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left side: Template list */}
-        <div className="lg:col-span-3 bg-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-          <div className="p-4 bg-gray-50 border-b border-gray-150">
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+          <div className="p-4 bg-gray-50 border-b border-gray-100">
             <span className="font-bold text-secondary text-xs uppercase tracking-wider">Available Templates</span>
           </div>
           <nav className="divide-y divide-gray-100 max-h-[60vh] overflow-y-auto">
@@ -318,8 +318,8 @@ const TemplateManagement = () => {
         </div>
 
         {/* Center: Template configuration form */}
-        <div className="lg:col-span-5 bg-surface rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
-          <div className="border-b border-gray-150 pb-4">
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
+          <div className="border-b border-gray-100 pb-4">
             <h2 className="text-lg font-bold text-secondary font-inter">
               Configure layout: {selectedTemplate?.name}
             </h2>
@@ -433,7 +433,7 @@ const TemplateManagement = () => {
             />
           </div>
 
-          <div className="flex justify-between items-center pt-3 border-t border-gray-150">
+          <div className="flex justify-between items-center pt-3 border-t border-gray-100">
             <Button
               variant="outline"
               size="sm"
@@ -458,7 +458,7 @@ const TemplateManagement = () => {
         {/* Right side: Preview & Variable Badges & Versions List */}
         <div className="lg:col-span-4 space-y-6">
           {/* Variables list */}
-          <div className="bg-surface rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
             <div className="flex items-center space-x-2">
               <FiSliders className="text-primary w-5 h-5" />
               <h3 className="font-bold text-secondary text-sm uppercase tracking-wider">Variable Explorer</h3>
@@ -468,7 +468,7 @@ const TemplateManagement = () => {
                 <button
                   key={v}
                   onClick={() => insertVariable(v)}
-                  className="px-2 py-1 rounded-lg text-[10px] font-mono font-semibold bg-gray-50 hover:bg-primary/5 hover:border-primary border border-gray-150 text-secondary cursor-pointer"
+                  className="px-2 py-1 rounded-lg text-[10px] font-mono font-semibold bg-gray-50 hover:bg-primary/5 hover:border-primary border border-gray-100 text-secondary cursor-pointer"
                 >
                   {"{{" + v + "}}"}
                 </button>
@@ -477,7 +477,7 @@ const TemplateManagement = () => {
           </div>
 
           {/* Iframe dynamic preview */}
-          <div className="bg-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm h-[400px] flex flex-col">
+          <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm h-[400px] flex flex-col">
             <div className="bg-gray-50 border-b border-gray-200 px-4 py-3 flex items-center justify-between">
               <span className="font-bold text-secondary text-sm uppercase tracking-wider">Live Preview</span>
               {isPreviewLoading && <div className="text-xs text-primary font-semibold">Compiling...</div>}
@@ -487,7 +487,7 @@ const TemplateManagement = () => {
                 <iframe
                   title="PDF Live preview"
                   src={pdfUrl}
-                  className="w-full h-full border-0 bg-surface rounded-lg shadow-sm"
+                  className="w-full h-full border-0 bg-white rounded-lg shadow-sm"
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center text-center p-6 w-full text-gray-400">

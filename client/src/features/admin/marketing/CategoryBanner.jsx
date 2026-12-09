@@ -316,7 +316,7 @@ const CategoryBanner = () => {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`flex-1 text-center text-xs sm:text-sm md:text-base px-2 py-3 rounded-t-lg font-medium font-inter transition-all ${activeTab === tab
-                  ? 'bg-primary text-primary-foreground border-b-2 border-accent'
+                  ? 'bg-primary text-white border-b-2 border-accent'
                   : 'text-secondary hover:text-primary hover:bg-gray-100'
                   }`}
               >
@@ -328,7 +328,7 @@ const CategoryBanner = () => {
 
         {/* Banner Management Tab */}
         {activeTab === 'banners' && (
-          <div className="bg-surface rounded-2xl shadow-lg p-6 mb-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-accent/10 rounded-xl">
                 <FaBullhorn className="text-2xl text-accent" />
@@ -372,7 +372,7 @@ const CategoryBanner = () => {
                         <p className="text-sm text-gray-500">PNG, JPG up to 5MB</p>
                       </div>
                     )}
-                    <label className="mt-4 inline-block bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-2 rounded-lg cursor-pointer transition-all hover:scale-[1.02]">
+                    <label className="mt-4 inline-block bg-accent hover:bg-accent/90 text-white px-6 py-2 rounded-lg cursor-pointer transition-all hover:scale-[1.02]">
                       <FaUpload className="inline mr-2" />
                       {previewBanner ? 'Change Image' : 'Upload Image'}
                       <input
@@ -430,7 +430,7 @@ const CategoryBanner = () => {
                               setNewBanner({ ...newBanner, link: e.target.value });
                             }
                           }}
-                          className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-surface text-secondary outline-none focus:border-accent cursor-pointer"
+                          className="text-xs border border-gray-300 rounded-lg px-2 py-1 bg-white text-secondary outline-none focus:border-accent cursor-pointer"
                           value=""
                         >
                           <option value="" disabled>⚡ Quick Category Select</option>
@@ -533,7 +533,7 @@ const CategoryBanner = () => {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {banners.map((banner) => (
-                    <div key={banner._id} className="bg-surface border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+                    <div key={banner._id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all">
                       <div className="relative h-48 bg-gray-100">
                         <img
                           src={banner.image}
@@ -546,7 +546,7 @@ const CategoryBanner = () => {
                         <div className="absolute top-2 right-2 flex gap-2">
                           <button
                             onClick={() => editBanner(banner)}
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground p-2 rounded-full transition-colors"
+                            className="bg-primary hover:bg-primary/90 text-white p-2 rounded-full transition-colors"
                             title="Edit"
                           >
                             <FaEdit />
@@ -586,7 +586,7 @@ const CategoryBanner = () => {
 
         {/* Category Management Tab */}
         {activeTab === 'categories' && (
-          <div className="bg-surface rounded-2xl shadow-lg p-6">
+          <div className="bg-white rounded-2xl shadow-lg p-6">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 bg-primary/10 rounded-xl">
                 <FaTag className="text-2xl text-primary" />
@@ -661,7 +661,7 @@ const CategoryBanner = () => {
                         <p className="text-sm text-gray-500 font-inter">PNG, SVG up to 1MB</p>
                       </div>
                     )}
-                    <label className="mt-4 inline-block bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2 rounded-lg cursor-pointer transition-all hover:scale-[1.02] font-inter">
+                    <label className="mt-4 inline-block bg-primary hover:bg-primary/90 text-white px-6 py-2 rounded-lg cursor-pointer transition-all hover:scale-[1.02] font-inter">
                       <FaUpload className="inline mr-2" />
                       {previewCategoryIcon ? 'Change Icon' : 'Upload Icon'}
                       <input
@@ -727,7 +727,7 @@ const CategoryBanner = () => {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-surface divide-y divide-gray-200">
+                    <tbody className="bg-white divide-y divide-gray-200">
                       {categories.map((category) => (
                         <tr key={category._id} className="hover:bg-gray-50 transition-colors">
                           <td className="px-6 py-4">

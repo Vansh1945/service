@@ -749,7 +749,7 @@ const AdminProviders = () => {
                   value={actionRemarks}
                   onChange={(e) => setActionRemarks(e.target.value)}
                   placeholder={`Enter exact reason for ${actionModal.type} action...`}
-                  className="w-full p-2.5 text-xs sm:text-sm border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary bg-surface resize-none shadow-2xs font-medium"
+                  className="w-full p-2.5 text-xs sm:text-sm border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white resize-none shadow-2xs font-medium"
                   rows="3"
                 />
               </div>
@@ -766,7 +766,7 @@ const AdminProviders = () => {
                     placeholder={actionModal.type === 'restricted' ? 'e.g. 7 (blank for indefinite)' : 'e.g. 30 (blank for permanent)'}
                     value={durationValue}
                     onChange={(e) => setDurationValue(e.target.value)}
-                    className="w-full p-2.5 text-xs sm:text-sm border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary bg-surface shadow-2xs font-medium"
+                    className="w-full p-2.5 text-xs sm:text-sm border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white shadow-2xs font-medium"
                   />
                 </div>
               )}

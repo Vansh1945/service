@@ -279,7 +279,7 @@ const SelfieCaptureField = ({ value, onChange, onRemove, progress }) => {
           </div>
         </div>
       ) : (
-        <div className="border border-dashed border-gray-300 rounded-xl p-6 bg-surface hover:border-primary/50 transition-all text-center">
+        <div className="border border-dashed border-gray-300 rounded-xl p-6 bg-white hover:border-primary/50 transition-all text-center">
           <div className="w-14 h-14 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-3">
             <User className="w-7 h-7 text-primary" />
           </div>
@@ -1178,7 +1178,7 @@ const ProviderRegistration = () => {
                           <span className="text-gray-400 uppercase tracking-wider">Password Strength</span>
                           <span className={textCls}>{label}</span>
                         </div>
-                        <div className="w-full bg-gray-150 rounded-full h-1.5 overflow-hidden">
+                        <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
                           <div className={`h-full transition-all duration-300 ${colorCls} ${widthPct}`} />
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1317,7 +1317,7 @@ const ProviderRegistration = () => {
                         setFormData(prev => ({ ...prev, aadhaarFront: null, aadhaarBack: null }));
                       }
                     }}
-                    className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
+                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
                   >
                     <option value="aadhaar">Aadhaar Card (Front & Back)</option>
                     <option value="pan">PAN Card</option>

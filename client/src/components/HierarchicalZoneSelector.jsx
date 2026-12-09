@@ -172,7 +172,7 @@ const HierarchicalZoneSelector = ({
       </label>
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-secondary cursor-pointer flex justify-between items-center transition-all hover:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-secondary cursor-pointer flex justify-between items-center transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
       >
         <span className="text-secondary truncate font-semibold">
           {(selectedZoneIds || []).length === 0 ? 'Select Zones (Global)' : `${(selectedZoneIds || []).length} Selected`}
@@ -181,7 +181,7 @@ const HierarchicalZoneSelector = ({
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 z-50 mt-1 bg-surface border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
+        <div className="absolute left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
           <div className="relative mb-2 shrink-0">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
@@ -189,7 +189,7 @@ const HierarchicalZoneSelector = ({
               placeholder="Search by city, service, local, or micro zone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-250 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-semibold text-gray-900 bg-gray-50"
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary font-semibold text-gray-900 bg-gray-50"
             />
           </div>
 
@@ -209,7 +209,7 @@ const HierarchicalZoneSelector = ({
         const matchedZones = (selectedZoneIds || []).map(id => zones.find(z => (z._id || z.id)?.toString() === id.toString())).filter(Boolean);
         if (matchedZones.length === 0) return null;
         return (
-          <div className="flex flex-wrap gap-1.5 mt-2.5 max-h-24 overflow-y-auto p-1.5 bg-slate-50 rounded-xl border border-slate-250/60 shadow-inner">
+          <div className="flex flex-wrap gap-1.5 mt-2.5 max-h-24 overflow-y-auto p-1.5 bg-slate-50 rounded-xl border border-slate-200/60 shadow-inner">
             {matchedZones.map(zone => {
               const id = zone._id || zone.id;
               let badgeColor = 'bg-teal-50 text-teal-800 border-teal-200/60';
@@ -227,7 +227,7 @@ const HierarchicalZoneSelector = ({
                       const newSelectedIds = (selectedZoneIds || []).filter(selectedId => !descendantIds.includes(selectedId));
                       onChange(newSelectedIds);
                     }}
-                    className="ml-1 inline-flex items-center justify-center focus:outline-none text-slate-450 hover:text-slate-650"
+                    className="ml-1 inline-flex items-center justify-center focus:outline-none text-slate-400 hover:text-slate-600"
                   >
                     <X className="w-2.5 h-2.5 ml-0.5" />
                   </button>

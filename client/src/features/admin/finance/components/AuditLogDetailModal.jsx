@@ -26,7 +26,7 @@ const InfoRow = ({ label, value, mono = false, badge, onClick }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-indigo-600', children }) => (
-  <div className="bg-surface rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+  <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
     <div className="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2 bg-slate-50/50">
       {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
       <h3 className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">{title}</h3>
@@ -156,13 +156,13 @@ const AuditLogDetailModal = ({ isOpen, onClose, entityData, logId }) => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 bg-rose-50/50 rounded-xl border border-rose-100">
                 <p className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">Before Value / Initial State</p>
-                <pre className="p-3 bg-surface text-rose-900 font-mono text-xs rounded-lg border border-rose-200 overflow-x-auto max-h-[200px]">
+                <pre className="p-3 bg-white text-rose-900 font-mono text-xs rounded-lg border border-rose-200 overflow-x-auto max-h-[200px]">
                   {JSON.stringify(diff.beforeValue || { status: 'PENDING', verified: false }, null, 2)}
                 </pre>
               </div>
               <div className="p-4 bg-emerald-50/50 rounded-xl border border-emerald-100">
                 <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">After Value / Updated State</p>
-                <pre className="p-3 bg-surface text-emerald-900 font-mono text-xs rounded-lg border border-emerald-200 overflow-x-auto max-h-[200px]">
+                <pre className="p-3 bg-white text-emerald-900 font-mono text-xs rounded-lg border border-emerald-200 overflow-x-auto max-h-[200px]">
                   {JSON.stringify(diff.afterValue || { status: 'COMPLETED', verified: true }, null, 2)}
                 </pre>
               </div>
@@ -228,13 +228,13 @@ const AuditLogDetailModal = ({ isOpen, onClose, entityData, logId }) => {
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-surface border-t border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
+        <div className="bg-white border-t border-slate-200 px-6 py-4 flex items-center justify-between shrink-0">
           <div className="text-xs text-slate-500 font-medium">
             Admin Audit Console &bull; Operational Security Log
           </div>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             Close Audit Log
           </button>

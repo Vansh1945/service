@@ -30,7 +30,7 @@ const FilterDropdown = ({
           value={value}
           onChange={(e) => onChange && onChange(e.target.value)}
           disabled={disabled}
-          className="w-full h-9 appearance-none pl-3 pr-8 bg-surface border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-full h-9 appearance-none pl-3 pr-8 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           {placeholder && <option value="">{placeholder}</option>}
           {options.map((opt, idx) => {

@@ -53,7 +53,7 @@ const TextareaField = forwardRef(
             readOnly={readOnly}
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full px-3 py-2.5 bg-surface border border-neutral-200 rounded-lg text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed read-only:bg-neutral-50 transition-colors ${
+            className={`w-full px-3 py-2.5 bg-white border border-neutral-200 rounded-lg text-sm text-secondary placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed read-only:bg-neutral-50 transition-colors ${
               error ? 'border-danger focus:ring-danger/20 focus:border-danger' : ''
             } ${textareaClassName}`}
             {...props}

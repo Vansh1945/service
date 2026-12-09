@@ -66,7 +66,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
     return (
         <div className="space-y-4 text-left">
             {/* Header Card */}
-            <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm overflow-hidden relative">
+            <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden relative">
                 <div className="h-12 bg-gradient-to-r from-primary/20 via-primary/10 to-teal-50" />
 
                 {/* Edit Profile Text Link (Top Right) */}
@@ -91,7 +91,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
                                 height={64}
                                 className="w-16 h-16 rounded-2xl border-4 border-white object-cover shadow-md bg-neutral-50"
                             />
-                            <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer shadow-md hover:bg-primary/95 transition-all">
+                            <label className="absolute -bottom-1 -right-1 bg-primary text-white rounded-full p-1.5 cursor-pointer shadow-md hover:bg-primary/95 transition-all">
                                 <Camera className="w-3.5 h-3.5" />
                                 <input type="file" onChange={handleFileChange} accept="image/*" className="hidden" />
                             </label>
@@ -106,7 +106,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
                             <p className="text-xs text-neutral-400 font-semibold mt-0.5 truncate">{profile.email}</p>
                             <p className="text-xs text-neutral-500 font-semibold mt-0.5">{profile.phone || 'Add phone number'}</p>
                             {selectedFile && (
-                                <button onClick={handleImageUpload} className="mt-1.5 text-xs bg-primary text-primary-foreground px-2.5 py-1 rounded-lg font-bold hover:opacity-90 transition-opacity">
+                                <button onClick={handleImageUpload} className="mt-1.5 text-xs bg-primary text-white px-2.5 py-1 rounded-lg font-bold hover:opacity-90 transition-opacity">
                                     Upload Pic
                                 </button>
                             )}
@@ -120,7 +120,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
 
             {/* Editing Mode Form */}
             {isEditing ? (
-                <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-5 animate-fade-in">
+                <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5 animate-fade-in">
                     <div className="flex items-center gap-2 mb-4 pb-3 border-b border-neutral-100">
                         <User className="w-4 h-4 text-primary" />
                         <h3 className="text-xs font-black text-secondary uppercase tracking-widest">Edit Personal Information</h3>
@@ -147,7 +147,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
                                 className="w-full px-3.5 py-2.5 text-sm font-bold border border-neutral-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:outline-none bg-neutral-50/50"
                             />
                         </div>
-                        <Processing type="submit" loading={loading} loadingText="Saving Details..." className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:opacity-95 transition-opacity shadow-sm">
+                        <Processing type="submit" loading={loading} loadingText="Saving Details..." className="w-full py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:opacity-95 transition-opacity shadow-sm">
                             Save Profile Details
                         </Processing>
                     </form>
@@ -156,7 +156,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
                 /* Information Cards Grid */
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Personal Details Card */}
-                    <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-5 space-y-4">
+                    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5 space-y-4">
                         <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
                             <h3 className="text-xs font-black text-secondary uppercase tracking-wider flex items-center gap-2">
                                 <User className="w-4 h-4 text-primary" />
@@ -201,7 +201,7 @@ const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavig
                     </div>
 
                     {/* Primary Address / Security Card */}
-                    <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-5 space-y-4 flex flex-col justify-between">
+                    <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5 space-y-4 flex flex-col justify-between">
                         <div>
                             <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
                                 <h3 className="text-xs font-black text-secondary uppercase tracking-wider flex items-center gap-2">

@@ -75,7 +75,7 @@ const MultiSelectField = ({
           disabled={disabled}
           onClick={() => setIsOpen((o) => !o)}
           aria-expanded={isOpen}
-          className={`w-full min-h-10 px-3 py-1.5 bg-surface border border-neutral-200 rounded-lg text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors ${
+          className={`w-full min-h-10 px-3 py-1.5 bg-white border border-neutral-200 rounded-lg text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary disabled:bg-neutral-50 disabled:cursor-not-allowed transition-colors ${
             error ? 'border-danger' : ''
           }`}
         >
@@ -103,7 +103,7 @@ const MultiSelectField = ({
         </button>
 
         {isOpen && (
-          <div className="absolute z-40 mt-1.5 w-full bg-surface border border-neutral-200 rounded-xl shadow-lg p-1.5 max-h-60 overflow-hidden flex flex-col">
+          <div className="absolute z-40 mt-1.5 w-full bg-white border border-neutral-200 rounded-xl shadow-lg p-1.5 max-h-60 overflow-hidden flex flex-col">
             {searchable && (
               <input
                 type="text"

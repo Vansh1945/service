@@ -53,7 +53,7 @@ const PayoutModal = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
           <div>
             <h2 className="text-lg font-semibold text-secondary">{title}</h2>
@@ -211,7 +211,7 @@ const PayoutModal = ({
               type="submit"
               loading={submitting}
               disabled={isDirectPayout ? (!hasDetails || !isVerified || !formData.amount || parseFloat(formData.amount) <= 0 || parseFloat(formData.amount) > (selectedProvider?.wallet?.availableBalance || 0) || submitting) : (!formData.utrNo || submitting)}
-              className="flex-1 py-2 bg-primary hover:bg-teal-700 rounded-lg text-sm font-medium text-primary-foreground transition-colors disabled:opacity-50 cursor-pointer"
+              className="flex-1 py-2 bg-primary hover:bg-teal-700 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isDirectPayout ? "Confirm Payout" : "Approve Payment"}
             </Processing>
@@ -467,25 +467,25 @@ const AdminPayout = () => {
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ── Header ── */}
-        <div className="bg-surface rounded-xl shadow-md p-6">
+        <div className="bg-white rounded-xl shadow-md p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
                 <DollarSign className="text-primary" size={30} />
                 Payout Management
               </h1>
-              <p className="text-gray-555 mt-1 text-sm">Review and process provider withdrawal requests</p>
+              <p className="text-gray-600 mt-1 text-sm">Review and process provider withdrawal requests</p>
             </div>
             <div className="mt-4 md:mt-0 flex items-center gap-3">
               <button
                 onClick={handleOpenDirectPayout}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition-colors font-medium text-sm shadow-md"
+                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition-colors font-medium text-sm shadow-md"
               >
                 <Send size={16} /> Direct Payout
               </button>
               <button
                 onClick={fetchWithdrawals}
-                className="flex items-center gap-2 px-4 py-2 bg-primary bg-opacity-10 text-primary rounded-lg hover:bg-opacity-20 transition-colors font-medium text-sm"
+                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors font-medium text-sm"
               >
                 <RefreshCw size={16} /> Refresh
               </button>
@@ -498,7 +498,7 @@ const AdminPayout = () => {
               title="Total Requests"
               value={total}
               icon={BarChart3}
-              iconBg="bg-primary bg-opacity-10"
+              iconBg="bg-primary/10"
               iconColor="text-primary"
             />
             <StatCard
@@ -584,7 +584,7 @@ const AdminPayout = () => {
         />
 
         {/* ── Table ── */}
-        <div className="bg-surface rounded-xl shadow-md overflow-hidden border border-gray-100">
+        <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
           <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-secondary">Withdrawal Requests</h2>
             <span className="text-sm text-gray-400">{total} total</span>
@@ -742,7 +742,7 @@ const AdminPayout = () => {
       {/* ══ REJECT MODAL ══ */}
       {showRejectModal && selectedWithdrawal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-xl shadow-xl w-full max-w-md">
+          <div className="bg-white rounded-xl shadow-xl w-full max-w-md">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <div>
                 <h2 className="text-lg font-semibold text-secondary">Reject Withdrawal</h2>

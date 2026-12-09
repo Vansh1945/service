@@ -82,7 +82,7 @@ const ProviderWalletsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-blue-50 text-blue-600 rounded-xl mr-3">
@@ -104,25 +104,25 @@ const ProviderWalletsPage = () => {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Available Balances</p>
           <h3 className="text-2xl font-black text-blue-700 mt-1">
             <PriceDisplay amount={data.summary?.totalBalance || 0} />
           </h3>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Escrow Reserves</p>
           <h3 className="text-2xl font-black text-amber-600 mt-1">
             <PriceDisplay amount={data.summary?.totalEscrow || 0} />
           </h3>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Pending Payouts</p>
           <h3 className="text-2xl font-black text-purple-600 mt-1">
             <PriceDisplay amount={data.summary?.totalPendingPayout || 0} />
           </h3>
         </div>
-        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-bold uppercase text-slate-400 tracking-wider">Total Penalties</p>
           <h3 className="text-2xl font-black text-rose-600 mt-1">
             <PriceDisplay amount={data.summary?.totalPenalty || 0} />
@@ -131,7 +131,7 @@ const ProviderWalletsPage = () => {
       </div>
 
       {/* 8-Column Provider Wallets Table */}
-      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1100px]">

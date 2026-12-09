@@ -53,7 +53,7 @@ const DocumentsTab = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Verification Summary Banner */}
-      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest block mb-1">Document Status</span>
           <div className="flex items-center gap-2">
@@ -84,7 +84,7 @@ const DocumentsTab = ({
           const canUpload = !isSystemDoc && !isKycApproved;
 
           return (
-            <div key={doc.key} className="bg-surface rounded-xl border border-neutral-100 shadow-xs p-3 space-y-2 text-left">
+            <div key={doc.key} className="bg-white rounded-xl border border-neutral-100 shadow-xs p-3 space-y-2 text-left">
               {/* Card Header & Status */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -148,7 +148,7 @@ const DocumentsTab = ({
                 )}
 
                 {!isUploaded && !canUpload && (
-                  <div className="w-full py-1.5 bg-neutral-50 border border-neutral-150 rounded-lg text-[11px] font-semibold text-neutral-400 text-center">
+                  <div className="w-full py-1.5 bg-neutral-50 border border-neutral-100 rounded-lg text-[11px] font-semibold text-neutral-400 text-center">
                     {isSystemDoc ? 'Pending Generation' : 'Not Provided'}
                   </div>
                 )}

@@ -2,7 +2,7 @@ import React from 'react';
 
 const BookingCardSkeleton = () => {
   return (
-    <div className="animate-pulse bg-surface rounded-2xl border border-gray-200 shadow-sm overflow-hidden p-4 md:p-5 space-y-4">
+    <div className="animate-pulse bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden p-4 md:p-5 space-y-4">
       {/* Top row: Image, Title, Price */}
       <div className="flex items-start gap-3">
         <div className="w-12 h-12 bg-gray-200 rounded-xl flex-shrink-0"></div>

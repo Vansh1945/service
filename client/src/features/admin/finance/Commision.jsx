@@ -657,7 +657,7 @@ const AdminCommissionPage = () => {
     <div className="p-4 md:p-8 min-h-screen">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-surface rounded-xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <div className="space-y-2">
               <h1 className="text-3xl font-bold text-secondary">Commission Management</h1>
@@ -669,7 +669,7 @@ const AdminCommissionPage = () => {
                 setEditingRule(null);
                 setShowRuleModal(true);
               }}
-              className="flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition-colors shadow-md hover:shadow-lg"
+              className="flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition-colors shadow-md hover:shadow-lg"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Commission Rule
@@ -706,7 +706,7 @@ const AdminCommissionPage = () => {
 
         <div className="space-y-6">
           {/* Local Filters */}
-          <div className="bg-surface rounded-xl shadow-lg p-6 space-y-4">
+          <div className="bg-white rounded-xl shadow-lg p-6 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <label className="block text-sm font-medium text-secondary mb-2">Search</label>
@@ -765,7 +765,7 @@ const AdminCommissionPage = () => {
           </div>
 
           {/* Rules Table */}
-          <div className="bg-surface rounded-xl shadow-lg overflow-hidden">
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
             <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
               <h3 className="text-lg font-medium text-secondary">Commission Rules</h3>
             </div>
@@ -793,7 +793,7 @@ const AdminCommissionPage = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-surface divide-y divide-gray-200">
+                <tbody className="bg-white divide-y divide-gray-200">
                   {loading ? (
                     <tr>
                       <td colSpan="7" className="px-6 py-4">
@@ -898,7 +898,7 @@ const AdminCommissionPage = () => {
                               setEditingRule(null);
                               setShowRuleModal(true);
                             }}
-                            className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition-colors shadow-md hover:shadow-lg"
+                            className="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition-colors shadow-md hover:shadow-lg"
                           >
                             <Plus className="w-4 h-4 mr-2" />
                             Create First Rule
@@ -925,7 +925,7 @@ const AdminCommissionPage = () => {
         {/* Commission Rule Modal */}
         {showRuleModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center py-8 px-4 sm:px-6">
-            <div className="relative bg-surface rounded-2xl shadow-2xl w-full max-w-xl h-fit">
+            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl h-fit">
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
                 <h3 className="text-lg leading-6 font-bold text-secondary flex items-center gap-2">
                   <Settings className="w-5 h-5 text-primary" />
@@ -937,7 +937,7 @@ const AdminCommissionPage = () => {
                     setEditingRule(null);
                     resetRuleForm();
                   }}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-650 hover:bg-slate-100 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -956,7 +956,7 @@ const AdminCommissionPage = () => {
                       type="text"
                       value={ruleForm.name}
                       onChange={(e) => setRuleForm({ ...ruleForm, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                       placeholder="e.g., Standard City Commission"
                       maxLength={100}
                     />
@@ -969,7 +969,7 @@ const AdminCommissionPage = () => {
                     <textarea
                       value={ruleForm.description}
                       onChange={(e) => setRuleForm({ ...ruleForm, description: e.target.value })}
-                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                      className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                       rows="2.5"
                       placeholder="Describe what this rule applies to..."
                       maxLength={500}
@@ -990,7 +990,7 @@ const AdminCommissionPage = () => {
                       <select
                         value={ruleForm.type}
                         onChange={(e) => setRuleForm({ ...ruleForm, type: e.target.value })}
-                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                       >
                         <option value="percentage">Percentage (%)</option>
                         <option value="fixed">Fixed Amount (₹)</option>
@@ -1007,7 +1007,7 @@ const AdminCommissionPage = () => {
                         step={ruleForm.type === 'percentage' ? '0.1' : '1'}
                         value={ruleForm.value}
                         onChange={(e) => setRuleForm({ ...ruleForm, value: parseFloat(e.target.value) || 0 })}
-                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                         placeholder={ruleForm.type === 'percentage' ? '10.5' : '1000'}
                       />
                     </div>
@@ -1039,7 +1039,7 @@ const AdminCommissionPage = () => {
                       <select
                         value={ruleForm.conditionType || 'none'}
                         onChange={(e) => setRuleForm({ ...ruleForm, conditionType: e.target.value })}
-                        className="px-3 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-surface text-amber-900 focus:outline-none"
+                        className="px-3 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-white text-amber-900 focus:outline-none"
                       >
                         <option value="none">Standard (No Rating Filter)</option>
                         <option value="rating">Rating-Based Condition</option>
@@ -1058,7 +1058,7 @@ const AdminCommissionPage = () => {
                             value={ruleForm.ratingMin}
                             onChange={(e) => setRuleForm({ ...ruleForm, ratingMin: e.target.value })}
                             placeholder="e.g. 4.85"
-                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-surface"
+                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-white"
                           />
                         </div>
                         <div>
@@ -1071,7 +1071,7 @@ const AdminCommissionPage = () => {
                             value={ruleForm.ratingMax}
                             onChange={(e) => setRuleForm({ ...ruleForm, ratingMax: e.target.value })}
                             placeholder="e.g. 5.0"
-                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-surface"
+                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-white"
                           />
                         </div>
                         <div>
@@ -1082,7 +1082,7 @@ const AdminCommissionPage = () => {
                             value={ruleForm.minimumRatings}
                             onChange={(e) => setRuleForm({ ...ruleForm, minimumRatings: Number(e.target.value) })}
                             placeholder="5"
-                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-surface"
+                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-white"
                           />
                         </div>
                         <div>
@@ -1093,7 +1093,7 @@ const AdminCommissionPage = () => {
                             value={ruleForm.evaluationPeriodDays}
                             onChange={(e) => setRuleForm({ ...ruleForm, evaluationPeriodDays: Number(e.target.value) })}
                             placeholder="30"
-                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-surface"
+                            className="w-full px-2.5 py-1.5 border border-amber-300 rounded-lg text-xs font-bold bg-white"
                           />
                         </div>
                       </div>
@@ -1113,7 +1113,7 @@ const AdminCommissionPage = () => {
                         <select
                           value={ruleForm.applyTo}
                           onChange={(e) => setRuleForm({ ...ruleForm, applyTo: e.target.value, performanceScore: '', specificProvider: '' })}
-                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                          className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                         >
                           <option value="all">All Providers</option>
                           <option value="performanceScore">Performance Score</option>
@@ -1129,7 +1129,7 @@ const AdminCommissionPage = () => {
                           <select
                             value={ruleForm.performanceScore}
                             onChange={(e) => setRuleForm({ ...ruleForm, performanceScore: e.target.value })}
-                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                           >
                             <option value="">Select tier</option>
                             {performanceScores.map(tier => (
@@ -1150,7 +1150,7 @@ const AdminCommissionPage = () => {
                             type="text"
                             value={ruleForm.specificProvider}
                             onChange={(e) => setRuleForm({ ...ruleForm, specificProvider: e.target.value.toUpperCase() })}
-                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                            className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                             placeholder="e.g., PROV-XXXXXXXX"
                           />
                         </div>
@@ -1158,14 +1158,14 @@ const AdminCommissionPage = () => {
                     </div>
 
                   {ruleForm.applyTo === 'specificProvider' && ruleForm.specificProvider && providers.find(p => p.providerId === ruleForm.specificProvider) && (
-                    <div className="p-3.5 bg-teal-50 border border-teal-150 rounded-xl animate-in fade-in duration-200">
+                    <div className="p-3.5 bg-teal-50 border border-teal-100 rounded-xl animate-in fade-in duration-200">
                       {(() => {
                         const provider = providers.find(p => p.providerId === ruleForm.specificProvider);
                         const badgeColor = {
-                          'platinum': 'text-purple-650 font-black',
-                          'gold': 'text-amber-550 font-black',
+                          'platinum': 'text-purple-600 font-black',
+                          'gold': 'text-amber-500 font-black',
                           'silver': 'text-slate-500 font-black',
-                          'bronze': 'text-orange-750 font-black'
+                          'bronze': 'text-orange-700 font-black'
                         }[provider.performanceBadge] || 'text-secondary';
 
                         return (
@@ -1196,18 +1196,18 @@ const AdminCommissionPage = () => {
                   <div className="bg-slate-100/80 rounded-xl border border-slate-200/60 overflow-hidden">
                     <div className="bg-slate-200/50 px-3 py-2 border-b border-slate-200/80 flex items-center gap-1.5">
                       <Info className="w-3.5 h-3.5 text-slate-500" />
-                      <span className="text-[9px] font-black text-slate-650 uppercase tracking-widest">Badge Tier Performance Thresholds</span>
+                      <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Badge Tier Performance Thresholds</span>
                     </div>
                     <div className="p-3 grid grid-cols-2 md:grid-cols-4 gap-2">
                       {[
                         { name: 'platinum', criteria: '4.5★ | 95%', color: 'bg-indigo-50 text-indigo-700 border border-indigo-200/60' },
                         { name: 'gold', criteria: '4.0★ | 90%', color: 'bg-warning-light text-warning border border-amber-200/60' },
-                        { name: 'silver', criteria: '3.5★ | 85%', color: 'bg-slate-100 text-slate-700 border border-slate-250/50' },
+                        { name: 'silver', criteria: '3.5★ | 85%', color: 'bg-slate-100 text-slate-700 border border-slate-200/50' },
                         { name: 'bronze', criteria: '< 3.5★ | < 85%', color: 'bg-orange-50 text-orange-700 border border-orange-200/60' }
                       ].map((badge) => (
-                        <div key={badge.name} className="flex flex-col items-center justify-center p-2 bg-surface rounded-lg border border-slate-150 shadow-xs">
+                        <div key={badge.name} className="flex flex-col items-center justify-center p-2 bg-white rounded-lg border border-slate-100 shadow-xs">
                           <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider mb-1 ${badge.color}`}>{badge.name}</span>
-                          <span className="text-[9px] text-slate-550 font-black tracking-wide">{badge.criteria}</span>
+                          <span className="text-[9px] text-slate-500 font-black tracking-wide">{badge.criteria}</span>
                         </div>
                       ))}
                     </div>
@@ -1222,7 +1222,7 @@ const AdminCommissionPage = () => {
                         type="date"
                         value={ruleForm.effectiveFrom ? new Date(ruleForm.effectiveFrom).toISOString().split('T')[0] : ''}
                         onChange={(e) => setRuleForm({ ...ruleForm, effectiveFrom: new Date(e.target.value) })}
-                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                       />
                     </div>
 
@@ -1235,7 +1235,7 @@ const AdminCommissionPage = () => {
                         value={ruleForm.effectiveUntil ? new Date(ruleForm.effectiveUntil).toISOString().split('T')[0] : ''}
                         onChange={(e) => setRuleForm({ ...ruleForm, effectiveUntil: e.target.value ? new Date(e.target.value) : '' })}
                         min={ruleForm.effectiveFrom ? new Date(ruleForm.effectiveFrom).toISOString().split('T')[0] : ''}
-                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                        className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                       />
                     </div>
                   </div>
@@ -1248,14 +1248,14 @@ const AdminCommissionPage = () => {
                     setEditingRule(null);
                     resetRuleForm();
                   }}
-                  className="px-5 py-2.5 text-sm font-bold text-slate-650 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
+                  className="px-5 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={editingRule ? updateCommissionRule : createCommissionRule}
                   disabled={loading}
-                  className="px-5 py-2.5 bg-primary hover:bg-teal-800 text-primary-foreground text-sm font-bold rounded-xl transition-colors shadow-md hover:shadow-lg disabled:opacity-50"
+                  className="px-5 py-2.5 bg-primary hover:bg-teal-800 text-white text-sm font-bold rounded-xl transition-colors shadow-md hover:shadow-lg disabled:opacity-50"
                 >
                   {loading ? 'Saving...' : (editingRule ? 'Update Rule' : 'Create Rule')}
                 </button>
@@ -1267,7 +1267,7 @@ const AdminCommissionPage = () => {
         {/* Commission Rule Details Modal */}
         {showRuleDetailsModal && viewingRule && (
           <div className="fixed inset-0 bg-black bg-opacity-50 overflow-y-auto h-full w-full z-50 flex justify-center py-8 px-4 sm:px-6">
-            <div className="relative bg-surface rounded-2xl shadow-2xl w-full max-w-xl h-fit">
+            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl h-fit">
               {/* Header */}
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 rounded-t-2xl">
                 <h3 className="text-lg leading-6 font-bold text-secondary flex items-center gap-2">
@@ -1279,7 +1279,7 @@ const AdminCommissionPage = () => {
                     setShowRuleDetailsModal(false);
                     setViewingRule(null);
                   }}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-650 hover:bg-slate-100 transition-colors"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1288,8 +1288,8 @@ const AdminCommissionPage = () => {
               <div className="p-4 sm:p-5 space-y-3.5">
                 {/* Visual Card (The "Commission Ticket") - Compact */}
                 <div className="relative bg-slate-50/50 border border-primary/20 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-xs overflow-hidden">
-                  <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-surface rounded-full border-r border-dashed border-primary/30" />
-                  <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-surface rounded-full border-l border-dashed border-primary/30" />
+                  <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full border-r border-dashed border-primary/30" />
+                  <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full border-l border-dashed border-primary/30" />
 
                   <div className="flex flex-col items-center sm:items-start text-center sm:text-left pl-2">
                     <span className="text-[9px] font-black uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 mb-1">
@@ -1328,7 +1328,7 @@ const AdminCommissionPage = () => {
                     <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                       Created By
                     </p>
-                    <p className="text-xs font-extrabold text-slate-755 truncate">
+                    <p className="text-xs font-extrabold text-slate-800 truncate">
                       {viewingRule.createdBy?.name || 'Admin'}
                     </p>
                   </div>
@@ -1337,7 +1337,7 @@ const AdminCommissionPage = () => {
                     <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                       <Calendar className="w-3 h-3" /> Start
                     </p>
-                    <p className="text-xs font-extrabold text-slate-750">
+                    <p className="text-xs font-extrabold text-slate-700">
                       {viewingRule.effectiveFrom ? formatDate(viewingRule.effectiveFrom) : 'Immediate'}
                     </p>
                   </div>
@@ -1346,7 +1346,7 @@ const AdminCommissionPage = () => {
                     <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                       <Calendar className="w-3 h-3" /> Expiration
                     </p>
-                    <p className="text-xs font-extrabold text-slate-750 truncate">
+                    <p className="text-xs font-extrabold text-slate-700 truncate">
                       {viewingRule.effectiveUntil ? formatDate(viewingRule.effectiveUntil) : 'No expiration'}
                     </p>
                   </div>
@@ -1366,9 +1366,9 @@ const AdminCommissionPage = () => {
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* Geographic Zone Info */}
-                    <div className="bg-surface p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
+                    <div className="bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Geographic Zone Constraints</p>
-                      <div className="text-[10px] font-extrabold text-slate-750 flex items-center gap-1 uppercase tracking-wider">
+                      <div className="text-[10px] font-extrabold text-slate-700 flex items-center gap-1 uppercase tracking-wider">
                         {viewingRule.zoneId ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200/60 shadow-xs">
                             📍 {getZoneHierarchyPath(viewingRule.zoneId)}
@@ -1382,7 +1382,7 @@ const AdminCommissionPage = () => {
                     </div>
 
                     {/* Target Provider Group */}
-                    <div className="bg-surface p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
+                    <div className="bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Targeting Criteria</p>
                       <div className="flex flex-wrap gap-1">
                         <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200/60 shadow-xs">
@@ -1394,7 +1394,7 @@ const AdminCommissionPage = () => {
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold border shadow-xs ${
                             (viewingRule.performanceScore || '').toLowerCase() === 'platinum' ? 'bg-indigo-50 text-indigo-700 border-indigo-200/60' :
                             (viewingRule.performanceScore || '').toLowerCase() === 'gold' ? 'bg-warning-light text-warning border-amber-200/60' :
-                            (viewingRule.performanceScore || '').toLowerCase() === 'silver' ? 'bg-slate-100 text-slate-700 border-slate-250/50' :
+                            (viewingRule.performanceScore || '').toLowerCase() === 'silver' ? 'bg-slate-100 text-slate-700 border-slate-200/50' :
                             'bg-orange-50 text-orange-700 border-orange-200/60'
                           }`}>
                             🏆 {viewingRule.performanceScore} Tier
@@ -1422,13 +1422,13 @@ const AdminCommissionPage = () => {
                       </div>
 
                       {matchedProvidersList.length > 0 ? (
-                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-xs">
-                          <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-150 flex items-center justify-between">
+                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                          <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                             <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1">
                               <Users className="w-3.5 h-3.5 text-primary" /> Matched Specialist Table ({matchedProvidersList.length})
                             </p>
                           </div>
-                          <table className="min-w-full divide-y divide-slate-150">
+                          <table className="min-w-full divide-y divide-slate-100">
                             <thead className="bg-slate-50/80">
                               <tr>
                                 <th className="px-3.5 py-2 text-left text-[9px] font-black text-slate-400 uppercase tracking-widest">Provider Details</th>
@@ -1445,7 +1445,7 @@ const AdminCommissionPage = () => {
                                   'gold': 'bg-warning-light text-warning border-amber-200/65',
                                   'silver': 'bg-slate-100 text-slate-700 border-slate-200/70',
                                   'bronze': 'bg-orange-50 text-orange-700 border-orange-200/65'
-                                }[tier] || 'bg-slate-50 text-slate-650 border-slate-150';
+                                }[tier] || 'bg-slate-50 text-slate-600 border-slate-100';
 
                                 return (
                                   <tr key={prov._id} className="hover:bg-slate-50/40 transition-colors">
@@ -1489,7 +1489,7 @@ const AdminCommissionPage = () => {
                           )}
                         </div>
                       ) : (
-                        <div className="bg-amber-50/65 p-3.5 rounded-xl border border-amber-150 text-center">
+                        <div className="bg-amber-50/65 p-3.5 rounded-xl border border-amber-100 text-center">
                           <p className="text-xs font-semibold text-amber-800">
                             ⚠️ No active providers currently match this commission rule's targeting parameters.
                           </p>
@@ -1512,7 +1512,7 @@ const AdminCommissionPage = () => {
                     setShowRuleDetailsModal(false);
                     setViewingRule(null);
                   }}
-                  className="px-5 py-2.5 text-sm font-bold text-slate-650 bg-surface border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors shadow-sm"
+                  className="px-5 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors shadow-sm"
                 >
                   Close
                 </button>

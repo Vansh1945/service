@@ -134,7 +134,7 @@ const Calendar = () => {
           key={`day-${day}`}
           onClick={() => setSelectedDate(thisDate)}
           className={`h-10 sm:h-14 border border-neutral-100/50 p-1 flex flex-col justify-between transition-colors overflow-hidden cursor-pointer relative ${isSelected
-              ? '!bg-primary text-primary-foreground'
+              ? '!bg-primary text-white'
               : hasBookings
                 ? 'bg-neutral-50/50 hover:bg-neutral-100/40'
                 : 'hover:bg-neutral-50/20'
@@ -163,11 +163,11 @@ const Calendar = () => {
               {dayBookings.slice(0, 3).map(b => (
                 <span
                   key={b._id}
-                  className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${isSelected ? 'bg-surface' : getIndicatorColor(b)}`}
+                  className={`w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full ${isSelected ? 'bg-white' : getIndicatorColor(b)}`}
                 />
               ))}
               {dayBookings.length > 3 && (
-                <span className={`text-[8px] font-black leading-none ${isSelected ? 'text-white' : 'text-neutral-450'}`}>+</span>
+                <span className={`text-[8px] font-black leading-none ${isSelected ? 'text-white' : 'text-neutral-400'}`}>+</span>
               )}
             </div>
           )}
@@ -176,7 +176,7 @@ const Calendar = () => {
     }
 
     return (
-      <div className="bg-surface rounded-xl border border-neutral-100 shadow-sm overflow-hidden animate-fade-in">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm overflow-hidden animate-fade-in">
         <div className="grid grid-cols-7 border-b border-neutral-100 text-center bg-neutral-50/50 py-2 text-[9px] font-bold text-neutral-400 uppercase tracking-wider">
           {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
             <div key={d}>
@@ -203,7 +203,7 @@ const Calendar = () => {
     }
 
     return (
-      <div className="bg-surface rounded-xl border border-neutral-100 shadow-sm overflow-hidden animate-fade-in">
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm overflow-hidden animate-fade-in">
         <div className="overflow-x-auto scrollbar-hide">
           <div className="min-w-[600px] md:min-w-0">
             <div className="grid grid-cols-7 border-b border-neutral-100 text-center bg-neutral-50/50 py-2">
@@ -220,7 +220,7 @@ const Calendar = () => {
                       {date.toLocaleDateString('default', { weekday: 'short' })}
                     </span>
                     <span
-                      className={`text-xs font-bold mt-1 h-5.5 w-5.5 flex items-center justify-center rounded-full ${isToday ? 'bg-primary text-primary-foreground' : 'text-neutral-700'
+                      className={`text-xs font-bold mt-1 h-5.5 w-5.5 flex items-center justify-center rounded-full ${isToday ? 'bg-primary text-white' : 'text-neutral-700'
                         } ${isSelected && !isToday ? 'border border-primary text-primary' : ''}`}
                     >
                       {date.getDate()}
@@ -233,7 +233,7 @@ const Calendar = () => {
               {weekDays.map((date, idx) => {
                 const dayBookings = getBookingsForDay(date);
                 return (
-                  <div key={idx} className="p-1 space-y-1 bg-surface min-h-[220px]">
+                  <div key={idx} className="p-1 space-y-1 bg-white min-h-[220px]">
                     {dayBookings.length === 0 ? (
                       <div className="text-center text-[8px] text-neutral-300 py-6">No jobs</div>
                     ) : (
@@ -241,7 +241,7 @@ const Calendar = () => {
                         <div
                           key={b._id}
                           onClick={() => setSelectedBooking(b)}
-                          className={`p-1.5 rounded-lg border border-neutral-150 cursor-pointer transition-all hover:scale-[1.02] shadow-sm text-left`}
+                          className={`p-1.5 rounded-lg border border-neutral-100 cursor-pointer transition-all hover:scale-[1.02] shadow-sm text-left`}
                         >
                           <div className="text-[9px] font-bold truncate leading-tight text-neutral-800">
                             {b.services?.[0]?.service?.title || 'Job'}
@@ -264,8 +264,8 @@ const Calendar = () => {
   const renderDayView = () => {
     const dayBookings = getBookingsForDay(currentDate);
     return (
-      <div className="bg-surface rounded-xl border border-neutral-100 shadow-sm p-3 animate-fade-in text-left">
-        <h2 className="text-xs font-bold text-neutral-850 mb-2">Bookings for Selected Day</h2>
+      <div className="bg-white rounded-xl border border-neutral-100 shadow-sm p-3 animate-fade-in text-left">
+        <h2 className="text-xs font-bold text-neutral-800 mb-2">Bookings for Selected Day</h2>
         {dayBookings.length === 0 ? (
           <p className="text-[10px] text-neutral-400 py-6 text-center">No bookings scheduled</p>
         ) : (
@@ -302,11 +302,11 @@ const Calendar = () => {
       <div
         key={b._id}
         onClick={() => setSelectedBooking(b)}
-        className="p-3 bg-surface hover:bg-neutral-50/50 border border-neutral-100 rounded-xl shadow-sm cursor-pointer transition-all duration-150 flex items-center justify-between gap-3 text-left animate-fade-in"
+        className="p-3 bg-white hover:bg-neutral-50/50 border border-neutral-100 rounded-xl shadow-sm cursor-pointer transition-all duration-150 flex items-center justify-between gap-3 text-left animate-fade-in"
       >
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-bold text-neutral-850 truncate">
+            <span className="text-xs font-bold text-neutral-800 truncate">
               {b.services?.[0]?.service?.title || 'Service Job'}
             </span>
             <span className={`text-[8px] font-bold px-1.5 py-0.25 rounded border uppercase shrink-0 ${typeColor}`}>
@@ -328,7 +328,7 @@ const Calendar = () => {
           <span className="text-xs font-bold text-neutral-800">
             ₹{b.providerEarnings || b.netAmount || 0}
           </span>
-          <span className={`text-[8px] font-extrabold uppercase px-1.5 py-0.25 rounded-full ${isCompleted ? 'bg-neutral-100 text-neutral-450' : 'bg-primary/10 text-primary'
+          <span className={`text-[8px] font-extrabold uppercase px-1.5 py-0.25 rounded-full ${isCompleted ? 'bg-neutral-100 text-neutral-400' : 'bg-primary/10 text-primary'
             }`}>
             {b.status}
           </span>
@@ -405,7 +405,7 @@ const Calendar = () => {
       </div>
 
       {/* Header Controller */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface p-3 rounded-xl border border-neutral-100 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-neutral-100 shadow-sm">
         <h1 className="text-md sm:text-lg font-bold text-neutral-800 flex items-center gap-1.5">
           <FiCalendar className="text-primary" />
           <span>Job Calendar</span>
@@ -418,7 +418,7 @@ const Calendar = () => {
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`px-2.5 py-1 rounded text-[9px] font-bold uppercase transition-all ${view === v ? 'bg-primary text-primary-foreground shadow-sm' : 'text-neutral-500 hover:text-neutral-700'
+                className={`px-2.5 py-1 rounded text-[9px] font-bold uppercase transition-all ${view === v ? 'bg-primary text-white shadow-sm' : 'text-neutral-500 hover:text-neutral-700'
                   }`}
               >
                 {v}
@@ -470,7 +470,7 @@ const Calendar = () => {
           {view === 'day' && renderDayView()}
 
           {/* Compact Legend */}
-          <div className="flex flex-wrap items-center gap-3 mt-1.5 px-1 text-[9px] font-bold text-neutral-450 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-3 mt-1.5 px-1 text-[9px] font-bold text-neutral-400 uppercase tracking-wider">
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-success" /> Scheduled</span>
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-info" /> Instant</span>
             <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-accent" /> Emergency</span>
@@ -493,7 +493,7 @@ const Calendar = () => {
             </div>
 
             {selectedDayBookings.length === 0 ? (
-              <div className="py-6 text-center bg-surface rounded-lg border border-dashed border-neutral-100">
+              <div className="py-6 text-center bg-white rounded-lg border border-dashed border-neutral-100">
                 <p className="text-[10px] text-neutral-400 font-semibold">No bookings today</p>
               </div>
             ) : (
@@ -505,13 +505,13 @@ const Calendar = () => {
 
           {/* Upcoming Jobs */}
           <div className="bg-neutral-50/30 rounded-xl border border-neutral-100 p-3 space-y-2">
-            <h3 className="text-[10px] font-bold text-neutral-755 uppercase tracking-wider flex items-center gap-1 border-b border-neutral-100 pb-1.5">
+            <h3 className="text-[10px] font-bold text-neutral-800 uppercase tracking-wider flex items-center gap-1 border-b border-neutral-100 pb-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-success" />
               <span>Upcoming Bookings</span>
             </h3>
 
             {upcomingBookings.length === 0 ? (
-              <div className="py-6 text-center bg-surface rounded-lg border border-dashed border-neutral-100">
+              <div className="py-6 text-center bg-white rounded-lg border border-dashed border-neutral-100">
                 <p className="text-[10px] text-neutral-400 font-semibold">No upcoming bookings</p>
               </div>
             ) : (
@@ -527,7 +527,7 @@ const Calendar = () => {
       {/* Redesigned Light Job Details Modal */}
       {selectedBooking && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-neutral-900/5 animate-fade-in">
-          <div className="bg-surface rounded-xl max-w-md w-full overflow-hidden shadow-xl border border-neutral-100 animate-scale-up text-left">
+          <div className="bg-white rounded-xl max-w-md w-full overflow-hidden shadow-xl border border-neutral-100 animate-scale-up text-left">
 
             {/* Header */}
             <div className="px-4 py-3.5 border-b border-neutral-100 flex items-center justify-between">
@@ -547,7 +547,7 @@ const Calendar = () => {
             {/* Modal Body */}
             <div className="p-4 space-y-3.5">
               <div>
-                <h3 className="text-xs sm:text-sm font-bold text-neutral-850 leading-snug">
+                <h3 className="text-xs sm:text-sm font-bold text-neutral-800 leading-snug">
                   {selectedBooking.services?.[0]?.service?.title || 'Service Job'}
                 </h3>
                 <p className="text-[9px] text-neutral-400 font-semibold mt-0.5">Booking ID: {selectedBooking.bookingId || selectedBooking._id}</p>
@@ -594,7 +594,7 @@ const Calendar = () => {
             <div className="bg-neutral-50/50 px-4 py-3 border-t border-neutral-100 flex justify-end">
               <button
                 onClick={() => setSelectedBooking(null)}
-                className="w-full sm:w-auto px-4 py-2 bg-primary hover:bg-primary/95 text-primary-foreground rounded-lg text-xs font-bold transition-colors text-center"
+                className="w-full sm:w-auto px-4 py-2 bg-primary hover:bg-primary/95 text-white rounded-lg text-xs font-bold transition-colors text-center"
               >
                 Close Details
               </button>

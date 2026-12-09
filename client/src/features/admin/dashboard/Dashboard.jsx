@@ -134,7 +134,7 @@ const AdminDashboard = () => {
               <p className="text-[10px] text-slate-400">Real-time platform dispatch & infrastructure monitor</p>
             </div>
           </div>
-          <span className="text-[10px] bg-slate-850 text-slate-300 font-bold px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
+          <span className="text-[10px] bg-slate-800 text-slate-300 font-bold px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
             <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
             Live Sync Status
           </span>
@@ -236,7 +236,7 @@ const AdminDashboard = () => {
             </div>
             <button
               onClick={() => navigate('/admin/live-map')}
-              className="mt-4 w-full py-2 bg-primary hover:bg-teal-700 text-primary-foreground text-[10px] font-black rounded-lg transition-all duration-300 shadow-md shadow-primary/30 uppercase tracking-widest relative z-10"
+              className="mt-4 w-full py-2 bg-primary hover:bg-teal-700 text-white text-[10px] font-black rounded-lg transition-all duration-300 shadow-md shadow-primary/30 uppercase tracking-widest relative z-10"
             >
               Launch Live Map
             </button>
@@ -261,19 +261,19 @@ const AdminDashboard = () => {
           value={
             <div className="grid grid-cols-2 gap-2 mt-1">
               <div>
-                <p className="text-[10px] text-gray-450 uppercase font-bold">Completed</p>
+                <p className="text-[10px] text-gray-400 uppercase font-bold">Completed</p>
                 <p className="text-xs font-bold text-gray-800">{analytics?.bookingStats?.completed || 0}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-450 uppercase font-bold text-red-500">Cancelled</p>
+                <p className="text-[10px] text-gray-400 uppercase font-bold text-red-500">Cancelled</p>
                 <p className="text-xs font-bold text-red-600">{analytics?.bookingStats?.cancelled || 0}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-450 uppercase font-bold text-blue-500">In-Progress</p>
+                <p className="text-[10px] text-gray-400 uppercase font-bold text-blue-500">In-Progress</p>
                 <p className="text-xs font-bold text-blue-600">{analytics?.bookingStats?.inProgress || 0}</p>
               </div>
               <div>
-                <p className="text-[10px] text-gray-450 uppercase font-bold text-gray-500">Pending</p>
+                <p className="text-[10px] text-gray-400 uppercase font-bold text-gray-500">Pending</p>
                 <p className="text-xs font-bold text-gray-700">{analytics?.bookingStats?.pending || 0}</p>
               </div>
             </div>
@@ -338,7 +338,7 @@ const AdminDashboard = () => {
         {/* Surge Revenue */}
         <StatCard
           title="Surge Revenue"
-          value={<span className="text-orange-655">{formatCurrency(analytics?.revenueStats?.surgeRevenue || 0)}</span>}
+          value={<span className="text-orange-700">{formatCurrency(analytics?.revenueStats?.surgeRevenue || 0)}</span>}
           icon={FiTrendingUp}
           iconBg="bg-orange-50"
           iconColor="text-orange-600"
@@ -348,7 +348,7 @@ const AdminDashboard = () => {
         {/* Platform Fee */}
         <StatCard
           title="Platform Fee"
-          value={<span className="text-indigo-650">{formatCurrency(analytics?.revenueStats?.platformFeeRevenue || 0)}</span>}
+          value={<span className="text-indigo-600">{formatCurrency(analytics?.revenueStats?.platformFeeRevenue || 0)}</span>}
           icon={FiActivity}
           iconBg="bg-indigo-50"
           iconColor="text-indigo-600"
@@ -361,7 +361,7 @@ const AdminDashboard = () => {
           value={<span className="text-teal-600 font-black">{formatCurrency((analytics?.revenueStats?.netEarnings || 0) + (analytics?.revenueStats?.surgeSplits?.companySurgeShare || 0) || analytics?.totalAdminEarnings || 0)}</span>}
           icon={FiDollarSign}
           iconBg="bg-teal-50"
-          iconColor="text-teal-650"
+          iconColor="text-teal-600"
           subtext="Commission + splits"
         />
       </div>
@@ -369,7 +369,7 @@ const AdminDashboard = () => {
       {/* REBOOK & RETENTION INTELLIGENCE */}
       <div className="grid grid-cols-1 gap-6 mb-6 animate-fade-in">
         {/* Rebook Analytics */}
-        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-50">
               <div className="flex items-center">
@@ -381,7 +381,7 @@ const AdminDashboard = () => {
                   <p className="text-[10px] text-gray-500">Analysis of repeat customer service bookings</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-teal-650 bg-teal-50 px-2 py-1 rounded">Active</span>
+              <span className="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-1 rounded">Active</span>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-4">
@@ -398,7 +398,7 @@ const AdminDashboard = () => {
                   <FiTrendingUp className="text-emerald-500 w-3 h-3" />
                 </div>
                 <div className="w-full bg-gray-200 h-1 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-teal-550 h-1 rounded-full" style={{ width: `${Math.min(100, Number(analytics?.rebookStats?.repeatBookingRate || 0))}%` }}></div>
+                  <div className="bg-teal-500 h-1 rounded-full" style={{ width: `${Math.min(100, Number(analytics?.rebookStats?.repeatBookingRate || 0))}%` }}></div>
                 </div>
               </div>
             </div>
@@ -424,7 +424,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* SURGE REVENUE BREAKDOWN & INTELLIGENCE */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 mb-6 animate-fade-in">
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6 animate-fade-in">
         <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-50">
           <div className="flex items-center">
             <div className="p-2 bg-indigo-50 rounded-lg mr-3">
@@ -439,7 +439,7 @@ const AdminDashboard = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
-            <p className="text-[10px] font-black text-gray-450 uppercase tracking-wider mb-2">Revenue streams</p>
+            <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-2">Revenue streams</p>
             {(() => {
               const streams = [
                 { label: 'Visiting Charge', value: analytics?.revenueStats?.surgeBreakdown?.visitingRevenue || 0, color: 'bg-emerald-500' },
@@ -459,7 +459,7 @@ const AdminDashboard = () => {
                       <span>{item.label}</span>
                       <span>{formatCurrency(item.value)} ({pct}%)</span>
                     </div>
-                    <div className="w-full bg-gray-150 h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
                       <div className={`${item.color} h-1.5 rounded-full`} style={{ width: `${pct}%` }}></div>
                     </div>
                   </div>
@@ -471,16 +471,16 @@ const AdminDashboard = () => {
           {/* Surcharge Splits */}
           <div className="bg-gray-50 rounded-xl p-5 border border-gray-100 flex flex-col justify-between">
             <div>
-              <p className="text-[10px] font-black text-gray-450 uppercase tracking-wider mb-3">Surcharge Distribution Split</p>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-3">Surcharge Distribution Split</p>
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-surface p-3 rounded-lg border border-gray-200 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Provider Split Share</p>
                   <h4 className="text-lg font-bold text-emerald-600 mt-1">{formatCurrency(analytics?.revenueStats?.surgeSplits?.providerSurgeShare || 0)}</h4>
                   <p className="text-[8px] text-gray-500 mt-0.5">Distributed to technicians</p>
                 </div>
-                <div className="bg-surface p-3 rounded-lg border border-gray-200 shadow-sm">
+                <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Platform Split Share</p>
-                  <h4 className="text-lg font-bold text-purple-650 mt-1">{formatCurrency(analytics?.revenueStats?.surgeSplits?.companySurgeShare || 0)}</h4>
+                  <h4 className="text-lg font-bold text-purple-600 mt-1">{formatCurrency(analytics?.revenueStats?.surgeSplits?.companySurgeShare || 0)}</h4>
                   <p className="text-[8px] text-gray-500 mt-0.5">Retained by platform</p>
                 </div>
               </div>
@@ -495,7 +495,7 @@ const AdminDashboard = () => {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Revenue Chart */}
-        <div className="lg:col-span-2 bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
               <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -551,7 +551,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Cancellation Reasons */}
-        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center mb-6 justify-between">
             <div className="flex items-center">
               <div className="p-2 bg-red-50 rounded-lg mr-3">
@@ -601,7 +601,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Top Providers */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center">
             <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -628,7 +628,7 @@ const AdminDashboard = () => {
                 const badgeStyle = {
                   'platinum': 'bg-indigo-50 text-indigo-700 border-indigo-200/60',
                   'gold': 'bg-warning-light text-warning border-amber-200/60',
-                  'silver': 'bg-slate-100 text-slate-700 border-slate-250/60',
+                  'silver': 'bg-slate-100 text-slate-700 border-slate-200/60',
                   'bronze': 'bg-orange-50 text-orange-700 border-orange-200/60'
                 }[tier] || 'bg-orange-50 text-orange-700 border-orange-200/60';
 
@@ -679,7 +679,7 @@ const AdminDashboard = () => {
       {/* Recent Activity & Pending Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Activity Feed */}
-        <div className="bg-surface rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-50 flex items-center justify-between">
             <div className="flex items-center">
               <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -729,7 +729,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Pending Actions */}
-        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center mb-6">
             <div className="p-2 bg-primary/10 rounded-lg mr-3">
               <FiAlertTriangle className="text-primary" />
@@ -739,7 +739,7 @@ const AdminDashboard = () => {
           <div className="grid grid-cols-1 gap-4">
             <div className="p-4 bg-yellow-50 border border-yellow-100 rounded-xl flex items-center justify-between group hover:border-yellow-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiUser className="text-yellow-600" />
                 </div>
                 <div>
@@ -747,14 +747,14 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Awaiting document review</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-yellow-700 bg-surface px-3 py-1 rounded-lg border border-yellow-100">
+              <span className="text-lg font-bold text-yellow-700 bg-white px-3 py-1 rounded-lg border border-yellow-100">
                 {analytics?.pendingActions?.pendingVerifications || 0}
               </span>
             </div>
 
             <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-center justify-between group hover:border-red-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiDollarSign className="text-red-600" />
                 </div>
                 <div>
@@ -762,14 +762,14 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Process provider payouts</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-red-700 bg-surface px-3 py-1 rounded-lg border border-red-100">
+              <span className="text-lg font-bold text-red-700 bg-white px-3 py-1 rounded-lg border border-red-100">
                 {analytics?.pendingActions?.pendingWithdrawals || 0}
               </span>
             </div>
 
             <div className="p-4 bg-orange-50 border border-orange-100 rounded-xl flex items-center justify-between group hover:border-orange-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiAlertTriangle className="text-orange-600" />
                 </div>
                 <div>
@@ -777,7 +777,7 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Unresolved customer complaints</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-orange-700 bg-surface px-3 py-1 rounded-lg border border-orange-100">
+              <span className="text-lg font-bold text-orange-700 bg-white px-3 py-1 rounded-lg border border-orange-100">
                 {analytics?.pendingActions?.pendingDisputes || 0}
               </span>
             </div>
@@ -793,9 +793,9 @@ const AdminDashboard = () => {
                 </div>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {analytics.unassignedBookingsByZone.map((zone, idx) => (
-                    <div key={idx} className="flex justify-between items-center bg-surface p-2 rounded-lg border border-purple-100/50 text-xs">
+                    <div key={idx} className="flex justify-between items-center bg-white p-2 rounded-lg border border-purple-100/50 text-xs">
                       <span className="font-semibold text-gray-700">{zone.zoneName}</span>
-                      <span className="px-2 py-0.5 bg-purple-100 text-purple-750 font-bold rounded-full text-[10px]">
+                      <span className="px-2 py-0.5 bg-purple-100 text-purple-700 font-bold rounded-full text-[10px]">
                         {zone.count} Pending
                       </span>
                     </div>

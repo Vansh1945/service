@@ -11,7 +11,7 @@ const FinanceDashboardViewDetailModal = ({ isOpen, onClose, entityType, entityDa
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-xs animate-fade-in" onClick={onClose}>
-      <div className="bg-surface rounded-2xl w-full max-w-xl overflow-hidden shadow-xl border border-neutral-200 flex flex-col" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-2xl w-full max-w-xl overflow-hidden shadow-xl border border-neutral-200 flex flex-col" onClick={(e) => e.stopPropagation()}>
         
         {/* Header */}
         <div className="px-6 py-4 bg-neutral-900 text-white flex items-center justify-between border-b border-neutral-800">
@@ -34,7 +34,7 @@ const FinanceDashboardViewDetailModal = ({ isOpen, onClose, entityType, entityDa
 
         {/* Content */}
         <div className="p-6 space-y-5 bg-neutral-50/30">
-          <div className="p-5 bg-surface rounded-2xl border border-neutral-200 flex items-center justify-between shadow-xs">
+          <div className="p-5 bg-white rounded-2xl border border-neutral-200 flex items-center justify-between shadow-xs">
             <div>
               <p className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Current Metric Total</p>
               <p className="text-2xl font-black text-neutral-900 mt-1">
@@ -46,7 +46,7 @@ const FinanceDashboardViewDetailModal = ({ isOpen, onClose, entityType, entityDa
             </div>
           </div>
 
-          <div className="bg-surface rounded-2xl p-5 border border-neutral-200 shadow-xs space-y-3">
+          <div className="bg-white rounded-2xl p-5 border border-neutral-200 shadow-xs space-y-3">
             <h3 className="text-xs font-bold text-neutral-800 uppercase tracking-wider border-b pb-2 border-neutral-100 flex items-center gap-2">
               <FiPieChart className="text-primary" /> Metric Context & Attributes
             </h3>
@@ -79,10 +79,10 @@ const FinanceDashboardViewDetailModal = ({ isOpen, onClose, entityType, entityDa
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-surface border-t border-neutral-200 flex justify-end">
+        <div className="px-6 py-3.5 bg-white border-t border-neutral-200 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             Close
           </button>

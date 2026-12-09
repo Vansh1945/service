@@ -123,7 +123,7 @@ const ProviderCard = ({ provider, status, compact = false, onCall, onChat, booki
   return (
     <div className="flex items-center justify-between p-3 rounded-2xl border bg-slate-50 border-slate-100 mt-3 shadow-sm">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-10 h-10 bg-surface rounded-full overflow-hidden flex items-center justify-center border border-slate-200 shrink-0 shadow-sm">
+        <div className="w-10 h-10 bg-white rounded-full overflow-hidden flex items-center justify-center border border-slate-200 shrink-0 shadow-sm">
           {provider.profilePicUrl ? (
             <img src={provider.profilePicUrl} alt={provider.name || "Provider profile"} loading="lazy" decoding="async" width={40} height={40} className="w-full h-full object-cover" />
           ) : (
@@ -158,7 +158,7 @@ const ProviderCard = ({ provider, status, compact = false, onCall, onChat, booki
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleFavorite(provider, e); }}
             className={`p-2 rounded-xl transition-all border shadow-sm ${isFavorited
               ? 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'
-              : 'bg-surface text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-rose-500'
+              : 'bg-white text-slate-400 border-slate-200 hover:bg-slate-50 hover:text-rose-500'
               }`}
             title={isFavorited ? 'Remove from favorites' : 'Add to favorites'}
           >
@@ -172,7 +172,7 @@ const ProviderCard = ({ provider, status, compact = false, onCall, onChat, booki
             {provider.phone && onCall && (
               <button
                 onClick={(e) => { e.stopPropagation(); onCall(provider.phone); }}
-                className="p-2 text-slate-650 hover:text-primary bg-surface hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-sm"
+                className="p-2 text-slate-600 hover:text-primary bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-sm"
                 title="Call"
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -181,7 +181,7 @@ const ProviderCard = ({ provider, status, compact = false, onCall, onChat, booki
             {onChat && bookingId && (
               <button
                 onClick={(e) => { e.stopPropagation(); onChat(bookingId, 'provider_customer'); }}
-                className="p-2 text-primary-foreground bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm"
+                className="p-2 text-white bg-primary hover:bg-primary/90 rounded-xl transition-all shadow-sm"
                 title="Chat"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
@@ -316,7 +316,7 @@ const ServiceDetails = ({ services, demandSurge = 0, useServiceDetails = false }
         const surgePerItem = demandSurge / (item.quantity || 1);
         const priceWithSurge = (item.price || 0) + surgePerItem;
         return (
-          <div key={i} className="bg-surface rounded-lg p-3 border border-gray-200">
+          <div key={i} className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex justify-between items-start mb-2">
               <p className="font-semibold text-secondary text-sm">{svc?.title || 'Service'}</p>
               <PriceDisplay amount={priceWithSurge} type="primary" className="text-sm" />
@@ -387,8 +387,8 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
       onClick={onClose}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
     >
-      <div className="bg-surface rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-up flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="sticky top-0 bg-surface border-b border-gray-100 px-6 py-4 rounded-t-2xl z-30">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-up flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 rounded-t-2xl z-30">
           <div className="flex justify-between items-start gap-4 mb-2">
             <div>
               <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-1">Booking Detail</p>
@@ -416,7 +416,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 font-bold text-[11px] border-b-2 transition-all whitespace-nowrap uppercase tracking-wider ${activeTab === tab.id
                   ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-400 hover:text-gray-650'
+                  : 'border-transparent text-gray-400 hover:text-gray-600'
                   }`}
               >
                 {tab.label}
@@ -446,7 +446,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
             <div className="space-y-4 animate-fadeIn">
               <div className="bg-slate-50 border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-surface rounded-full overflow-hidden flex items-center justify-center border-2 border-slate-200 shrink-0 shadow-md">
+                  <div className="w-16 h-16 bg-white rounded-full overflow-hidden flex items-center justify-center border-2 border-slate-200 shrink-0 shadow-md">
                     {provider.profilePicUrl ? (
                       <img src={provider.profilePicUrl} alt={provider.name || "Provider profile"} loading="lazy" decoding="async" width={64} height={64} className="w-full h-full object-cover" />
                     ) : (
@@ -465,7 +465,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleFavorite(provider, e); }}
                           className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all border shadow-xs ml-auto ${isModalFavorited
                             ? 'bg-rose-50 text-rose-600 border-rose-200 hover:bg-rose-100'
-                            : 'bg-surface text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-rose-500'
+                            : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:text-rose-500'
                             }`}
                           title={isModalFavorited ? 'Remove from favorites' : 'Add to favorites'}
                         >
@@ -482,13 +482,13 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                   </div>
                 </div>
 
-                <div className="border-t border-gray-200/60 pt-4 space-y-2.5 text-xs font-semibold text-gray-650">
+                <div className="border-t border-gray-200/60 pt-4 space-y-2.5 text-xs font-semibold text-gray-600">
                   {isContactable && provider.phone && (
                     <div className="flex justify-between items-center py-1">
                       <span>Phone Actions</span>
                       <button
                         onClick={() => onCall(provider.phone)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground rounded-xl text-xs font-bold hover:bg-primary/95 active:scale-95 transition-all shadow-sm"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary/95 active:scale-95 transition-all shadow-sm"
                       >
                         <Phone className="w-3 h-3" /> Call Partner
                       </button>
@@ -530,7 +530,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
               {['scheduled', 'accepted', 'inprogress', 'assigned', 'ontheway', 'arrived', 'started', 'workstarted'].includes(currentStatus) && (
                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-xl p-3 shadow-sm flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 bg-surface rounded-lg flex items-center justify-center border border-blue-200 text-blue-600 shadow-sm shrink-0">
+                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center border border-blue-200 text-blue-600 shadow-sm shrink-0">
                       <ShieldCheck className="w-4.5 h-4.5 animate-pulse" />
                     </div>
                     <div>
@@ -684,18 +684,18 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                           : (!!match || step.statuses.includes(String(booking.status || 'pending').trim().toLowerCase().replace(/[^a-z]/g, '')));
                         const timestamp = step.timestamp || (match ? match.timestamp : null);
 
-                        let lineClass = 'bg-gray-250';
+                        let lineClass = 'bg-gray-200';
                         if (isCompleted) {
                           lineClass = step.isRed ? 'bg-danger' : 'bg-emerald-500';
                         } else if (step.isProcessing) {
                           lineClass = 'bg-amber-300 border-dashed';
                         }
 
-                        let iconClass = 'bg-surface border-2 border-gray-300 text-gray-400';
+                        let iconClass = 'bg-white border-2 border-gray-300 text-gray-400';
                         let iconContent = idx + 1;
                         if (isCompleted) {
                           iconClass = step.isRed
-                            ? 'bg-danger text-danger-foreground shadow-sm ring-4 ring-danger/10'
+                            ? 'bg-danger text-white shadow-sm ring-4 ring-danger/10'
                             : 'bg-emerald-500 text-white shadow-sm ring-4 ring-emerald-50';
                           iconContent = '✓';
                         } else if (step.isProcessing) {
@@ -746,7 +746,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                   <Activity className="w-3.5 h-3.5" /> Work Proofs & Photos
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-surface p-4 rounded-xl border border-gray-100 shadow-sm">
+                  <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-3">
                       <p className="text-[10px] font-black text-secondary/40 uppercase tracking-widest">Before Service</p>
                       {booking.providerWorkProof?.startLocation && (
@@ -778,7 +778,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                     )}
                   </div>
 
-                  <div className="bg-surface p-4 rounded-xl border border-gray-100 shadow-sm">
+                  <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
                     <div className="flex justify-between items-center mb-3">
                       <p className="text-[10px] font-black text-secondary/40 uppercase tracking-widest">After Service</p>
                       {booking.providerWorkProof?.completionLocation && (
@@ -812,7 +812,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                 </div>
 
                 {booking.complaintProofs?.length > 0 && (
-                  <div className="mt-4 bg-surface p-3 rounded-lg border border-gray-200">
+                  <div className="mt-4 bg-white p-3 rounded-lg border border-gray-200">
                     <p className="text-[10px] font-bold text-gray-400 uppercase mb-2">Complaint & Support Photos</p>
                     <div className="space-y-3">
                       {booking.complaintProofs.map((proof, pIdx) => (
@@ -823,7 +823,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
                             </span>
                             <span className="text-[10px] text-gray-400">{formatDateTime(proof.createdAt)}</span>
                           </div>
-                          <p className="text-xs text-gray-650 mb-2">{proof.message}</p>
+                          <p className="text-xs text-gray-600 mb-2">{proof.message}</p>
                           <div className="flex flex-wrap gap-2">
                             {proof.images?.map((img, iIdx) => (
                               <div key={iIdx} onClick={() => setPreviewImage(img.url)} className="w-10 h-10 rounded-md overflow-hidden border border-gray-100 hover:border-primary transition-colors cursor-pointer">
@@ -841,7 +841,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-surface border-t border-gray-100 px-6 py-4 rounded-b-2xl flex justify-end gap-3 z-30">
+        <div className="sticky bottom-0 bg-white border-t border-gray-100 px-6 py-4 rounded-b-2xl flex justify-end gap-3 z-30">
           <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors">
             Close
           </button>
@@ -854,7 +854,7 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
             </button>
           )}
           {needsPayment(booking) && (
-            <button onClick={() => { onClose(); onPayNow(booking); }} className="px-4 py-2 text-sm font-bold text-accent-foreground bg-accent rounded-xl hover:bg-accent/90 transition-all flex items-center gap-2 shadow-sm">
+            <button onClick={() => { onClose(); onPayNow(booking); }} className="px-4 py-2 text-sm font-bold text-white bg-accent rounded-xl hover:bg-accent/90 transition-all flex items-center gap-2 shadow-sm">
               <CreditCard className="w-4 h-4" /> Pay Now
             </button>
           )}
@@ -879,13 +879,13 @@ const BookingModal = ({ booking, onClose, onPayNow, user, onChat, onCall, onTogg
 
 const ActionBtn = ({ label, icon: Icon, onClick, variant = 'blue', disabled = false, mlAuto = false, fullWidth = false }) => {
   const styles = {
-    blue: 'text-blue-600 hover:text-blue-800 hover:bg-blue-50 border-blue-200 bg-surface',
-    red: 'text-red-605 hover:text-red-800 hover:bg-red-50 border-red-200 bg-surface',
-    amber: 'text-amber-600 hover:text-amber-800 hover:bg-amber-50 border-amber-200 bg-surface',
+    blue: 'text-blue-600 hover:text-blue-800 hover:bg-blue-50 border-blue-200 bg-white',
+    red: 'text-red-600 hover:text-red-800 hover:bg-red-50 border-red-200 bg-white',
+    amber: 'text-amber-600 hover:text-amber-800 hover:bg-amber-50 border-amber-200 bg-white',
     teal: 'text-white bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-500/95 hover:to-emerald-600/95 shadow-sm border-transparent',
     primary: 'text-white bg-gradient-to-r from-primary to-blue-600 hover:from-primary/95 hover:to-blue-600/95 shadow-md border-transparent',
     green: 'text-white bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 shadow-sm border-transparent',
-    phone: 'text-primary hover:text-primary/80 hover:bg-primary/5 border-primary/20 bg-surface'
+    phone: 'text-primary hover:text-primary/80 hover:bg-primary/5 border-primary/20 bg-white'
   };
   return (
     <button
@@ -906,7 +906,7 @@ const BookingCard = ({ booking, onView, onReschedule, onCancel, onCall, onChat, 
   const svcImage = booking.services?.[0]?.service?.images?.[0];
 
   return (
-    <div className="bg-surface rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
+    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
       <div className={`h-1 w-full ${cfg.bar}`} />
       <div className="p-4 md:p-5">
         <div className="flex items-start gap-3 mb-4">
@@ -1409,13 +1409,13 @@ const CustomerBookingsPage = () => {
         </div>
 
         {/* Filters */}
-        <div className="bg-surface rounded-2xl border border-gray-200 shadow-sm p-4 mb-5">
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 mb-5">
           <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end">
             {/* Status */}
             <div>
               <label className="block text-xs font-semibold text-gray-500 mb-1">Status</label>
               <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary bg-surface">
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary bg-white">
                 <option value="all">All</option>
                 <option value="upcoming">Upcoming</option>
                 <option value="completed">Completed</option>
@@ -1428,7 +1428,7 @@ const CustomerBookingsPage = () => {
             <div>
               <label className="block text-xs font-semibold text-gray-500 mb-1">Time Period</label>
               <select value={timeFilter} onChange={e => setTimeFilter(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary bg-surface">
+                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary bg-white">
                 <option value="all">All Time</option>
                 <option value="7days">Last 7 Days</option>
                 <option value="1month">1 Month</option>
@@ -1487,7 +1487,7 @@ const CustomerBookingsPage = () => {
 
             {/* Pagination Implementation */}
             {pagination.totalPages > 1 && (
-              <div className="bg-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+              <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={pagination.totalPages}

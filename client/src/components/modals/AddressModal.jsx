@@ -121,7 +121,7 @@ const AddressModal = ({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-[100] p-3 sm:p-4 pb-20 sm:pb-4 animate-fade-in overflow-y-auto">
-      <div className="bg-surface rounded-2xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-gray-100 relative max-h-[85vh] sm:max-h-[90vh] flex flex-col my-auto text-left">
+      <div className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-gray-100 relative max-h-[85vh] sm:max-h-[90vh] flex flex-col my-auto text-left">
         <div className="flex items-center justify-between pb-2 border-b border-gray-100 shrink-0">
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-primary" />
@@ -158,7 +158,7 @@ const AddressModal = ({
               <button type="button" onClick={onClose} className="px-3.5 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-lg">
                 Cancel
               </button>
-              <Processing type="submit" loading={loading} loadingText="Saving..." className="px-4 py-1.5 bg-primary text-primary-foreground rounded-lg text-xs font-bold shadow-sm">
+              <Processing type="submit" loading={loading} loadingText="Saving..." className="px-4 py-1.5 bg-primary text-white rounded-lg text-xs font-bold shadow-sm">
                 Save Address
               </Processing>
             </div>

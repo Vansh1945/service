@@ -578,7 +578,7 @@ const AdminCoupons = () => {
                 onChange={handleChange}
                 required
                 disabled={isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold font-mono uppercase disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold font-mono uppercase disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
                 placeholder="e.g., WELCOME20"
                 minLength={3}
                 maxLength={20}
@@ -597,7 +597,7 @@ const AdminCoupons = () => {
                 onChange={handleChange}
                 required
                 disabled={isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
               >
                 <option value="flat">Flat Amount (₹)</option>
                 <option value="percent">Percentage (%)</option>
@@ -623,7 +623,7 @@ const AdminCoupons = () => {
                 step={form.discountType === 'percent' ? "1" : "any"}
                 max={form.discountType === 'percent' ? "100" : ""}
                 disabled={isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold disabled:bg-slate-100/80 disabled:text-slate-500 disabled:cursor-not-allowed"
                 placeholder={form.discountType === 'flat' ? "e.g., 200" : "e.g., 20"}
               />
               {isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0 && (
@@ -640,7 +640,7 @@ const AdminCoupons = () => {
                 value={form.minBookingValue}
                 onChange={handleChange}
                 min="0"
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                 placeholder="e.g., 1000 (optional)"
               />
             </div>
@@ -664,7 +664,7 @@ const AdminCoupons = () => {
                 onChange={handleChange}
                 required
                 min={new Date().toISOString().split('T')[0]}
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
               />
             </div>
             <div>
@@ -677,7 +677,7 @@ const AdminCoupons = () => {
                 value={form.usageLimit}
                 onChange={handleChange}
                 min="1"
-                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                 placeholder="Leave empty for unlimited"
               />
             </div>
@@ -699,7 +699,7 @@ const AdminCoupons = () => {
                   type="button"
                   disabled={isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
                   onClick={() => setForm(prev => ({ ...prev, isGlobal: true, applicableZones: [] }))}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all uppercase tracking-wider ${form.isGlobal ? 'bg-primary text-primary-foreground shadow-sm' : 'text-gray-500 hover:text-gray-800 disabled:opacity-50'}`}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all uppercase tracking-wider ${form.isGlobal ? 'bg-primary text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 disabled:opacity-50'}`}
                 >
                   Global
                 </button>
@@ -707,7 +707,7 @@ const AdminCoupons = () => {
                   type="button"
                   disabled={isEdit && selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
                   onClick={() => setForm(prev => ({ ...prev, isGlobal: false }))}
-                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all uppercase tracking-wider ${!form.isGlobal ? 'bg-primary text-primary-foreground shadow-sm' : 'text-gray-500 hover:text-gray-800 disabled:opacity-50'}`}
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all uppercase tracking-wider ${!form.isGlobal ? 'bg-primary text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 disabled:opacity-50'}`}
                 >
                   Zone Specific
                 </button>
@@ -715,7 +715,7 @@ const AdminCoupons = () => {
             </div>
             {isEdit ? (
               <div className="grid grid-cols-2 gap-3 pt-5 pl-2">
-                <label className="flex items-center space-x-2.5 cursor-pointer select-none bg-surface py-2.5 px-3 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
+                <label className="flex items-center space-x-2.5 cursor-pointer select-none bg-white py-2.5 px-3 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
                   <input
                     type="checkbox"
                     name="isFirstBooking"
@@ -723,33 +723,33 @@ const AdminCoupons = () => {
                     checked={form.isFirstBooking}
                     onChange={handleChange}
                     disabled={selectedCoupon?.usedBy && selectedCoupon.usedBy.length > 0}
-                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-350 rounded cursor-pointer accent-primary disabled:opacity-50"
+                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-300 rounded cursor-pointer accent-primary disabled:opacity-50"
                   />
                   <span className="text-xs font-black text-slate-700 leading-none">First Booking Only</span>
                 </label>
 
-                <label className="flex items-center space-x-2.5 cursor-pointer select-none bg-surface py-2.5 px-3 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
+                <label className="flex items-center space-x-2.5 cursor-pointer select-none bg-white py-2.5 px-3 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
                   <input
                     type="checkbox"
                     name="isActive"
                     id="isActive"
                     checked={form.isActive}
                     onChange={handleChange}
-                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-350 rounded cursor-pointer accent-primary"
+                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-300 rounded cursor-pointer accent-primary"
                   />
                   <span className="text-xs font-black text-slate-700 leading-none">Active Coupon</span>
                 </label>
               </div>
             ) : (
               <div className="flex items-center pt-5 pl-2">
-                <label className="flex items-center space-x-3 cursor-pointer select-none bg-surface py-2.5 px-4 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
+                <label className="flex items-center space-x-3 cursor-pointer select-none bg-white py-2.5 px-4 rounded-xl border border-slate-200 w-full hover:bg-slate-50 transition-colors shadow-sm">
                   <input
                     type="checkbox"
                     name="isFirstBooking"
                     id="isFirstBooking"
                     checked={form.isFirstBooking}
                     onChange={handleChange}
-                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-350 rounded cursor-pointer accent-primary"
+                    className="h-4.5 w-4.5 text-primary focus:ring-primary border-slate-300 rounded cursor-pointer accent-primary"
                   />
                   <span className="text-sm font-bold text-slate-700">First Booking Only</span>
                 </label>
@@ -767,7 +767,7 @@ const AdminCoupons = () => {
                   name="assignedTo"
                   value={form.assignedTo}
                   onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold cursor-pointer"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold cursor-pointer"
                 >
                   <option value="">Select a user (optional)</option>
                   {users.map(user => {
@@ -787,7 +787,7 @@ const AdminCoupons = () => {
                   value={form.assignedTo}
                   onChange={handleChange}
                   placeholder="Enter user ID manually"
-                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-surface text-sm font-semibold"
+                  className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary bg-white text-sm font-semibold"
                 />
               )}
             </div>
@@ -870,7 +870,7 @@ const AdminCoupons = () => {
             value={stats.expired}
             icon={XCircle}
             iconBg="bg-red-100"
-            iconColor="text-red-650"
+            iconColor="text-red-600"
           />
           <StatCard
             title="Global Coupons"
@@ -890,7 +890,7 @@ const AdminCoupons = () => {
 
         {/* Filters and Search */}
 
-        <div className="bg-surface rounded-xl shadow-md p-4 md:p-6 mb-6 md:mb-8">
+        <div className="bg-white rounded-xl shadow-md p-4 md:p-6 mb-6 md:mb-8">
           <div className="flex flex-col md:flex-row gap-3 md:gap-4">
             <div className="flex items-center gap-2 md:gap-3">
               <Filter className="text-gray-400 w-4 h-4 md:w-5 md:h-5" />
@@ -920,14 +920,14 @@ const AdminCoupons = () => {
 
         {/* Loading State */}
         {loading && (
-          <div className="bg-surface rounded-xl shadow-md p-8 mb-6 text-center">
+          <div className="bg-white rounded-xl shadow-md p-8 mb-6 text-center">
             <Loader text="Loading coupons..." />
           </div>
         )}
 
         {/* Coupons Table */}
         {!loading && (
-          <div className="bg-surface rounded-xl shadow-md overflow-hidden">
+          <div className="bg-white rounded-xl shadow-md overflow-hidden">
             {currentCoupons.length === 0 ? (
               <EmptyState
                 title="No coupons found"
@@ -966,7 +966,7 @@ const AdminCoupons = () => {
                         <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-surface divide-y divide-gray-200">
+                    <tbody className="bg-white divide-y divide-gray-200">
                       {currentCoupons.map((coupon) => (
                         <tr key={coupon._id} className="hover:bg-gray-50 transition-colors duration-200">
                           <td className="px-4 md:px-6 py-4">
@@ -1182,8 +1182,8 @@ const AdminCoupons = () => {
             <div className="space-y-3.5">
               {/* Compact Ticket Header Card */}
               <div className="relative bg-teal-50/40 border border-dashed border-primary/30 p-3.5 sm:p-4 rounded-xl overflow-hidden flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-surface rounded-full border-r border-dashed border-primary/30" />
-                <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-surface rounded-full border-l border-dashed border-primary/30" />
+                <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full border-r border-dashed border-primary/30" />
+                <div className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full border-l border-dashed border-primary/30" />
 
                 <div className="flex flex-col items-center sm:items-start text-center sm:text-left pl-2">
                   <span className="text-[9px] font-black uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-full border border-primary/20 mb-1">
@@ -1210,11 +1210,11 @@ const AdminCoupons = () => {
                   <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                     <Calendar className="w-3 h-3" /> Expiry
                   </p>
-                  <p className={`text-xs font-extrabold ${isExpired(selectedCoupon.expiryDate) ? 'text-red-500' : 'text-slate-750'}`}>
+                  <p className={`text-xs font-extrabold ${isExpired(selectedCoupon.expiryDate) ? 'text-red-500' : 'text-slate-700'}`}>
                     {formatDate(selectedCoupon.expiryDate)}
                   </p>
                   {isExpired(selectedCoupon.expiryDate) && (
-                    <span className="inline-block mt-0.5 text-[8px] bg-red-150 text-red-700 px-1.5 py-0.2 rounded font-black uppercase">Expired</span>
+                    <span className="inline-block mt-0.5 text-[8px] bg-red-100 text-red-700 px-1.5 py-0.2 rounded font-black uppercase">Expired</span>
                   )}
                 </div>
 
@@ -1222,20 +1222,20 @@ const AdminCoupons = () => {
                   <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                     <Users className="w-3 h-3" /> Redemptions
                   </p>
-                  <p className="text-xs font-extrabold text-slate-750">
+                  <p className="text-xs font-extrabold text-slate-700">
                     {selectedCoupon.usedBy?.length || 0} <span className="text-slate-400 font-medium">/</span> {selectedCoupon.usageLimit === null ? '∞' : selectedCoupon.usageLimit}
                   </p>
-                  <p className="text-[8px] text-slate-450 font-bold uppercase tracking-wider mt-0.5">Used Count</p>
+                  <p className="text-[8px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Used Count</p>
                 </div>
 
                 <div className="text-center p-1">
                   <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-0.5 flex items-center justify-center gap-1">
                     <DollarSign className="w-3 h-3" /> Min Booking
                   </p>
-                  <p className="text-xs font-extrabold text-slate-750">
+                  <p className="text-xs font-extrabold text-slate-700">
                     {selectedCoupon.minBookingValue ? formatCurrency(selectedCoupon.minBookingValue) : 'No Minimum'}
                   </p>
-                  <p className="text-[8px] text-slate-455 font-bold uppercase tracking-wider mt-0.5">Minimum Spend</p>
+                  <p className="text-[8px] text-slate-500 font-bold uppercase tracking-wider mt-0.5">Minimum Spend</p>
                 </div>
               </div>
 
@@ -1246,20 +1246,20 @@ const AdminCoupons = () => {
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Coupon Type Info */}
-                  <div className="bg-surface p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex items-center gap-2.5 shadow-xs">
+                  <div className="bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex items-center gap-2.5 shadow-xs">
                     <div className="p-1.5 bg-primary/10 text-primary rounded-lg border border-primary/20 shrink-0">
                       {selectedCoupon.isGlobal ? (
                         <Globe className="w-4 h-4 text-primary" />
                       ) : selectedCoupon.isFirstBooking ? (
-                        <Users className="w-4 h-4 text-purple-650" />
+                        <Users className="w-4 h-4 text-purple-600" />
                       ) : selectedCoupon.assignedTo ? (
                         <Users className="w-4 h-4 text-orange-600" />
                       ) : (
-                        <Gift className="w-4 h-4 text-slate-650" />
+                        <Gift className="w-4 h-4 text-slate-600" />
                       )}
                     </div>
                     <div>
-                      <p className="text-[11px] font-black text-slate-750 uppercase tracking-wide leading-none">Campaign Type</p>
+                      <p className="text-[11px] font-black text-slate-700 uppercase tracking-wide leading-none">Campaign Type</p>
                       <p className="text-[10px] text-slate-500 font-semibold mt-0.5">
                         {selectedCoupon.isGlobal ? (
                           'Global Promotion'
@@ -1275,7 +1275,7 @@ const AdminCoupons = () => {
                   </div>
 
                   {/* Applicable Zones Info */}
-                  <div className="bg-surface p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
+                  <div className="bg-white p-2.5 sm:p-3 rounded-lg border border-slate-200/50 flex flex-col justify-center shadow-xs">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Geographic Zones</p>
                     {selectedCoupon.applicableZones && selectedCoupon.applicableZones.length > 0 ? (
                       <div className="flex flex-wrap gap-1 max-h-14 overflow-y-auto pr-1">
@@ -1289,7 +1289,7 @@ const AdminCoupons = () => {
                         })}
                       </div>
                     ) : (
-                      <span className="text-[10px] font-extrabold text-slate-750 flex items-center gap-1 uppercase tracking-wider">🌍 Globally Applicable</span>
+                      <span className="text-[10px] font-extrabold text-slate-700 flex items-center gap-1 uppercase tracking-wider">🌍 Globally Applicable</span>
                     )}
                   </div>
                 </div>
@@ -1307,8 +1307,8 @@ const AdminCoupons = () => {
                 </div>
 
                 {selectedCoupon.usedBy && selectedCoupon.usedBy.length > 0 ? (
-                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-surface shadow-xs">
-                    <table className="min-w-full divide-y divide-slate-150">
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <table className="min-w-full divide-y divide-slate-100">
                       <thead className="bg-slate-50">
                         <tr>
                           <th className="px-4 py-2.5 text-left text-[9px] font-black text-slate-400 uppercase tracking-widest">User Details</th>
@@ -1352,7 +1352,7 @@ const AdminCoupons = () => {
                     )}
                   </div>
                 ) : (
-                  <div className="bg-surface p-6 rounded-xl border border-dashed border-slate-200 text-center flex flex-col items-center justify-center space-y-1">
+                  <div className="bg-white p-6 rounded-xl border border-dashed border-slate-200 text-center flex flex-col items-center justify-center space-y-1">
                     <div className="p-2.5 bg-slate-100/70 text-slate-400 rounded-full mb-1">
                       <Clock className="w-5 h-5 text-slate-400" />
                     </div>

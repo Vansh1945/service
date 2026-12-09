@@ -85,7 +85,7 @@ const ConfirmationDialog = ({ isOpen, onClose, onConfirm, title, message, type =
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4">
-      <div className="bg-surface rounded-2xl shadow-xl max-w-md w-full border border-gray-100">
+      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-gray-100">
         <div className="p-6">
           <div className="flex items-center mb-4">
             {typeIcons[type] || typeIcons.default}
@@ -191,9 +191,9 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4 overflow-y-auto scroll-hidden">
-      <div className="bg-surface rounded-2xl shadow-2xl max-w-md w-full border border-gray-100 flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-100 flex flex-col max-h-[90vh] overflow-hidden">
         {/* Sticky Header */}
-        <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center gap-3 bg-surface">
+        <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center gap-3 bg-white">
           <div className={`p-2.5 rounded-xl ${isStart ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'}`}>
             {isStart ? <Play className="w-6 h-6" /> : <CheckSquare className="w-6 h-6" />}
           </div>
@@ -208,7 +208,7 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
         </div>
 
         {/* Scrollable Content Area */}
-        <div className="p-4 sm:p-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-5 sm:space-y-6 flex-1 bg-surface">
+        <div className="p-4 sm:p-6 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-5 sm:space-y-6 flex-1 bg-white">
           {/* Verification PIN Input */}
           <div>
             <label className="block text-xs sm:text-sm font-bold text-secondary mb-2">
@@ -221,7 +221,7 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                 placeholder="Enter 4-digit PIN"
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold tracking-widest text-secondary focus:outline-none focus:border-primary focus:bg-surface transition-all text-center text-lg"
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold tracking-widest text-secondary focus:outline-none focus:border-primary focus:bg-white transition-all text-center text-lg"
               />
               <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
                 <FileDigit className="w-5 h-5" />
@@ -279,13 +279,13 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Enter details of work completed..."
                 rows="2"
-                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-secondary focus:outline-none focus:border-primary focus:bg-surface resize-none"
+                className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-secondary focus:outline-none focus:border-primary focus:bg-white resize-none"
               />
             </div>
           )}
 
           {/* Location Status */}
-          <div className={`p-3 sm:p-4 rounded-xl border flex items-center justify-between ${location ? 'bg-green-50 border-green-150 text-green-700' : 'bg-red-50 border-red-150 text-red-700'}`}>
+          <div className={`p-3 sm:p-4 rounded-xl border flex items-center justify-between ${location ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
             <div className="flex items-center gap-2">
               <MapPin className={`w-4 h-4 ${location ? 'text-green-500' : 'text-red-400'}`} />
               <span className="text-xs font-bold uppercase tracking-wider">
@@ -330,7 +330,7 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
             type="button"
             onClick={handleCloseModal}
             disabled={loading || compressing}
-            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-xs sm:text-sm font-bold text-secondary hover:bg-gray-100 transition-colors disabled:opacity-50 bg-surface"
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-xs sm:text-sm font-bold text-secondary hover:bg-gray-100 transition-colors disabled:opacity-50 bg-white"
           >
             Cancel
           </button>
@@ -491,9 +491,9 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
   return (
     <>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[150] flex items-center justify-center p-4 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        <div className="bg-surface rounded-2xl shadow-2xl max-w-md w-full border border-gray-100 flex flex-col max-h-[90vh] overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-100 flex flex-col max-h-[90vh] overflow-hidden">
           {/* Header matching Start/Complete ProofModal */}
-          <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-surface">
+          <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
                 <Banknote className="w-6 h-6" />
@@ -513,14 +513,14 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
           </div>
 
           {/* Modal Content */}
-          <div className="p-4 sm:p-5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-4 flex-1 bg-surface">
+          <div className="p-4 sm:p-5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-4 flex-1 bg-white">
             {/* Top Compact Tab Switcher */}
             <div className="flex bg-gray-100 p-1 rounded-xl gap-1">
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => { setActiveTab('cash'); setError(null); }}
-                className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${activeTab === 'cash' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'
+                className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${activeTab === 'cash' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'
                   } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 <Banknote className="w-3.5 h-3.5" />
@@ -534,7 +534,7 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
                   setError(null);
                   if (!qrData) handleGenerateQR();
                 }}
-                className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${activeTab === 'qr' ? 'bg-surface text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'
+                className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${activeTab === 'qr' ? 'bg-white text-secondary shadow-sm' : 'text-gray-500 hover:text-secondary'
                   } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 <Zap className="w-3.5 h-3.5 text-primary" />
@@ -551,7 +551,7 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
 
             {activeTab === 'cash' && (
               <div className="space-y-4">
-                <div className="bg-emerald-50/60 border border-emerald-150 p-4 rounded-xl text-center space-y-1">
+                <div className="bg-emerald-50/60 border border-emerald-100 p-4 rounded-xl text-center space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">Total Amount to Collect</span>
                   <span className="text-3xl font-black text-emerald-900">₹{totalAmount}</span>
                   <p className="text-xs text-emerald-700 font-medium pt-1">
@@ -600,7 +600,7 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
 
                     {qrData?.imageUrl && (
                       <div
-                        className="w-56 h-56 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-md relative flex items-center justify-center bg-surface"
+                        className="w-56 h-56 rounded-2xl overflow-hidden border-2 border-emerald-500/40 shadow-md relative flex items-center justify-center bg-white"
                         title="Dynamic Payment QR Code"
                       >
                         <img
@@ -630,7 +630,7 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
             <button
               onClick={onClose}
               disabled={loading}
-              className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-xs sm:text-sm font-bold text-secondary hover:bg-gray-100 transition-colors disabled:opacity-50 bg-surface"
+              className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-xs sm:text-sm font-bold text-secondary hover:bg-gray-100 transition-colors disabled:opacity-50 bg-white"
             >
               Cancel
             </button>
@@ -1230,7 +1230,7 @@ const ProviderBooking = () => {
 
 
     return (
-      <div key={booking._id} className={`bg-surface rounded-xl border ${borderStyle} ${glowStyle} hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col p-4 gap-3`}>
+      <div key={booking._id} className={`bg-white rounded-xl border ${borderStyle} ${glowStyle} hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col p-4 gap-3`}>
         {/* Top: Status Badge, Priority Badge, Booking ID, Created Date */}
         <div className="flex items-center justify-between text-[11px] text-neutral-500 border-b border-neutral-100 pb-2">
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -1356,7 +1356,7 @@ const ProviderBooking = () => {
                   <button
                     disabled={actionLoading.id !== null}
                     onClick={() => handleBookingAction(booking, 'accept')}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-bold rounded-lg transition-all"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/95 text-white text-xs font-bold rounded-lg transition-all"
                   >
                     {actionLoading.id === booking._id && actionLoading.type === 'accept' ? (
                       <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -1368,7 +1368,7 @@ const ProviderBooking = () => {
                   <button
                     disabled={actionLoading.id !== null}
                     onClick={() => handleBookingAction(booking, 'reject')}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-danger hover:bg-danger/95 text-danger-foreground text-xs font-bold rounded-lg transition-all"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-danger hover:bg-danger/95 text-white text-xs font-bold rounded-lg transition-all"
                   >
                     {actionLoading.id === booking._id && actionLoading.type === 'reject' ? (
                       <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -1385,7 +1385,7 @@ const ProviderBooking = () => {
                   <button
                     disabled={actionLoading.id !== null}
                     onClick={() => handleBookingAction(booking, 'start')}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/95 text-primary-foreground text-xs font-bold rounded-lg transition-all disabled:bg-neutral-300 disabled:cursor-not-allowed"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary/95 text-white text-xs font-bold rounded-lg transition-all disabled:bg-neutral-300 disabled:cursor-not-allowed"
                   >
                     {actionLoading.id === booking._id && actionLoading.type === 'start' ? (
                       <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -1398,7 +1398,7 @@ const ProviderBooking = () => {
                   <button
                     disabled={actionLoading.id !== null}
                     onClick={() => handleBookingAction(booking, 'complete')}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-success hover:bg-success/95 text-success-foreground text-xs font-bold rounded-lg transition-all disabled:bg-neutral-300"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-success hover:bg-success/95 text-white text-xs font-bold rounded-lg transition-all disabled:bg-neutral-300"
                   >
                     {actionLoading.id === booking._id && actionLoading.type === 'complete' ? (
                       <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -1443,7 +1443,7 @@ const ProviderBooking = () => {
             <AlertCircle className="w-5 h-5 text-danger shrink-0 mt-0.5 animate-bounce" />
             <div>
               <h4 className="text-sm font-bold text-secondary">Booking Limit Reached</h4>
-              <p className="text-xs text-neutral-550 mt-0.5 font-medium">
+              <p className="text-xs text-neutral-500 mt-0.5 font-medium">
                 You have reached the maximum limit of parallel bookings (10). Complete your current jobs first.
               </p>
             </div>
@@ -1459,7 +1459,7 @@ const ProviderBooking = () => {
         </div>
 
         {/* ── Download Reports Accordion (Secondary Section now at the top) ── */}
-        <div className="bg-surface border border-neutral-100 rounded-xl shadow-sm transition-all duration-200 mb-6">
+        <div className="bg-white border border-neutral-100 rounded-xl shadow-sm transition-all duration-200 mb-6">
           <button
             onClick={() => setShowReports(!showReports)}
             className="w-full px-4 py-3.5 flex items-center justify-between text-secondary hover:bg-neutral-50 transition-colors rounded-xl"
@@ -1468,7 +1468,7 @@ const ProviderBooking = () => {
               <DownloadCloud className="w-4 h-4 text-primary" />
               <span className="text-sm font-bold">Download Reports</span>
             </div>
-            <ChevronDown className={`w-4 h-4 text-neutral-450 transition-transform duration-200 ${showReports ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-4 h-4 text-neutral-400 transition-transform duration-200 ${showReports ? 'rotate-180' : ''}`} />
           </button>
 
           {showReports && (
@@ -1482,7 +1482,7 @@ const ProviderBooking = () => {
                       onChange={(date) => setDateFilter({ ...dateFilter, startDate: date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().split('T')[0] : '' })}
                       dateFormat="yyyy-MM-dd"
                       placeholderText="YYYY-MM-DD"
-                      className="border border-neutral-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-surface w-full"
+                      className="border border-neutral-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white w-full"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
@@ -1492,7 +1492,7 @@ const ProviderBooking = () => {
                       onChange={(date) => setDateFilter({ ...dateFilter, endDate: date ? new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().split('T')[0] : '' })}
                       dateFormat="yyyy-MM-dd"
                       placeholderText="YYYY-MM-DD"
-                      className="border border-neutral-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-surface w-full"
+                      className="border border-neutral-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white w-full"
                     />
                   </div>
                 </div>
@@ -1501,7 +1501,7 @@ const ProviderBooking = () => {
                   <button
                     onClick={() => downloadReport('booking')}
                     disabled={!dateFilter.startDate || !dateFilter.endDate || downloading}
-                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/95 disabled:bg-neutral-200 disabled:text-neutral-400 text-primary-foreground px-4 py-2.5 rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95"
+                    className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/95 disabled:bg-neutral-200 disabled:text-neutral-400 text-white px-4 py-2.5 rounded-lg text-xs font-bold transition-all shadow-sm active:scale-95"
                   >
                     {downloading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                     <span>{downloading ? 'Downloading...' : 'Excel'}</span>
@@ -1624,10 +1624,10 @@ const ProviderBooking = () => {
       {/* ── Booking Details Modal ── */}
       {showModal && selectedBooking && (
         <div className="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
-          <div className="bg-surface rounded-xl sm:rounded-2xl shadow-2xl max-w-4xl w-full border border-gray-100 max-h-[92vh] sm:max-h-[88vh] overflow-hidden flex flex-col">
+          <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-4xl w-full border border-gray-100 max-h-[92vh] sm:max-h-[88vh] overflow-hidden flex flex-col">
 
             {/* Modal Header */}
-            <div className="sticky top-0 z-10 bg-surface border-b border-gray-100 px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-t-xl sm:rounded-t-2xl">
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-3.5 py-2.5 sm:px-6 sm:py-3.5 rounded-t-xl sm:rounded-t-2xl">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="hidden sm:block p-1 bg-primary/10 rounded-lg shrink-0">
@@ -1681,7 +1681,7 @@ const ProviderBooking = () => {
                     </div>
                     <div className="space-y-2.5">
                       {selectedBooking.services?.map((service, index) => (
-                        <div key={index} className="bg-surface rounded-xl p-3 sm:p-4 border border-gray-100 shadow-sm">
+                        <div key={index} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 shadow-sm">
                           <div className="flex items-start justify-between">
                             <div className="flex-grow min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5 mb-1">
@@ -1711,7 +1711,7 @@ const ProviderBooking = () => {
                     </div>
 
                     {/* Service Address */}
-                    <div className="bg-surface rounded-xl p-3 sm:p-4 border border-gray-100 shadow-sm flex gap-2">
+                    <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 shadow-sm flex gap-2">
                       <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                       <div>
                         <p className="text-[11px] font-bold text-secondary mb-0.5 uppercase tracking-wider">Service Address</p>
@@ -1724,7 +1724,7 @@ const ProviderBooking = () => {
                         <Info className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                         <div>
                           <p className="text-xs font-bold text-secondary mb-1">Special Instructions</p>
-                          <p className="text-xs text-gray-650">{selectedBooking.notes}</p>
+                          <p className="text-xs text-gray-600">{selectedBooking.notes}</p>
                         </div>
                       </div>
                     )}
@@ -1736,7 +1736,7 @@ const ProviderBooking = () => {
                       <div className="p-1.5 bg-primary/10 rounded-lg"><Shield className="w-4 h-4 text-primary" /></div>
                       <h3 className="font-black text-secondary text-xs sm:text-sm uppercase tracking-wide">Assignment Details</h3>
                     </div>
-                    <div className="bg-surface rounded-xl p-3 sm:p-4 border border-gray-100 space-y-2.5 text-xs font-semibold text-gray-650">
+                    <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 space-y-2.5 text-xs font-semibold text-gray-600">
                       <div className="flex justify-between items-center">
                         <span>Booking Type</span>
                         {getBookingTypeBadge(selectedBooking.bookingType)}
@@ -1766,11 +1766,11 @@ const ProviderBooking = () => {
                       </div>
                       <div className="flex justify-between items-center">
                         <span>SLA Status</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${selectedBooking.slaStatus === 'CRITICAL' ? 'bg-red-105 text-red-700 border-red-500 animate-pulse' :
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${selectedBooking.slaStatus === 'CRITICAL' ? 'bg-red-100 text-red-700 border-red-500 animate-pulse' :
                           selectedBooking.slaStatus === 'DELAYED' ? 'bg-orange-100 text-orange-700 border-orange-400' :
-                            selectedBooking.slaStatus === 'AT_RISK' ? 'bg-yellow-100 text-yellow-750 border-yellow-400' :
+                            selectedBooking.slaStatus === 'AT_RISK' ? 'bg-yellow-100 text-yellow-700 border-yellow-400' :
                               selectedBooking.slaStatus === 'COMPLETED' ? 'bg-green-100 text-green-700 border-green-400' :
-                                'bg-blue-105 text-blue-800 border-blue-200'
+                                'bg-blue-100 text-blue-800 border-blue-200'
                           }`}>
                           {selectedBooking.slaStatus || 'ON_TIME'}
                         </span>
@@ -1817,7 +1817,7 @@ const ProviderBooking = () => {
                         {selectedBooking.customer?.phone && (
                           <a
                             href={`tel:${selectedBooking.customer.phone}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-primary text-primary-foreground rounded-xl text-xs font-bold shadow-sm hover:opacity-90"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-primary text-white rounded-xl text-xs font-bold shadow-sm hover:opacity-90"
                           >
                             <Phone className="w-3.5 h-3.5" /> Call
                           </a>
@@ -1837,7 +1837,7 @@ const ProviderBooking = () => {
                       </div>
                     </div>
 
-                    <div className="bg-surface rounded-xl p-3 sm:p-4 border border-gray-100 space-y-2.5 text-xs font-semibold text-gray-650">
+                    <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 space-y-2.5 text-xs font-semibold text-gray-600">
                       <div className="flex items-center justify-between gap-2">
                         <span className="shrink-0 text-gray-500">Name</span>
                         <span className="text-secondary font-bold text-right truncate">{selectedBooking.customer?.name || 'Not specified'}</span>
@@ -1874,7 +1874,7 @@ const ProviderBooking = () => {
                       )}
                     </div>
 
-                    <div className="bg-surface rounded-xl p-3 sm:p-4 border border-gray-100 text-xs sm:text-sm text-secondary font-bold flex items-start gap-2">
+                    <div className="bg-white rounded-xl p-3 sm:p-4 border border-gray-100 text-xs sm:text-sm text-secondary font-bold flex items-start gap-2">
                       <Home className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
                       <span className="leading-snug">{formatAddress(selectedBooking.address)}</span>
                     </div>
@@ -1918,7 +1918,7 @@ const ProviderBooking = () => {
                       </button>
 
                       {paymentBreakdownExpanded && (
-                        <div className="mt-6 border-t border-emerald-500/20 pt-4 space-y-3 text-left text-xs font-semibold text-gray-650 max-w-md mx-auto">
+                        <div className="mt-6 border-t border-emerald-500/20 pt-4 space-y-3 text-left text-xs font-semibold text-gray-600 max-w-md mx-auto">
                           <div className="flex justify-between">
                             <span>Service Price (Base)</span>
                             <span className="font-bold text-secondary">₹{servicePrice}</span>
@@ -1926,13 +1926,13 @@ const ProviderBooking = () => {
                           {discount > 0 && (
                             <div className="flex justify-between">
                               <span>Discount Deduction</span>
-                              <span className="font-bold text-red-650">-₹{discount}</span>
+                              <span className="font-bold text-red-600">-₹{discount}</span>
                             </div>
                           )}
                           {platformFee > 0 && (
                             <div className="flex justify-between">
                               <span>Service Fee Deduction</span>
-                              <span className="font-bold text-red-650">-₹{platformFee}</span>
+                              <span className="font-bold text-red-600">-₹{platformFee}</span>
                             </div>
                           )}
                           {visitingAllowance > 0 && (
@@ -1964,7 +1964,7 @@ const ProviderBooking = () => {
 
 
                     {/* General details */}
-                    <div className="space-y-3 text-xs font-semibold text-gray-650 border-t border-gray-150 pt-4">
+                    <div className="space-y-3 text-xs font-semibold text-gray-600 border-t border-gray-100 pt-4">
                       <div className="flex justify-between">
                         <span>Payment Mode</span>
                         <span className="text-secondary font-bold uppercase">{selectedBooking.paymentMethod === 'cash' ? 'Cash / Pay after service' : 'Paid Online'}</span>
@@ -1973,7 +1973,7 @@ const ProviderBooking = () => {
                         <span>Settlement Status</span>
                         <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-black ${selectedBooking.paymentMethod === 'cash' || selectedBooking.paymentMethod === 'cod'
                           ? 'bg-gray-100 text-gray-700'
-                          : (selectedBooking.razorpaySettlementId || selectedBooking.settlementStatus === 'settled' ? 'bg-green-150 text-green-700' : 'bg-amber-100 text-amber-700')
+                          : (selectedBooking.razorpaySettlementId || selectedBooking.settlementStatus === 'settled' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700')
                           }`}>
                           {selectedBooking.paymentMethod === 'cash' || selectedBooking.paymentMethod === 'cod'
                             ? 'N/A'
@@ -2086,7 +2086,7 @@ const ProviderBooking = () => {
 
                   {/* Show selected files preview */}
                   {selectedImages.length > 0 && (
-                    <div className="bg-surface p-4 rounded-xl border border-gray-150 shadow-sm">
+                    <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
                       <div className="flex items-center justify-between mb-2">
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Queueing for upload ({selectedImages.length})</p>
                         {uploadProgress > 0 && uploadProgress < 100 && (
@@ -2120,7 +2120,7 @@ const ProviderBooking = () => {
                   {(isSelectedInProgress || isSelectedCompleted || ['cancelled', 'rejected', 'expired', 'refunded'].includes(selectedStatusNormalized)) ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Before work proof */}
-                      <div className="bg-surface p-4 rounded-xl border border-gray-150 shadow-sm space-y-3">
+                      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm space-y-3">
                         <div className="flex items-center justify-between border-b border-gray-50 pb-2">
                           <span className="text-[10px] font-black text-gray-400 uppercase">Before Service Photos</span>
                           {selectedBooking.providerWorkProof?.startLocation && (
@@ -2150,7 +2150,7 @@ const ProviderBooking = () => {
                       </div>
 
                       {/* After work completion proof */}
-                      <div className="bg-surface p-4 rounded-xl border border-gray-150 shadow-sm space-y-3">
+                      <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm space-y-3">
                         <div className="flex items-center justify-between border-b border-gray-50 pb-2">
                           <span className="text-[10px] font-black text-gray-400 uppercase">Completion Photos</span>
                           {selectedBooking.providerWorkProof?.completionLocation && (
@@ -2190,7 +2190,7 @@ const ProviderBooking = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="py-12 border-2 border-dashed border-gray-200 text-center rounded-xl bg-surface">
+                    <div className="py-12 border-2 border-dashed border-gray-200 text-center rounded-xl bg-white">
                       <Lock className="w-6 h-6 text-gray-300 mx-auto mb-2" />
                       <h4 className="text-sm font-bold text-secondary">Work Proofs Locked</h4>
                       <p className="text-xs text-gray-400 mt-1">Start the job and complete verification to unlock work proof uploads.</p>
@@ -2204,7 +2204,7 @@ const ProviderBooking = () => {
 
                       <div className="space-y-3">
                         {selectedBooking.complaintProofs?.map((proof, pIdx) => (
-                          <div key={pIdx} className="bg-surface p-3 rounded-lg border border-red-100 text-xs">
+                          <div key={pIdx} className="bg-white p-3 rounded-lg border border-red-100 text-xs">
                             <div className="flex justify-between font-bold text-red-600 mb-1">
                               <span className="uppercase">{proof.uploadedBy}</span>
                               <span className="text-[10px] text-gray-400">{formatDate(proof.createdAt)}</span>
@@ -2215,7 +2215,7 @@ const ProviderBooking = () => {
                       </div>
 
                       {selectedBooking.disputeStatus !== 'resolved' && selectedBooking.disputeStatus !== 'refunded' && selectedBooking.complaint && (
-                        <div className="bg-surface p-3 rounded-xl border border-red-200 space-y-2">
+                        <div className="bg-white p-3 rounded-xl border border-red-200 space-y-2">
                           <textarea
                             value={disputeResponseText}
                             onChange={(e) => setDisputeResponseText(e.target.value)}
@@ -2246,7 +2246,7 @@ const ProviderBooking = () => {
                     setShowModal(false);
                     handleBookingAction(selectedBooking, 'accept');
                   }}
-                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5"
+                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5"
                 >
                   {actionLoading.id === selectedBooking._id && actionLoading.type === 'accept' ? (
                     <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -2263,7 +2263,7 @@ const ProviderBooking = () => {
                     setShowModal(false);
                     handleBookingAction(selectedBooking, 'start');
                   }}
-                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5 disabled:opacity-50"
+                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {actionLoading.id === selectedBooking._id && actionLoading.type === 'start' ? (
                     <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -2280,7 +2280,7 @@ const ProviderBooking = () => {
                     setShowModal(false);
                     handleBookingAction(selectedBooking, 'complete');
                   }}
-                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5"
+                  className="flex-1 sm:flex-none justify-center px-4 sm:px-6 py-2.5 rounded-xl text-xs font-semibold text-white bg-primary hover:bg-primary/90 transition-colors shadow-md flex items-center gap-1.5"
                 >
                   {actionLoading.id === selectedBooking._id && actionLoading.type === 'complete' ? (
                     <Loader className="w-3.5 h-3.5 animate-spin" />
@@ -2290,7 +2290,7 @@ const ProviderBooking = () => {
                   <span>Complete Job</span>
                 </button>
               )}
-              <button onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-200 text-secondary font-medium text-xs rounded-xl hover:bg-gray-100 transition-colors bg-surface">
+              <button onClick={() => setShowModal(false)} className="px-4 py-2 border border-gray-200 text-secondary font-medium text-xs rounded-xl hover:bg-gray-100 transition-colors bg-white">
                 Close
               </button>
             </div>

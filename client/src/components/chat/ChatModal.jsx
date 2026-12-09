@@ -425,7 +425,7 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
       {/* Main chat window container */}
       <div
         ref={modalRef}
-        className="relative z-10 bg-white/95 backdrop-blur-md flex flex-col shadow-2xl border border-gray-150 transition-all duration-300 ease-out transform
+        className="relative z-10 bg-white/95 backdrop-blur-md flex flex-col shadow-2xl border border-gray-100 transition-all duration-300 ease-out transform
           w-full h-[80vh] rounded-t-2xl md:mr-6 md:mb-6 md:w-96 md:h-[580px] md:rounded-2xl overflow-hidden"
       >
         {/* HEADER PANEL */}
@@ -548,7 +548,7 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
                   if (isSystem) {
                     return (
                       <div key={msg._id || index} className="text-center py-1.5 shrink-0">
-                        <span className="inline-block bg-gray-150 border border-gray-200 text-gray-500 px-3 py-1 rounded-full text-[9px] font-bold tracking-wide uppercase shadow-sm">
+                        <span className="inline-block bg-gray-100 border border-gray-200 text-gray-500 px-3 py-1 rounded-full text-[9px] font-bold tracking-wide uppercase shadow-sm">
                           {msg.content}
                         </span>
                       </div>
@@ -597,13 +597,13 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
                         )}
 
                         <div className={`max-w-[75%] rounded-xl px-3 py-2 shadow-sm text-xs border ${isMe
-                          ? 'bg-primary text-primary-foreground border-primary/10 rounded-br-none'
-                          : 'bg-surface text-secondary border-gray-150 rounded-bl-none'
+                          ? 'bg-primary text-white border-primary/10 rounded-br-none'
+                          : 'bg-white text-secondary border-gray-100 rounded-bl-none'
                           }`}>
                           {/* Replied Quoted Message Box */}
                           {parentMsg && (
                             <div className={`mb-1.5 p-1.5 rounded text-[10px] border-l-4 ${
-                              isMe ? 'bg-primary-dark/30 border-white/50 text-primary-foreground/90' : 'bg-gray-100 border-primary text-gray-600'
+                              isMe ? 'bg-teal-700/30 border-white/50 text-white/90' : 'bg-gray-100 border-primary text-gray-600'
                             }`}>
                               <span className="font-bold block text-[9px] mb-0.5">
                                 {parentMsg.senderId === user?._id ? 'You' : headerName}
@@ -648,7 +648,7 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
 
               {otherTyping && (
                 <div className="flex justify-start">
-                  <div className="bg-surface border border-gray-200 text-gray-400 rounded-xl rounded-bl-none px-3 py-2 shadow-sm flex items-center gap-1">
+                  <div className="bg-white border border-gray-200 text-gray-400 rounded-xl rounded-bl-none px-3 py-2 shadow-sm flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0ms' }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '150ms' }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -667,7 +667,7 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
               <button
                 key={reply}
                 onClick={() => handleSendMessage(reply)}
-                className="px-3 py-1 bg-surface hover:bg-primary/5 text-slate-700 hover:text-primary border border-slate-200 hover:border-primary/50 text-xs font-semibold rounded-full shadow-sm hover:shadow transition-all duration-200 active:scale-95"
+                className="px-3 py-1 bg-white hover:bg-primary/5 text-slate-700 hover:text-primary border border-slate-200 hover:border-primary/50 text-xs font-semibold rounded-full shadow-sm hover:shadow transition-all duration-200 active:scale-95"
               >
                 {reply}
               </button>
@@ -691,9 +691,9 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
         )}
 
         {/* TEXT INPUT CONTROLLER */}
-        <div className="p-2 bg-surface border-t border-gray-200 shrink-0 rounded-b-2xl">
+        <div className="p-2 bg-white border-t border-gray-200 shrink-0 rounded-b-2xl">
           {isLocked ? (
-            <div className="flex items-center justify-center p-2 bg-gray-50 rounded-xl border border-gray-150">
+            <div className="flex items-center justify-center p-2 bg-gray-50 rounded-xl border border-gray-100">
               <ShieldAlert className="w-3.5 h-3.5 text-gray-400 mr-1.5" />
               <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Chat Archived</span>
             </div>
@@ -733,13 +733,13 @@ const ChatModal = ({ bookingId, userRole, isOpen, onClose, roomType = 'provider_
                 onChange={handleInputChange}
                 disabled={loading || error}
                 placeholder="Type message..."
-                className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-surface rounded-xl text-sm outline-none transition-all placeholder-gray-400 text-secondary"
+                className="flex-1 px-3.5 py-2.5 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-white rounded-xl text-sm outline-none transition-all placeholder-gray-400 text-secondary"
               />
 
               <button
                 type="submit"
                 disabled={!newMessage.trim() || loading || error}
-                className="p-2 bg-primary hover:bg-primary/95 text-primary-foreground rounded-xl transition-all shadow-md active:scale-95 disabled:bg-gray-150 disabled:text-gray-400 disabled:shadow-none shrink-0"
+                className="p-2 bg-primary hover:bg-primary/95 text-white rounded-xl transition-all shadow-md active:scale-95 disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>

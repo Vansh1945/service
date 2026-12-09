@@ -12,7 +12,7 @@ const InfoRow = ({ label, value, mono = false, badge }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, children }) => (
-  <div className="bg-surface rounded-xl border border-neutral-200 overflow-hidden">
+  <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
     <div className="px-4 py-3 border-b border-neutral-100 flex items-center gap-2 bg-neutral-50/50">
       {Icon && <Icon className="w-4 h-4 text-primary" />}
       <h3 className="text-xs font-bold text-secondary uppercase tracking-wider">{title}</h3>
@@ -61,7 +61,7 @@ const AuditLogViewDetailModal = ({ isOpen, onClose, entityData }) => {
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-secondary/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-surface w-full max-w-3xl rounded-xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white w-full max-w-3xl rounded-xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
         
         {/* Header */}
         <div className="bg-secondary text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -164,11 +164,11 @@ const AuditLogViewDetailModal = ({ isOpen, onClose, entityData }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-surface border-t border-neutral-200 flex justify-between items-center shrink-0">
+        <div className="px-6 py-3.5 bg-white border-t border-neutral-200 flex justify-between items-center shrink-0">
           <span className="text-xs text-neutral-500 font-medium">Audit Record Details</span>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-xs font-bold transition-colors cursor-pointer"
+            className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
           >
             Close
           </button>
