@@ -13,8 +13,6 @@ import Processing from '../../../components/ui/Processing';
 import { getPublicServiceById } from '../../../services/ServiceService';
 import { getAvailableCoupons, applyCoupon as applyCouponAPI } from '../../../services/CouponService';
 import { createBooking, getBookingEstimate } from '../../../services/BookingService';
-import { resolveActiveSurcharges } from '../../../services/SurgeService';
-import { getMergedPrice } from '../../../utils/surge';
 import * as CustomerService from '../../../services/CustomerService';
 import { formatCurrency, formatTime } from '../../../utils/format';
 
@@ -34,7 +32,7 @@ const BookService = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
-  const [isFetchingCoupons, setIsFetchingCoupons] = useState(false);
+  const [, setIsFetchingCoupons] = useState(false);
   const [service, setService] = useState(null);
   const [addresses, setAddresses] = useState([]);
   const [coupons, setCoupons] = useState([]);
@@ -42,11 +40,9 @@ const BookService = () => {
   const [bookingPreference, setBookingPreference] = useState('auto'); // 'auto' or 'favorite'
   const [selectedFavoriteProviderId, setSelectedFavoriteProviderId] = useState('');
   const [favoriteProviderAvailability, setFavoriteProviderAvailability] = useState({ checked: false, available: false, message: '' });
-  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const [, setIsMapModalOpen] = useState(false);
   const [showPrefillBanner, setShowPrefillBanner] = useState(true);
-  const [activeSurcharges, setActiveSurcharges] = useState([]);
   const [detectedZoneId, setDetectedZoneId] = useState(null);
-  const [zoneAncestry, setZoneAncestry] = useState([]);
   const [outsideServiceArea, setOutsideServiceArea] = useState(false);
 
   // Form state
@@ -515,23 +511,6 @@ const BookService = () => {
 
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] = useState(false);
   const [editingAddressModalData, setEditingAddressModalData] = useState(null);
-  const [addressActionLoading, setAddressActionLoading] = useState(false);
-  const [inlineModalAddressForm, setInlineModalAddressForm] = useState({
-    label: 'Home',
-    houseNumber: '',
-    road: '',
-    landmark: '',
-    area: '',
-    city: '',
-    state: '',
-    pincode: '',
-    postalCode: '',
-    formattedAddress: '',
-    lat: null,
-    lng: null,
-    isDefault: false
-  });
-  const [inlineModalErrors, setInlineModalErrors] = useState({});
 
 
   const handleQuantityChange = (action) => {

@@ -330,15 +330,17 @@ const LiveTrackingPage = () => {
           { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
 
-        socket.on('provider-live-location', (data) => {
+        const handleProviderSocketRoute = (data) => {
           applySocketRoute(data);
-        });
+        };
+        socket.on('provider-live-location', handleProviderSocketRoute);
+        socket._liveTrackingRouteHandler = handleProviderSocketRoute;
       }
     } else {
       // -------------------------
       // CUSTOMER LOGIC: Receive Broadcasts
       // -------------------------
-      socket.on('provider-live-location', (data) => {
+      const handleCustomerLiveLocation = (data) => {
         const smoothed = filterGPSJitter(
           lastProviderPosRef.current,
           { lat: data.latitude, lng: data.longitude },
@@ -348,11 +350,16 @@ const LiveTrackingPage = () => {
         setProviderLoc(smoothed);
         applySocketRoute(data);
         if (data.providerReached !== undefined) setProviderReached(data.providerReached);
-      });
+      };
 
-      socket.on('provider-arrived', () => {
+      const handleProviderArrived = () => {
         setProviderReached(true);
-      });
+      };
+
+      socket.on('provider-live-location', handleCustomerLiveLocation);
+      socket.on('provider-arrived', handleProviderArrived);
+      socket._customerLocationHandler = handleCustomerLiveLocation;
+      socket._providerArrivedHandler = handleProviderArrived;
     }
 
     socket.emit('join-booking-tracking', { bookingId });
@@ -360,9 +367,18 @@ const LiveTrackingPage = () => {
     return () => {
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
       socket.emit('leave-booking-tracking', { bookingId });
-      socket.off('provider-live-location');
-      socket.off('provider-arrived');
-      socket.off('tracking-started');
+      if (socket._liveTrackingRouteHandler) {
+        socket.off('provider-live-location', socket._liveTrackingRouteHandler);
+        delete socket._liveTrackingRouteHandler;
+      }
+      if (socket._customerLocationHandler) {
+        socket.off('provider-live-location', socket._customerLocationHandler);
+        delete socket._customerLocationHandler;
+      }
+      if (socket._providerArrivedHandler) {
+        socket.off('provider-arrived', socket._providerArrivedHandler);
+        delete socket._providerArrivedHandler;
+      }
     };
   }, [socket, bookingId, isProvider]);
 

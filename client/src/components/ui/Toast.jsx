@@ -316,4 +316,24 @@ export const ToastContainer = ({ position = 'top-right', maxToasts = 5 }) => {
   );
 };
 
+// Hook exposing the centralized toast API
+export const useToast = () => ({
+  toast,
+  showToast: (message, type = 'info', options = {}) => {
+    const fn = toast[type] || toast.info;
+    return fn(message, options);
+  },
+  success: toast.success,
+  error: toast.error,
+  warning: toast.warning,
+  info: toast.info,
+  loading: toast.loading,
+  dismiss: toast.dismiss,
+  update: toast.update,
+  promise: toast.promise
+});
+
+// Backward-compatible ToastProvider (NotificationContext already mounts ToastContainer globally)
+export const ToastProvider = ({ children }) => <>{children}</>;
+
 export default ToastContainer;

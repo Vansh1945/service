@@ -23,7 +23,7 @@ import { AdminLocalFilterBar } from '../../../components/AdminFilterBar';
 
 const BroadcastHistory = () => {
     useAuth();
-    const { socket } = useSocket();
+    const { subscribeEvent } = useSocket();
     const navigate = useNavigate();
 
     const [history, setHistory] = useState([]);
@@ -64,29 +64,27 @@ const BroadcastHistory = () => {
     }, [filterAudience, filters.status, filters.type, filters.startDate, filters.endDate]);
 
     useEffect(() => {
-        if (socket) {
-            socket.on('broadcast_stats_updated', (data) => {
-                setHistory(prevHistory => {
-                    return prevHistory.map(item => {
-                        if (item._id === data.broadcastId) {
-                            return {
-                                ...item,
-                                totalSent: data.totalSent,
-                                deliveredCount: data.deliveredCount,
-                                readCount: data.readCount,
-                                clickedCount: data.clickedCount
-                            };
-                        }
-                        return item;
-                    });
+        const unsubscribe = subscribeEvent('broadcast_stats_updated', (data) => {
+            setHistory(prevHistory => {
+                return prevHistory.map(item => {
+                    if (item._id === data.broadcastId) {
+                        return {
+                            ...item,
+                            totalSent: data.totalSent,
+                            deliveredCount: data.deliveredCount,
+                            readCount: data.readCount,
+                            clickedCount: data.clickedCount
+                        };
+                    }
+                    return item;
                 });
             });
+        });
 
-            return () => {
-                socket.off('broadcast_stats_updated');
-            };
-        }
-    }, [socket]);
+        return () => {
+            if (typeof unsubscribe === 'function') unsubscribe();
+        };
+    }, [subscribeEvent]);
 
     const handleAction = async (type, id) => {
         try {
@@ -112,10 +110,14 @@ const BroadcastHistory = () => {
         navigate('/admin/compose-notification', {
             state: {
                 preset: {
+                    campaignName: item.campaignName || '',
+                    channels: item.channels || ['in_app', 'push'],
                     audience: item.audience,
                     title: item.title,
                     body: item.message,
                     url: item.url || '/',
+                    ctaText: item.ctaText || '',
+                    imageUrl: item.imageUrl || '',
                     priority: item.priority || 'normal',
                     targetZones: item.targetZones ? item.targetZones.map(z => z._id || z) : []
                 }
@@ -221,7 +223,7 @@ const BroadcastHistory = () => {
                 <StatCard
                     title="Failed"
                     value={analytics.failed}
-                    iconColor="text-red-650"
+                    iconColor="text-red-600"
                     iconBg="bg-red-50"
                     className="col-span-2 md:col-span-1"
                 />
@@ -334,9 +336,18 @@ const BroadcastHistory = () => {
                                     const ctrVal = item.deliveredCount > 0 ? ((item.clickedCount || 0) / item.deliveredCount * 100).toFixed(1) : '0.0';
                                     return (
                                         <tr key={item._id} className="hover:bg-gray-50 transition-colors">
-                                            <td className="px-5 py-4 max-w-[200px] truncate">
-                                                <div className="font-bold text-gray-900 truncate">{item.title}</div>
+                                            <td className="px-5 py-4 max-w-[220px] truncate">
+                                                <div className="font-bold text-gray-900 truncate">{item.campaignName || item.title}</div>
                                                 <div className="text-[10px] text-gray-400 truncate mt-0.5">{item.message}</div>
+                                                {Array.isArray(item.channels) && item.channels.length > 0 && (
+                                                    <div className="flex flex-wrap gap-1 mt-1">
+                                                        {item.channels.map(ch => (
+                                                            <span key={ch} className="px-1.5 py-0.5 text-[9px] uppercase rounded bg-gray-100 text-gray-600">
+                                                                {ch.replace('_', '-')}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-5 py-4 uppercase font-mono text-[10px] text-gray-500">{item.type || 'broadcast'}</td>
                                             <td className="px-5 py-4 capitalize">{item.audience || 'all'}</td>

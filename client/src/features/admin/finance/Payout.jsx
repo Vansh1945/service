@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import Pagination from '../../../components/ui/Pagination';
 import Processing from '../../../components/ui/Processing';
 import TableSkeleton from '../../../components/ui-skeletons/TableSkeleton';
@@ -223,9 +223,9 @@ const PayoutModal = ({
 };
 
 const AdminPayout = () => {
-
-  const { user, API } = useAuth();
-  const { searchQuery, openInvestigationDrawer, getMergedQuery, refresh, reset } = useAdminFilter();
+  const navigate = useNavigate();
+  const { API } = useAuth();
+  const { searchQuery, openInvestigationDrawer, getMergedQuery, reset } = useAdminFilter();
   const [loading, setLoading] = useState(true);
   const [withdrawals, setWithdrawals] = useState([]);
   const [total, setTotal] = useState(0);

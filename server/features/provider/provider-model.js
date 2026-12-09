@@ -555,7 +555,12 @@ const providerSchema = new mongoose.Schema({
         bookingAlertTone: { type: Boolean, default: true },
         bookingVibration: { type: Boolean, default: true },
         bookingAlertDuration: { type: Number, default: 30 },
-        bookingRepeatAlert: { type: Boolean, default: false }
+        bookingRepeatAlert: { type: Boolean, default: false },
+        promotional: { type: Boolean, default: true },
+        pushEnabled: { type: Boolean, default: true },
+        emailMarketing: { type: Boolean, default: true },
+        smsMarketing: { type: Boolean, default: false },
+        unsubscribedAt: { type: Date, default: null }
     },
     // Legal Acceptance & Agreement
     legalAcceptance: {

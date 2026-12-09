@@ -35,7 +35,7 @@ import { AdminLocalFilterBar } from '../../../components/AdminFilterBar';
 import StatCard from '../../../components/ui/StatCard';
 
 const AdminProvidersPage = () => {
-  const { token, API, showToast } = useAuth();
+  const { API, showToast } = useAuth();
   const [allProviders, setAllProviders] = useState([]);
   const [pendingProviders, setPendingProviders] = useState([]);
   const [filteredProviders, setFilteredProviders] = useState([]);
@@ -50,9 +50,7 @@ const AdminProvidersPage = () => {
     setCurrentPage,
     limit: itemsPerPage,
     totalPages,
-    onPageChange,
     setPaginationData,
-    resetPagination
   } = usePagination(1, 20);
 
   useEffect(() => {
@@ -81,7 +79,7 @@ const AdminProvidersPage = () => {
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [approvalAction, setApprovalAction] = useState('');
   const [approvalRemarks, setApprovalRemarks] = useState('');
-  const [approvalConfirmation, setApprovalConfirmation] = useState('');
+  const [, setApprovalConfirmation] = useState('');
   const [processingAction, setProcessingAction] = useState(null);
 
   const [activeTab, setActiveTab] = useState('pending_providers'); // 'pending_providers' | 'bank_pending'
@@ -251,7 +249,7 @@ const AdminProvidersPage = () => {
           filtered = filtered.filter(p => !!p.bankDetails?.passbookImage === (value === 'true'));
           break;
         case 'minDaysPending':
-        case 'maxDaysPending':
+        case 'maxDaysPending': {
           const min = filters.minDaysPending ? parseInt(filters.minDaysPending) : 0;
           const max = filters.maxDaysPending ? parseInt(filters.maxDaysPending) : Infinity;
           filtered = filtered.filter(p => {
@@ -259,6 +257,7 @@ const AdminProvidersPage = () => {
             return days >= min && days <= max;
           });
           break;
+        }
       }
     });
 
@@ -792,7 +791,7 @@ const AdminProvidersPage = () => {
 };
 
 // Hoisted Provider Table Row Component
-const ProviderTableRow = React.memo(({ provider, onViewDetails, onApprove, onReject, daysPending, _status }) => {
+const ProviderTableRow = React.memo(({ provider, onViewDetails, onApprove, onReject, daysPending }) => {
   return (
     <tr className="border-b border-gray-200 hover:bg-gradient-to-r hover:from-teal-50/50 hover:to-white transition-all duration-200 group">
       <td className="p-4">
@@ -1547,7 +1546,6 @@ const ApprovalModal = ({
   if (!show) return null;
 
   const isApprove = action === 'approved' || action === 'bank_approved';
-  const isReject = action === 'rejected' || action === 'bank_rejected';
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

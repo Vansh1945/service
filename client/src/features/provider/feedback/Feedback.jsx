@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-    Star, Calendar, User, MessageSquare, Search, AlertCircle,
-    ChevronLeft, ChevronRight, TrendingUp, Clock, Filter, ArrowLeft
+    Star, Calendar, User, MessageSquare, AlertCircle,
+    TrendingUp, ArrowLeft
 } from 'lucide-react';
 import { useAuth } from '../../../context/auth';
 import Pagination from '../../../components/ui/Pagination';
@@ -13,23 +13,9 @@ import { useNavigate } from 'react-router-dom';
 import ErrorState from '../../../components/ui/Error';
 import Rating from '../../../components/Rating';
 import StatCard from '../../../components/ui/StatCard';
+import { Tabs, SearchAndFilterToolbar } from '../../../components/shared';
 
 // Hoisted Components
-const TabButton = ({ id, label, icon: Icon, activeTab, setActiveTab }) => {
-    const isActive = activeTab === id;
-    return (
-        <button
-            onClick={() => setActiveTab(id)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all rounded-full whitespace-nowrap border border-transparent ${isActive
-                ? 'bg-primary text-white shadow-sm font-extrabold'
-                : 'text-neutral-500 hover:text-neutral-800 hover:bg-white hover:border-neutral-100'
-                }`}
-        >
-            <Icon className="w-3.5 h-3.5" />
-            <span>{label}</span>
-        </button>
-    );
-};
 
 const RatingBadge = ({ rating }) => {
     let label = 'Feedback';
@@ -297,10 +283,15 @@ const ProviderFeedback = () => {
                 </div>
 
                 {/* Tabs */}
-                <div className="flex gap-2 bg-neutral-100/50 p-1 rounded-full w-fit border border-neutral-200/30">
-                    <TabButton id="ratings" label="Analytics" icon={TrendingUp} activeTab={activeTab} setActiveTab={setActiveTab} />
-                    <TabButton id="feedback" label="All Feedback" icon={MessageSquare} activeTab={activeTab} setActiveTab={setActiveTab} />
-                </div>
+                <Tabs
+                    activeTab={activeTab}
+                    onChange={setActiveTab}
+                    className="w-fit"
+                    tabs={[
+                        { id: 'ratings', label: 'Analytics', icon: TrendingUp },
+                        { id: 'feedback', label: 'All Feedback', icon: MessageSquare },
+                    ]}
+                />
 
                 {/* Analytics Tab */}
                 {activeTab === 'ratings' && (
@@ -352,55 +343,44 @@ const ProviderFeedback = () => {
                 {activeTab === 'feedback' && (
                     <div className="space-y-6 animate-fade-in">
                         {/* Filters */}
-                        <div className="bg-white rounded-2xl p-4 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-                            <div className="flex flex-col md:flex-row gap-3">
-                                {/* Search Input */}
-                                <div className="flex-1 relative">
-                                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-                                    <input
-                                        type="text"
-                                        placeholder="Search by customer, service, or booking ID..."
-                                        className="w-full pl-10 pr-4 py-2 border border-neutral-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 bg-white text-neutral-800 placeholder-neutral-400 h-9.5"
-                                        value={searchTerm}
-                                        onChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                                    />
-                                </div>
-
-                                {/* Select Filters */}
-                                <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-                                    <div className="relative flex-1 sm:flex-initial">
-                                        <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-450 pointer-events-none" />
-                                        <select
-                                            className="w-full sm:w-auto pl-9 pr-9 py-2 border border-neutral-200 rounded-xl text-xs font-semibold appearance-none bg-white text-neutral-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 cursor-pointer h-9.5"
-                                            value={filterRating}
-                                            onChange={e => { setFilterRating(e.target.value); setCurrentPage(1); }}
-                                        >
-                                            <option value="all">All Ratings</option>
-                                            {[5, 4, 3, 2, 1].map(r => <option key={r} value={r}>{r} Star{r > 1 && 's'}</option>)}
-                                        </select>
-                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                            <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rotate-90" />
-                                        </div>
-                                    </div>
-
-                                    <div className="relative flex-1 sm:flex-initial">
-                                        <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-450 pointer-events-none" />
-                                        <select
-                                            className="w-full sm:w-auto pl-9 pr-9 py-2 border border-neutral-200 rounded-xl text-xs font-semibold appearance-none bg-white text-neutral-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-200 cursor-pointer h-9.5"
-                                            value={timeRange}
-                                            onChange={e => { setTimeRange(e.target.value); setCurrentPage(1); }}
-                                        >
-                                            <option value="all">All Time</option>
-                                            <option value="month">Last Month</option>
-                                            <option value="week">Last Week</option>
-                                        </select>
-                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                            <ChevronRight className="w-3.5 h-3.5 text-neutral-400 rotate-90" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <SearchAndFilterToolbar
+                            searchValue={searchTerm}
+                            onSearchChange={e => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                            onSearchClear={() => { setSearchTerm(''); setCurrentPage(1); }}
+                            searchPlaceholder="Search by customer, service, or booking ID..."
+                            filters={{ rating: filterRating, timeRange }}
+                            onFilterChange={(key, val) => {
+                                if (key === 'rating') { setFilterRating(val || 'all'); setCurrentPage(1); }
+                                if (key === 'timeRange') { setTimeRange(val || 'all'); setCurrentPage(1); }
+                            }}
+                            onClearAll={() => {
+                                setSearchTerm('');
+                                setFilterRating('all');
+                                setTimeRange('all');
+                                setCurrentPage(1);
+                            }}
+                            primaryFilters={[
+                                {
+                                    key: 'rating',
+                                    label: 'Rating',
+                                    type: 'select',
+                                    options: [
+                                        { value: 'all', label: 'All Ratings' },
+                                        ...[5, 4, 3, 2, 1].map(r => ({ value: String(r), label: `${r} Star${r > 1 ? 's' : ''}` })),
+                                    ],
+                                },
+                                {
+                                    key: 'timeRange',
+                                    label: 'Time Range',
+                                    type: 'select',
+                                    options: [
+                                        { value: 'all', label: 'All Time' },
+                                        { value: 'month', label: 'Last Month' },
+                                        { value: 'week', label: 'Last Week' },
+                                    ],
+                                },
+                            ]}
+                        />
 
                         {/* Feedback List */}
                         <div className="space-y-4">

@@ -31,6 +31,18 @@ export const sendBroadcast = (data) => {
     return axiosInstance.post("/notifications/send-broadcast", data);
 };
 
+export const estimateBroadcastAudience = (data) => {
+    return axiosInstance.post("/notifications/estimate-audience", data);
+};
+
+export const sendTestBroadcast = (data) => {
+    return axiosInstance.post("/notifications/test-broadcast", data);
+};
+
+export const unsubscribeMarketing = (data) => {
+    return axiosInstance.post("/notifications/unsubscribe", data);
+};
+
 export const getBroadcastHistory = (params) => {
     return axiosInstance.get("/notifications/history", { params });
 };

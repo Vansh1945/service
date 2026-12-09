@@ -6,17 +6,17 @@ import { useAuth } from '../../../context/auth';
 import { useNotification } from '../../../context/NotificationContext';
 import {
   Calendar, Clock, MapPin, User, Phone, Eye, Check, X,
-  AlertCircle, ChevronDown, Filter,
+  AlertCircle,
   ClipboardList, Timer, CheckCheck, HelpCircle, Zap, Wrench, Play,
-  CreditCard, CheckSquare, AlertTriangle, Package, Search, Activity,
+  CreditCard, CheckSquare, AlertTriangle, Package, Activity,
   Banknote, Download, Loader, DownloadCloud, Navigation,
-  Home, Info, Shield, FileDigit, Camera, MessageSquare, Lock
+  Home, Info, Shield, FileDigit, Camera, MessageSquare, Lock, ChevronDown
 } from 'lucide-react';
 import BookingCardSkeleton from '../../../components/ui-skeletons/BookingCardSkeleton';
 import * as BookingService from '../../../services/BookingService';
 import Pagination from '../../../components/ui/Pagination';
 import { formatDate, formatTime, formatDateTime, formatCurrency, formatDuration, compressImage } from '../../../utils/format';
-import { getStatusColor as getStatusColorUtil, normalizeStatus, isBookingPending } from '../../../utils/status';
+import { normalizeStatus, isBookingPending } from '../../../utils/status';
 
 import PriceDisplay from '../../../components/PriceDisplay';
 import { isChatVisible, formatAddress, calculateNetAmount } from '../../../utils/providerHelpers';
@@ -25,6 +25,7 @@ import L from 'leaflet';
 import ChatModal from '../../../components/chat/ChatModal';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import EmptyState from '../../../components/ui/EmptyState';
+import { SearchAndFilterToolbar } from '../../../components/shared';
 
 
 
@@ -176,7 +177,7 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
       sessionStorage.removeItem('p_notes');
       sessionStorage.removeItem('active_proof_modal');
       onConfirm(compressedImages, location, pin, notes);
-    } catch (err) {
+    } catch {
       sessionStorage.removeItem('p_pin');
       sessionStorage.removeItem('p_notes');
       sessionStorage.removeItem('active_proof_modal');
@@ -474,7 +475,7 @@ const PaymentVerificationModal = ({ isOpen, onClose, booking, onVerificationComp
           await onVerificationComplete();
         }
       }
-    } catch (err) {
+    } catch {
       setError('Your cash payment is waiting for verification.');
     } finally {
       setLoading(false);
@@ -688,7 +689,6 @@ const ProviderBooking = () => {
   const [showModal, setShowModal] = useState(false);
   const [modalActiveTab, setModalActiveTab] = useState('booking');
   const [paymentBreakdownExpanded, setPaymentBreakdownExpanded] = useState(false);
-  const [expandedSections] = useState({ booking: true, customer: true, service: true, payment: true, address: true });
   const [activeTab, setActiveTab] = useState('all');
   const [filter, setFilter] = useState('today');
   const [searchQuery, setSearchQuery] = useState('');
@@ -702,21 +702,19 @@ const ProviderBooking = () => {
 
   const [paymentVerificationModal, setPaymentVerificationModal] = useState({ isOpen: false, booking: null });
   const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ totalBookings: 0, completedBookings: 0, pendingBookings: 0, totalCashCollected: 0, commissionPayable: 0, netEarnings: 0 });
+  const [, setStats] = useState({ totalBookings: 0, completedBookings: 0, pendingBookings: 0, totalCashCollected: 0, commissionPayable: 0, netEarnings: 0 });
   const [dateFilter, setDateFilter] = useState({ startDate: '', endDate: '' });
   const [downloading, setDownloading] = useState(false);
-  const [showSummary] = useState(true);
   const [showReports, setShowReports] = useState(false);
   const [chatBookingId, setChatBookingId] = useState(null);
   const [chatRoomType, setChatRoomType] = useState('provider_customer');
   const [currentPage, setCurrentPage] = useState(1);
   const [bookingsPerPage, setBookingsPerPage] = useState(10);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [, setIsRefreshing] = useState(false);
   const [actionLoading, setActionLoading] = useState({ id: null, type: null });
   const [selectedImages, setSelectedImages] = useState([]);
   const selectedImagePreviews = useMemo(() => selectedImages.map(img => typeof img === 'string' ? img : URL.createObjectURL(img)), [selectedImages]);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [navModal] = useState({ isOpen: false, booking: null });
 
   const [disputeResponseText, setDisputeResponseText] = useState('');
   const [disputeImages, setDisputeImages] = useState([]);
@@ -1099,32 +1097,6 @@ const ProviderBooking = () => {
 
   // ── Formatters ───────────────────────────────────────────────────────────
 
-
-  const getStatusColor = useCallback((status) => getStatusColorUtil(status, 'booking'), []);
-
-  const getStatusIcon = useCallback((status) => {
-    const map = {
-      pending: <Timer className="w-3.5 h-3.5" />,
-      searchingprovider: <Timer className="w-3.5 h-3.5" />,
-      offered: <Timer className="w-3.5 h-3.5" />,
-      assigned: <CheckCheck className="w-3.5 h-3.5" />,
-      accepted: <CheckCheck className="w-3.5 h-3.5" />,
-      ontheway: <Activity className="w-3.5 h-3.5" />,
-      arrived: <Activity className="w-3.5 h-3.5" />,
-      started: <Activity className="w-3.5 h-3.5" />,
-      inprogress: <Activity className="w-3.5 h-3.5" />,
-      workstarted: <Activity className="w-3.5 h-3.5" />,
-      completed: <Check className="w-3.5 h-3.5" />,
-      cancelled: <X className="w-3.5 h-3.5" />,
-      rejected: <X className="w-3.5 h-3.5" />,
-      expired: <X className="w-3.5 h-3.5" />,
-      reassigned: <Timer className="w-3.5 h-3.5" />,
-      refunded: <X className="w-3.5 h-3.5" />
-    };
-    const key = status?.toLowerCase().replace(/[^a-z]/g, '') || 'pending';
-    return map[key] || map[status?.toLowerCase()] || <Clock className="w-3.5 h-3.5" />;
-  }, []);
-
   const getServiceIcon = useCallback((category) => {
     const catStr = (typeof category === 'string'
       ? category
@@ -1234,7 +1206,6 @@ const ProviderBooking = () => {
     const calculatedEarnings = calculateNetAmount(booking);
 
     const approxArea = booking.address?.area || booking.address?.suburb || booking.address?.locality || booking.address?.city || 'Nearby Area';
-    const customerRating = booking.customer?.rating || booking.customer?.averageRating || booking.customer?.performanceScore?.rating || 4.8;
 
     let borderStyle = "border-neutral-200";
     let glowStyle = "shadow-sm";
@@ -1548,70 +1519,66 @@ const ProviderBooking = () => {
           )}
         </div>
 
-        {/* ── Search (Full Width) ── */}
-        <div className="mb-4 relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-          <input
-            type="text"
-            placeholder="Search bookings by ID, service name, or customer..."
-            className="w-full pl-11 pr-4 py-3 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        {/* ── Filters (All on a single line on both mobile and desktop) ── */}
-        <div className="grid grid-cols-3 md:flex md:flex-row gap-1.5 mb-6">
-          {/* Status Filter */}
-          <div className="relative md:flex-1">
-            <select
-              value={activeTab}
-              onChange={(e) => { setActiveTab(e.target.value); setCurrentPage(1); }}
-              className="w-full appearance-none pl-2 pr-6 py-2.5 bg-white border border-neutral-200 rounded-xl text-[10px] font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shadow-sm truncate"
-            >
-              <option value="all">All ({Object.values(bookings).flat().length})</option>
-              <option value="pending">Pending ({bookings.pending.length})</option>
-              <option value="accepted">Accepted ({bookings.accepted.length})</option>
-              <option value="in-progress">In Progress ({bookings['in-progress'].length})</option>
-              <option value="completed">Completed ({bookings.completed.length})</option>
-              <option value="rejected">Rejected Bookings ({bookings.rejected?.length || 0})</option>
-              <option value="cancelled">Cancelled ({bookings.cancelled.length})</option>
-            </select>
-            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-          </div>
-
-          {/* Time Filter */}
-          <div className="relative flex-1">
-            <select
-              value={filter}
-              onChange={(e) => { setFilter(e.target.value); setCurrentPage(1); }}
-              className="w-full appearance-none pl-2 pr-6 py-2.5 bg-white border border-neutral-200 rounded-xl text-[10px] font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shadow-sm"
-            >
-              <option value="all">All Jobs</option>
-              <option value="today">Today</option>
-              <option value="upcoming">Upcoming</option>
-              <option value="emergency">Emergency</option>
-              <option value="instant">Instant</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="past">Past</option>
-            </select>
-            <Filter className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-          </div>
-
-          {/* Per Page Filter */}
-          <div className="relative flex-1">
-            <select
-              value={bookingsPerPage}
-              onChange={(e) => { setBookingsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-              className="w-full appearance-none pl-2 pr-6 py-2.5 bg-white border border-neutral-200 rounded-xl text-[10px] font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shadow-sm"
-            >
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={25}>25</option>
-            </select>
-            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-          </div>
-        </div>
+        {/* ── Search & Filters ── */}
+        <SearchAndFilterToolbar
+          searchValue={searchQuery}
+          onSearchChange={(e) => setSearchQuery(e.target.value)}
+          onSearchClear={() => setSearchQuery('')}
+          searchPlaceholder="Search bookings by ID, service name, or customer..."
+          filters={{ status: activeTab, timeRange: filter, perPage: String(bookingsPerPage) }}
+          onFilterChange={(key, val) => {
+            if (key === 'status') { setActiveTab(val || 'all'); setCurrentPage(1); }
+            if (key === 'timeRange') { setFilter(val || 'all'); setCurrentPage(1); }
+            if (key === 'perPage') { setBookingsPerPage(Number(val) || 10); setCurrentPage(1); }
+          }}
+          onClearAll={() => {
+            setSearchQuery('');
+            setActiveTab('all');
+            setFilter('all');
+            setCurrentPage(1);
+          }}
+          showActiveChips={false}
+          primaryFilters={[
+            {
+              key: 'status',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'all', label: `All (${Object.values(bookings).flat().length})` },
+                { value: 'pending', label: `Pending (${bookings.pending.length})` },
+                { value: 'accepted', label: `Accepted (${bookings.accepted.length})` },
+                { value: 'in-progress', label: `In Progress (${bookings['in-progress'].length})` },
+                { value: 'completed', label: `Completed (${bookings.completed.length})` },
+                { value: 'rejected', label: `Rejected (${bookings.rejected?.length || 0})` },
+                { value: 'cancelled', label: `Cancelled (${bookings.cancelled.length})` },
+              ],
+            },
+            {
+              key: 'timeRange',
+              label: 'Job Type',
+              type: 'select',
+              options: [
+                { value: 'all', label: 'All Jobs' },
+                { value: 'today', label: 'Today' },
+                { value: 'upcoming', label: 'Upcoming' },
+                { value: 'emergency', label: 'Emergency' },
+                { value: 'instant', label: 'Instant' },
+                { value: 'scheduled', label: 'Scheduled' },
+                { value: 'past', label: 'Past' },
+              ],
+            },
+            {
+              key: 'perPage',
+              label: 'Per Page',
+              type: 'select',
+              options: [
+                { value: '10', label: '10 / page' },
+                { value: '20', label: '20 / page' },
+                { value: '25', label: '25 / page' },
+              ],
+            },
+          ]}
+        />
 
         {/* ── Booking List ── */}
         {loading ? (

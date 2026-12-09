@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ProtectedRoute from "../components/ProtectedRoute";
 import LoadingSpinner from "../components/ui/Loader";
@@ -53,9 +53,10 @@ import { AdminFilterProvider } from "../context/AdminFilterContext";
 import { AppErrorBoundary } from "../components/ui/Error";
 
 const AdminRoutes = () => {
+    const location = useLocation();
     return (
         <AdminFilterProvider>
-            <AppErrorBoundary>
+            <AppErrorBoundary resetKey={location.pathname}>
                 <Suspense fallback={<LoadingSpinner />}>
                 <Routes>
                     <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>

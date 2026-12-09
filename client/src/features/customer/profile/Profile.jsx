@@ -3,10 +3,8 @@ import { useAuth } from '../../../context/auth';
 import ProfileSkeleton from '../../../components/ui-skeletons/ProfileSkeleton';
 import { toast } from '../../../components/ui/Toast';
 
-import { useNavigate } from 'react-router-dom';
 import {
     getProfile,
-    updateProfile,
     getSavedAddresses,
     createSavedAddress,
     updateSavedAddress,
@@ -35,7 +33,7 @@ const LABEL_OPTIONS = [
     { id: 'Other', label: 'Other', icon: MapPin }
 ];
 
-const SavedAddressesSection = ({ profile, fetchProfile, onBack }) => {
+const SavedAddressesSection = ({ profile, onBack }) => {
     const [addresses, setAddresses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [actionLoading, setActionLoading] = useState(false);
@@ -58,7 +56,7 @@ const SavedAddressesSection = ({ profile, fetchProfile, onBack }) => {
         lng: null,
         isDefault: false
     });
-    const [formErrors, setFormErrors] = useState({});
+    const [, setFormErrors] = useState({});
 
     useEffect(() => {
         loadAddresses();
@@ -361,7 +359,7 @@ const SavedAddressesSection = ({ profile, fetchProfile, onBack }) => {
                 initialAddress={editingAddress}
                 onAddressSaved={(_newlyCreated, updatedList) => {
                     if (updatedList) setAddresses(updatedList);
-                    else fetchAddresses();
+                    else loadAddresses();
                 }}
             />
 
@@ -382,7 +380,6 @@ const SavedAddressesSection = ({ profile, fetchProfile, onBack }) => {
 const UserProfile = () => {
     const { user, logoutUser, systemSettings } = useAuth();
     const isWalletEnabled = systemSettings?.featureFlags?.walletEnabled !== false;
-    const navigate = useNavigate();
 
     const [profile, setProfile] = useState({
         name: '',

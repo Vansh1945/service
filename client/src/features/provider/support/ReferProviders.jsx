@@ -106,8 +106,6 @@ const ReferProviders = () => {
     { title: 'Code Validity', desc: `Referral code is active and valid for new partner electrician signups.` }
   ];
 
-  const pendingCount = details?.referrals?.filter(ref => ref.status === 'pending')?.length || 0;
-
   return (
     <div className="bg-neutral-100/30 min-h-screen py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-8 font-inter">

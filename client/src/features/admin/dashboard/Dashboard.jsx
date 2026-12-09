@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../context/auth';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../../../components/ui/Toast';
@@ -6,24 +6,24 @@ import { toast } from '../../../components/ui/Toast';
 import DashboardSkeleton from '../../../components/ui-skeletons/DashboardSkeleton';
 import {
   FiCalendar, FiDollarSign, FiUsers, FiUser,
-  FiTrendingUp, FiPieChart, FiArrowUp, FiClock,
-  FiCheckCircle, FiXCircle, FiAlertTriangle, FiActivity,
-  FiFilter, FiRefreshCw, FiStar
+  FiPieChart, FiClock, FiTrendingUp,
+  FiAlertTriangle, FiActivity, FiRefreshCw, FiStar, FiXCircle, FiCheckCircle
 } from 'react-icons/fi';
 import * as AdminService from '../../../services/AdminService';
 import { formatDate, formatCurrency } from '../../../utils/format';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import StatCard from '../../../components/ui/StatCard';
+import { PageContainer, PageHeader, Button } from '../../../components/shared';
 
 // Pure helpers at module scope — created once, never re-allocated
 
 const AdminDashboard = () => {
-  const { user, API } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [analytics, setAnalytics] = useState(null);
-  const [filters, setFilters] = useState({ period: '30d' });
+  const [filters] = useState({ period: '30d' });
   const [isReady, setIsReady] = useState(false);
   const [Recharts, setRecharts] = useState(null);
 
@@ -93,24 +93,28 @@ const AdminDashboard = () => {
     return <DashboardSkeleton type="admin" showActivity={true} />;
   }
 
+  const customerGrowthPct = Math.min(
+    100,
+    Math.max(0, ((analytics?.customerStats?.new || 0) / (analytics?.customerStats?.total || 1)) * 100)
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50 py-1">
-
-      {/* Header */}
-      <div className="mb-6 flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-600">Welcome back, {user?.name || 'Admin'}</p>
-        </div>
-        <button
-          onClick={() => refresh(() => fetchDashboardData(false), setLoading)}
-          className="flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700"
-        >
-          <FiRefreshCw className="mr-2" />
-          Refresh
-        </button>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Dashboard"
+        subtitle={`Welcome back, ${user?.name || 'Admin'}`}
+        actions={
+          <Button
+            variant="primary"
+            size="md"
+            isLoading={loading}
+            leftIcon={<FiRefreshCw className="w-4 h-4" />}
+            onClick={() => refresh(() => fetchDashboardData(false), setLoading)}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
       {/* LIVE COMMAND CENTER */}
 
@@ -288,7 +292,7 @@ const AdminDashboard = () => {
               <div className="w-full bg-gray-100 h-1.5 rounded-full mt-2">
                 <div
                   className="bg-orange-500 h-1.5 rounded-full"
-                  style={{ width: `${(analytics?.customerStats?.new / (analytics?.customerStats?.total || 1)) * 100}%` }}
+                  style={{ width: `${customerGrowthPct}%` }}
                 ></div>
               </div>
             </div>
@@ -819,7 +823,7 @@ const AdminDashboard = () => {
           </div>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

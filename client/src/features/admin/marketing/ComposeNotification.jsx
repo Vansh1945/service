@@ -1,41 +1,68 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../context/auth';
-import { motion } from 'framer-motion';
-import { useSocket } from '../../../socket/SocketContext';
 import * as NotificationService from '../../../services/NotificationService';
 import {
-    FiBell, FiSend, FiUsers, FiLink, FiCheckCircle, FiAlertCircle,
-    FiLoader, FiMessageSquare, FiTarget, FiClock, FiSmile, FiLayers, FiImage, FiUploadCloud
+    FiBell, FiSend, FiLink, FiCheckCircle, FiAlertCircle,
+    FiLoader, FiMessageSquare, FiTarget, FiClock, FiSmile, FiImage, FiUploadCloud,
+    FiMail, FiSmartphone, FiFileText
 } from 'react-icons/fi';
 const EmojiPicker = lazy(() => import('emoji-picker-react'));
 
 import { toast } from '../../../components/ui/Toast';
-
+import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import Button from '../../../components/ui/Button';
 import * as ZoneService from '../../../services/ZoneService';
 import HierarchicalZoneSelector from '../../../components/HierarchicalZoneSelector';
 
 const AUDIENCE_OPTIONS = [
-    { value: 'all', label: 'All Users', desc: 'Customers + Providers + Admins', icon: '👥' },
+    { value: 'all', label: 'All Users', desc: 'Customers + Providers', icon: '👥' },
     { value: 'customer', label: 'Customers', desc: 'Registered customers', icon: '🛒' },
     { value: 'provider', label: 'Providers', desc: 'Service providers', icon: '🔧' },
+];
+
+const CHANNEL_OPTIONS = [
+    { value: 'in_app', label: 'In-App', icon: FiBell },
+    { value: 'push', label: 'Push (FCM)', icon: FiSmartphone },
+    { value: 'email', label: 'Email', icon: FiMail },
+    { value: 'sms', label: 'SMS (DLT)', icon: FiMessageSquare },
 ];
 
 const QUICK_LINKS = [
     { label: 'Home', url: '/' },
     { label: 'Services', url: '/customer/services' },
     { label: 'Bookings', url: '/customer/bookings' },
+    { label: 'Offers / Subscriptions', url: '/customer/subscription' },
     { label: 'Providers', url: '/provider/dashboard' },
 ];
 
+const APPROVED_VARS = ['{{name}}', '{{city}}', '{{companyName}}'];
+
+const isSafeCampaignPath = (rawUrl) => {
+    if (!rawUrl || !rawUrl.trim()) return true;
+    const trimmed = rawUrl.trim();
+    if (trimmed.startsWith('//') || trimmed.includes('\\')) return false;
+    const lower = trimmed.toLowerCase();
+    if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) return false;
+    return trimmed.startsWith('/');
+};
+
 const ComposeNotification = () => {
     useAuth();
-    const { socket } = useSocket();
+    const location = useLocation();
 
     const [form, setForm] = useState({
+        campaignName: '',
+        channels: ['in_app', 'push'],
         audience: 'all',
-        providerStatus: 'all', // 'all' | 'approved' | 'pending'
+        providerStatus: 'all',
+        city: '',
+        minBookings: 0,
         title: '',
         body: '',
+        emailSubject: '',
+        smsTemplateId: '',
+        smsSenderId: '',
         url: '/',
         scheduledTime: '',
         targetZones: [],
@@ -44,17 +71,44 @@ const ComposeNotification = () => {
         imageUrl: ''
     });
 
-    const [broadcastScope, setBroadcastScope] = useState('global'); // 'global' | 'zone_specific'
+    const [broadcastScope, setBroadcastScope] = useState('global');
     const [zones, setZones] = useState([]);
+    const [templates, setTemplates] = useState([]);
     const [isScheduled, setIsScheduled] = useState(false);
-    const [status, setStatus] = useState(null); // null | 'loading' | 'success' | 'error'
+    const [status, setStatus] = useState(null);
     const [result, setResult] = useState(null);
     const [message, setMessage] = useState('');
-    const [showPicker, setShowPicker] = useState(null); // 'title' | 'body' | null
+    const [showPicker, setShowPicker] = useState(null);
     const [logoLoaded, setLogoLoaded] = useState(false);
-    const [estimatedCount, setEstimatedCount] = useState(null);
+    const [audienceEstimate, setAudienceEstimate] = useState(null);
     const [estimating, setEstimating] = useState(false);
     const [uploadingImage, setUploadingImage] = useState(false);
+    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [testRecipient, setTestRecipient] = useState({ email: '', phone: '' });
+    const [sendingTest, setSendingTest] = useState(false);
+
+    // Pre-fill when duplicating from BroadcastHistory
+    useEffect(() => {
+        const preset = location.state?.preset;
+        if (preset) {
+            setForm(prev => ({
+                ...prev,
+                campaignName: preset.campaignName ? `${preset.campaignName} (Copy)` : '',
+                channels: Array.isArray(preset.channels) && preset.channels.length > 0 ? preset.channels : prev.channels,
+                audience: preset.audience || 'all',
+                title: preset.title || '',
+                body: preset.body || '',
+                url: preset.url || '/',
+                priority: preset.priority || 'normal',
+                targetZones: preset.targetZones || [],
+                ctaText: preset.ctaText || '',
+                imageUrl: preset.imageUrl || ''
+            }));
+            if (preset.targetZones?.length > 0) {
+                setBroadcastScope('zone_specific');
+            }
+        }
+    }, [location.state]);
 
     const handleImageFileUpload = async (e) => {
         const file = e.target.files?.[0];
@@ -97,31 +151,29 @@ const ComposeNotification = () => {
 
     useEffect(() => {
         fetchZones();
+        NotificationService.getTemplates()
+            .then(res => {
+                if (res.data?.success) {
+                    setTemplates(res.data.data || []);
+                }
+            })
+            .catch(() => {});
     }, []);
 
-    // Calculate Estimated Recipients dynamically
+    // Calculate Estimated Recipients dynamically from backend consent & segmentation
     useEffect(() => {
         const calculateRecipients = async () => {
             setEstimating(true);
             try {
-                const statsRes = await NotificationService.getAdminDashboardStats();
-                if (statsRes.data?.success) {
-                    const stats = statsRes.data.data;
-                    let base = 0;
-                    if (form.audience === 'all') {
-                        base = stats.totalActiveDevices || 0;
-                    } else if (form.audience === 'customer') {
-                        base = stats.customerDevices || 0;
-                    } else if (form.audience === 'provider') {
-                        base = stats.providerDevices || 0;
-                    }
-
-                    // Apply zone filters deduction visually
-                    let multiplier = 1.0;
-                    if (form.targetZones.length > 0) multiplier *= 0.3;
-
-                    const est = Math.max(1, Math.round(base * multiplier));
-                    setEstimatedCount(est);
+                const res = await NotificationService.estimateBroadcastAudience({
+                    audience: form.audience,
+                    city: form.city || undefined,
+                    targetZones: form.targetZones,
+                    providerStatus: form.audience === 'provider' ? form.providerStatus : 'all',
+                    minBookings: Number(form.minBookings) || 0
+                });
+                if (res.data?.success) {
+                    setAudienceEstimate(res.data.data);
                 }
             } catch (err) {
                 console.error(err);
@@ -130,9 +182,9 @@ const ComposeNotification = () => {
             }
         };
 
-        const timeout = setTimeout(calculateRecipients, 500);
+        const timeout = setTimeout(calculateRecipients, 400);
         return () => clearTimeout(timeout);
-    }, [form.audience, form.targetZones]);
+    }, [form.audience, form.providerStatus, form.city, form.minBookings, form.targetZones]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -151,54 +203,142 @@ const ComposeNotification = () => {
         setShowPicker(null);
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const toggleChannel = (channel) => {
+        setForm(prev => {
+            const exists = prev.channels.includes(channel);
+            if (exists && prev.channels.length === 1) {
+                toast.warn('Select at least one delivery channel.');
+                return prev;
+            }
+            return {
+                ...prev,
+                channels: exists ? prev.channels.filter(c => c !== channel) : [...prev.channels, channel]
+            };
+        });
+    };
 
+    const handleTemplateSelect = (e) => {
+        const tplId = e.target.value;
+        const tpl = templates.find(t => t._id === tplId || t.eventId === tplId);
+        if (!tpl) return;
+        setForm(prev => ({
+            ...prev,
+            title: tpl.title || prev.title,
+            body: tpl.message || prev.body,
+            ctaText: tpl.ctaText || prev.ctaText,
+            url: tpl.ctaUrl || prev.url
+        }));
+        toast.info(`Loaded template "${tpl.eventId}"`);
+    };
+
+    const handleSendTest = async () => {
+        if (!form.title.trim() || !form.body.trim()) {
+            toast.error('Enter title and message before sending a test.');
+            return;
+        }
+        if (form.channels.includes('email') && !testRecipient.email.trim()) {
+            toast.error('Enter a test email address.');
+            return;
+        }
+        if (form.channels.includes('sms') && !testRecipient.phone.trim()) {
+            toast.error('Enter a test phone number.');
+            return;
+        }
+        setSendingTest(true);
+        try {
+            const res = await NotificationService.sendTestBroadcast({
+                channels: form.channels,
+                title: form.title.trim(),
+                body: form.body.trim(),
+                emailSubject: form.emailSubject.trim() || undefined,
+                ctaText: form.ctaText.trim() || undefined,
+                imageUrl: form.imageUrl || undefined,
+                url: form.url.trim() || '/',
+                testEmail: testRecipient.email.trim() || undefined,
+                testPhone: testRecipient.phone.trim() || undefined,
+                smsTemplateId: form.smsTemplateId.trim() || undefined,
+                smsSenderId: form.smsSenderId.trim() || undefined
+            });
+            if (res.data?.success) {
+                toast.success('Test delivery processed. Check your test inbox/device.');
+            } else {
+                toast.error(res.data?.message || 'Test delivery failed');
+            }
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'Test delivery failed');
+        } finally {
+            setSendingTest(false);
+        }
+    };
+
+    const validateBeforeSubmit = () => {
         if (!form.title.trim() || !form.body.trim()) {
             setStatus('error');
             setMessage('Title and message are required.');
             toast.error('Title and message are required.');
-            return;
+            return false;
         }
+        if (!isSafeCampaignPath(form.url)) {
+            setStatus('error');
+            setMessage('CTA URL must be a safe internal app route (e.g. /customer/services). External redirects are blocked.');
+            toast.error('Invalid deep-link URL.');
+            return false;
+        }
+        return true;
+    };
 
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validateBeforeSubmit()) return;
+        setConfirmOpen(true);
+    };
+
+    const executeBroadcast = async () => {
+        setConfirmOpen(false);
         setStatus('loading');
         setResult(null);
 
         try {
             const res = await NotificationService.sendBroadcast({
+                campaignName: form.campaignName.trim() || undefined,
+                channels: form.channels,
                 audience: form.audience,
                 providerStatus: form.audience === 'provider' ? form.providerStatus : 'all',
+                city: form.city.trim() || undefined,
+                minBookings: Number(form.minBookings) || 0,
                 title: form.title.trim(),
                 body: form.body.trim(),
+                emailSubject: form.channels.includes('email') && form.emailSubject.trim() ? form.emailSubject.trim() : undefined,
+                smsTemplateId: form.channels.includes('sms') && form.smsTemplateId.trim() ? form.smsTemplateId.trim() : undefined,
+                smsSenderId: form.channels.includes('sms') && form.smsSenderId.trim() ? form.smsSenderId.trim() : undefined,
                 url: form.url.trim() || '/',
                 type: 'broadcast',
                 scheduledTime: isScheduled && form.scheduledTime ? form.scheduledTime : null,
                 sendNow: !isScheduled,
                 targetZones: form.targetZones,
-                priority: form.priority,
-                ctaText: form.ctaText,
-                imageUrl: form.imageUrl
+                ctaText: form.ctaText.trim() || undefined,
+                imageUrl: form.imageUrl || undefined
             });
 
             const data = res.data;
 
             if (data.success) {
                 setStatus('success');
-                setMessage(data.message || 'Notification processed successfully!');
-                toast.success(data.message || 'Sent successfully!');
+                setMessage(data.message || 'Campaign processed successfully!');
+                toast.success(data.message || 'Campaign processed!');
                 setResult(data.data);
                 resetForm();
             } else {
                 setStatus('error');
-                setMessage(data.message || 'Broadcast failed.');
+                setMessage(data.message || 'Campaign dispatch failed.');
                 toast.error(data.message);
                 setResult(data.data || null);
             }
         } catch (err) {
             console.error('[ComposeNotification] Error:', err);
             setStatus('error');
-            setMessage('Network error. Please try again.');
-            toast.error('Failed to send notification');
+            setMessage(err.response?.data?.message || 'Network error. Please try again.');
+            toast.error(err.response?.data?.message || 'Failed to send campaign');
         }
     };
 
@@ -223,9 +363,17 @@ const ComposeNotification = () => {
     const resetForm = () => {
         setBroadcastScope('global');
         setForm({
+            campaignName: '',
+            channels: ['in_app', 'push'],
             audience: 'all',
+            providerStatus: 'all',
+            city: '',
+            minBookings: 0,
             title: '',
             body: '',
+            emailSubject: '',
+            smsTemplateId: '',
+            smsSenderId: '',
             url: '/',
             scheduledTime: '',
             targetZones: [],
@@ -275,9 +423,118 @@ const ComposeNotification = () => {
                         {/* Title & Type */}
                         <div>
                             <h2 className="text-lg font-bold text-gray-900 pb-3 border-b border-gray-100 flex items-center gap-2">
-                                <FiBell className="text-primary" /> Compose Details
+                                <FiBell className="text-primary" /> Campaign & Channel Setup
                             </h2>
                         </div>
+
+                        {/* Campaign Name & Template Loader */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                                    Campaign Name (Optional)
+                                </label>
+                                <input
+                                    type="text"
+                                    name="campaignName"
+                                    value={form.campaignName}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Monsoon AC Service Promo"
+                                    maxLength={120}
+                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                    <FiFileText className="text-primary" /> Load Reusable Template
+                                </label>
+                                <select
+                                    onChange={handleTemplateSelect}
+                                    defaultValue=""
+                                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                >
+                                    <option value="">-- Select a template (optional) --</option>
+                                    {templates.map(t => (
+                                        <option key={t._id || t.eventId} value={t._id || t.eventId}>
+                                            {t.eventId} — {t.title}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        {/* Delivery Channels */}
+                        <div>
+                            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                                Delivery Channels *
+                            </label>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                {CHANNEL_OPTIONS.map(ch => {
+                                    const Icon = ch.icon;
+                                    const active = form.channels.includes(ch.value);
+                                    return (
+                                        <button
+                                            key={ch.value}
+                                            type="button"
+                                            onClick={() => toggleChannel(ch.value)}
+                                            className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition-all ${active
+                                                ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
+                                                : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                                                }`}
+                                        >
+                                            <Icon size={14} />
+                                            <span>{ch.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Channel-specific conditional fields */}
+                        {form.channels.includes('email') && (
+                            <div className="p-3.5 bg-blue-50/50 border border-blue-200/70 rounded-xl space-y-2">
+                                <label className="block text-xs font-bold text-blue-900 uppercase tracking-wider">
+                                    Email Subject Line (defaults to Title if blank)
+                                </label>
+                                <input
+                                    type="text"
+                                    name="emailSubject"
+                                    value={form.emailSubject}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Save 20% on AC Servicing this weekend"
+                                    maxLength={200}
+                                    className="w-full px-3.5 py-2 border border-blue-200 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                />
+                                <p className="text-[11px] text-blue-700">Includes automatic unsubscribe footer &amp; excludes unsubscribed users.</p>
+                            </div>
+                        )}
+
+                        {form.channels.includes('sms') && (
+                            <div className="p-3.5 bg-amber-50/60 border border-amber-200/80 rounded-xl space-y-3">
+                                <div className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+                                    SMS TRAI / DLT Compliance Fields
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <input
+                                        type="text"
+                                        name="smsTemplateId"
+                                        value={form.smsTemplateId}
+                                        onChange={handleChange}
+                                        placeholder="DLT Template ID (e.g. 110716...)"
+                                        className="w-full px-3 py-2 border border-amber-200 rounded-lg text-xs bg-white"
+                                    />
+                                    <input
+                                        type="text"
+                                        name="smsSenderId"
+                                        value={form.smsSenderId}
+                                        onChange={handleChange}
+                                        placeholder="Approved Sender Header (e.g. RAJELC)"
+                                        maxLength={20}
+                                        className="w-full px-3 py-2 border border-amber-200 rounded-lg text-xs bg-white"
+                                    />
+                                </div>
+                                <p className="text-[11px] text-amber-800">Promotional SMS only dispatches to recipients with explicit SMS marketing opt-in.</p>
+                            </div>
+                        )}
 
                         {/* Audience Selection */}
                         <div>
@@ -540,7 +797,32 @@ const ComposeNotification = () => {
                             </div>
                         </div>
 
-                        {/* Zone Selector */}
+                        {/* Zone Selector & Segmentation */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">City Filter (Optional)</label>
+                                <input
+                                    type="text"
+                                    name="city"
+                                    value={form.city}
+                                    onChange={handleChange}
+                                    placeholder="e.g. Surat"
+                                    className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Min. Bookings (Optional)</label>
+                                <input
+                                    type="number"
+                                    name="minBookings"
+                                    min={0}
+                                    value={form.minBookings}
+                                    onChange={handleChange}
+                                    className="w-full px-3.5 py-2 border border-gray-300 rounded-xl text-sm"
+                                />
+                            </div>
+                        </div>
+
                         {broadcastScope === 'zone_specific' && (
                             <div className="animate-fade-in">
                                 <HierarchicalZoneSelector
@@ -602,6 +884,56 @@ const ComposeNotification = () => {
                             </div>
                         )}
 
+                        {/* Test Delivery Panel */}
+                        <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+                            <div className="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Send Test Message (Does not notify live audience)
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {form.channels.includes('email') && (
+                                    <input
+                                        type="email"
+                                        value={testRecipient.email}
+                                        onChange={(e) => setTestRecipient(prev => ({ ...prev, email: e.target.value }))}
+                                        placeholder="Test email address"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white"
+                                    />
+                                )}
+                                {form.channels.includes('sms') && (
+                                    <input
+                                        type="text"
+                                        value={testRecipient.phone}
+                                        onChange={(e) => setTestRecipient(prev => ({ ...prev, phone: e.target.value }))}
+                                        placeholder="Test phone (e.g. +919876543210)"
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs bg-white"
+                                    />
+                                )}
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap gap-1.5">
+                                    {APPROVED_VARS.map(v => (
+                                        <button
+                                            key={v}
+                                            type="button"
+                                            onClick={() => setForm(prev => ({ ...prev, body: `${prev.body} ${v}`.trimStart() }))}
+                                            className="px-2 py-0.5 text-[11px] font-mono bg-white border border-gray-300 rounded-md hover:border-primary text-gray-700"
+                                        >
+                                            + {v}
+                                        </button>
+                                    ))}
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleSendTest}
+                                    disabled={sendingTest}
+                                >
+                                    {sendingTest ? 'Sending Test...' : 'Send Test Delivery'}
+                                </Button>
+                            </div>
+                        </div>
+
                         {/* Submit & Reset Actions */}
                         <div className="pt-5 border-t border-gray-200 flex gap-3">
                             <button
@@ -612,7 +944,7 @@ const ComposeNotification = () => {
                                 {status === 'loading' ? (
                                     <><FiLoader className="animate-spin" /> Processing...</>
                                 ) : (
-                                    <><FiSend /> {isScheduled ? 'Schedule Broadcast' : 'Send Broadcast Now'}</>
+                                    <><FiSend /> {isScheduled ? 'Schedule Campaign' : 'Review & Dispatch Campaign'}</>
                                 )}
                             </button>
                             <button
@@ -626,20 +958,30 @@ const ComposeNotification = () => {
                     </form>
                 </div>
 
-                {/* Right Column: Phone Live Preview & Estimated Count */}
+                {/* Right Column: Audience Consent Summary & Phone Live Preview */}
                 <div className="space-y-6">
                     {/* Est Card */}
-                    <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Estimated Recipients</h3>
+                    <div className="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-3">
+                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Eligible Consented Audience</h3>
                         <div className="flex items-baseline gap-2">
                             {estimating ? (
                                 <span className="text-2xl font-black text-gray-400 animate-pulse">Calculating...</span>
                             ) : (
-                                <span className="text-3xl font-black text-gray-900">{estimatedCount ?? 0}</span>
+                                <span className="text-3xl font-black text-gray-900">{audienceEstimate?.eligibleCount ?? 0}</span>
                             )}
-                            <span className="text-xs text-gray-500 font-semibold">devices matched</span>
+                            <span className="text-xs text-gray-500 font-semibold">recipients eligible</span>
                         </div>
-                        <p className="text-[10px] text-gray-450 mt-1">Based on current active registers & targeted filters.</p>
+                        {audienceEstimate && (
+                            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-[11px] text-gray-600">
+                                <div>In-App: <strong>{audienceEstimate.channelEligibleCounts?.in_app ?? 0}</strong></div>
+                                <div>Push: <strong>{audienceEstimate.channelEligibleCounts?.push ?? 0}</strong></div>
+                                <div>Email: <strong>{audienceEstimate.channelEligibleCounts?.email ?? 0}</strong></div>
+                                <div>SMS (Opt-in): <strong>{audienceEstimate.channelEligibleCounts?.sms ?? 0}</strong></div>
+                                <div className="col-span-2 text-amber-700">
+                                    Excluded (Unsubscribed): <strong>{audienceEstimate.unsubscribedCount ?? 0}</strong>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Live Preview UI */}
@@ -659,9 +1001,7 @@ const ComposeNotification = () => {
                             </div>
 
                             <div className="mt-4 px-2 relative z-10">
-                                <motion.div
-                                    initial={{ opacity: 0, y: -10 }}
-                                    animate={{ opacity: 1, y: 0 }}
+                                <div
                                     key={form.title + form.body}
                                     className="bg-white/90 backdrop-blur-md rounded-xl shadow-lg border border-white/50 p-2.5 flex gap-2 items-start"
                                 >
@@ -695,13 +1035,23 @@ const ComposeNotification = () => {
                                             </div>
                                         )}
                                     </div>
-                                </motion.div>
+                                </div>
                             </div>
                             <div className="absolute bottom-1 w-14 h-0.5 bg-gray-300 rounded-full left-1/2 -translate-x-1/2"></div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <ConfirmDialog
+                isOpen={confirmOpen}
+                onClose={() => setConfirmOpen(false)}
+                onConfirm={executeBroadcast}
+                title={isScheduled ? 'Confirm Scheduled Campaign' : 'Confirm Campaign Dispatch'}
+                message={`Send "${form.campaignName || form.title}" via ${form.channels.join(', ').toUpperCase()} to ${audienceEstimate?.eligibleCount ?? 0} eligible consented recipients?`}
+                confirmText={isScheduled ? 'Schedule' : 'Send Campaign'}
+                type="confirm"
+            />
         </div>
     );
 };

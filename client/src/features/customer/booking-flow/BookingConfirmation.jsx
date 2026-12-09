@@ -10,7 +10,7 @@ import {
   Truck, Phone, ChevronRight, MessageCircle, AlertCircle
 } from 'lucide-react';
 import { getPublicServiceById } from '../../../services/ServiceService';
-import { getBooking, updateBookingPayment, payBooking, confirmBooking } from '../../../services/BookingService';
+import { getBooking, payBooking, confirmBooking } from '../../../services/BookingService';
 import axiosInstance from '../../../api/axiosInstance';
 import * as TransactionService from '../../../services/TransactionService';
 import * as CustomerService from '../../../services/CustomerService';
@@ -502,7 +502,7 @@ const BookingConfirmation = () => {
     if (targetServiceId) {
       try {
         sessionStorage.removeItem(`checkout_booking_${targetServiceId}`);
-      } catch (e) { }
+      } catch { /* ignore storage errors */ }
     }
   };
 
@@ -538,7 +538,7 @@ const BookingConfirmation = () => {
       showToast('Cash payment has been recorded.', 'success');
       axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }).catch(err => console.error(err));
       setTimeout(() => navigate('/customer/bookings'), 2000);
-    } catch (error) {
+    } catch {
       showToast("We couldn't confirm the cash payment right now. Please try again.", 'error');
     } finally {
       setIsProcessingPayment(false);

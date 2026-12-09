@@ -1,7 +1,8 @@
 import React from 'react';
 import { AlertCircle, CheckCircle, Info, AlertTriangle } from 'lucide-react';
 
-const Alert = ({ type = 'info', title, message, children, className = '' }) => {
+const Alert = ({ type, variant, title, message, children, className = '' }) => {
+  const resolvedType = variant || type || 'info';
   const configs = {
     info: {
       bg: 'bg-info-light border-info/20 text-info',
@@ -21,7 +22,7 @@ const Alert = ({ type = 'info', title, message, children, className = '' }) => {
     },
   };
 
-  const config = configs[type] || configs.info;
+  const config = configs[resolvedType] || configs.info;
   const Icon = config.icon;
 
   return (
@@ -29,7 +30,9 @@ const Alert = ({ type = 'info', title, message, children, className = '' }) => {
       <Icon className="w-5 h-5 shrink-0 mt-0.5" />
       <div className="flex-1 text-xs">
         {title && <h5 className="font-bold mb-0.5">{title}</h5>}
-        {message && <p className="leading-relaxed opacity-90 font-medium">{message}</p>}
+        {message && (
+          <div className="leading-relaxed opacity-90 font-medium">{message}</div>
+        )}
         {children}
       </div>
     </div>

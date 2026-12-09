@@ -1054,7 +1054,7 @@ const getCachedBookings = () => {
 };
 
 const CustomerBookingsPage = () => {
-  const { token, API, showToast, user, refreshUser, updateUserData } = useAuth();
+  const { API, showToast, user, updateUserData } = useAuth();
   const { socket } = useSocket();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1152,7 +1152,7 @@ const CustomerBookingsPage = () => {
       showToast('Your booking has been cancelled successfully.', 'success');
       setCancelModalState({ isOpen: false, booking: null, loading: false });
       fetchBookings(true);
-    } catch (err) {
+    } catch {
       showToast("We couldn't cancel this booking right now. Please try again.", 'error');
       setBookings(prevBookings);
       if (prevSelected) setSelectedBooking(prevSelected);
@@ -1186,7 +1186,7 @@ const CustomerBookingsPage = () => {
       if (statusFilter === 'all' && timeFilter === 'all' && !debouncedSearch && currentPage === 1) {
         try {
           sessionStorage.setItem(CACHE_KEY, JSON.stringify({ data, pagination: pag }));
-        } catch {}
+        } catch { /* ignore storage errors */ }
       }
     } catch (err) {
       if (err.name !== 'CanceledError' && err.name !== 'AbortError') {

@@ -22,7 +22,7 @@ import Button from '../../../components/ui/Button';
 import PriceDisplay from '../../../components/PriceDisplay';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import PaymentViewDetailModal from './components/PaymentViewDetailModal';
-import { fmtDate, fmtDateTime } from '../../../utils/format';
+import { fmtDateTime } from '../../../utils/format';
 import usePagination from '../../../hooks/usePagination';
 import useDebounce from '../../../hooks/useDebounce';
 import StatusBadge from '../../../components/ui/StatusBadge';
@@ -37,9 +37,6 @@ const PaymentManagementPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [activeSection, setActiveSection] = useState(searchParams.get('section') || 'all');
-  const [verificationFilter, setVerificationFilter] = useState('all');
-
   const { currentPage, limit, totalItems, totalPages, onPageChange, setPaginationData } = usePagination(1, 10);
 
   // Modal state — dedicated Payment Detail Modal (not the generic investigation drawer)
@@ -53,7 +50,6 @@ const PaymentManagementPage = () => {
   const {
     searchQuery,
     paymentMethod,
-    openInvestigationDrawer,
     getMergedQuery,
     refresh
   } = useAdminFilter();
@@ -251,16 +247,6 @@ const PaymentManagementPage = () => {
     const s = txn.settlementDisplayStatus || txn.settlementStatus || 'pending';
     return <StatusBadge status={s} module="settlement" size="sm" />;
   };
-
-
-  // Format INR amounts from booking fields (already in rupees — no paise conversion needed)
-  const formatAmount = (amount) => {
-    if (!amount && amount !== 0) return '—';
-    if (amount === 0) return <span className="text-gray-400 font-normal">₹0</span>;
-    return <PriceDisplay amount={amount} />;
-  };
-
-
 
   return (
     <div className="space-y-5">

@@ -11,7 +11,7 @@ import {
 import { getBookingsByStatus } from '../../../services/BookingService';
 import { getComplaint, getCustomerComplaints, submitComplaint as submitComplaintAPI, replyToComplaint } from '../../../services/ComplaintService';
 import { formatDate, formatDateTime, compressImage } from '../../../utils/format';
-import { normalizeStatus, isComplaintResolved } from '../../../utils/status';
+import { isComplaintResolved } from '../../../utils/status';
 
 import CDNImage from '../../../components/CDNImage';
 import ChatModal from '../../../components/chat/ChatModal';
@@ -28,8 +28,7 @@ import Tabs from '../../../components/ui/Tabs';
 import {
   COMPLAINT_STATUS_CONFIG,
   COMPLAINT_STATUS_LABELS,
-  COMPLAINT_STATUS_DETAIL_LABELS,
-  getComplaintStatusStyle
+  COMPLAINT_STATUS_DETAIL_LABELS
 } from '../../../utils/status';
 
 
@@ -63,7 +62,7 @@ const ProviderSupportPage = () => {
   const [complaints, setComplaints] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
   const [openNewComplaint, setOpenNewComplaint] = useState(false);
   const [openComplaintDetail, setOpenComplaintDetail] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
@@ -237,7 +236,7 @@ const ProviderSupportPage = () => {
       setReplyPreviews([]);
       // Refresh details
       viewComplaintDetails(selectedComplaint._id);
-    } catch (err) {
+    } catch {
       toast.error("We couldn't send your message right now. Please try again.");
     } finally {
       setSubmittingReply(false);
@@ -264,7 +263,6 @@ const ProviderSupportPage = () => {
 
 
   const STATUS_CONFIG = COMPLAINT_STATUS_CONFIG;
-  const getStatusStyle = getComplaintStatusStyle;
 
   const FAQS = [
     { q: "How to accept booking?", a: "Go to Booking Requests and click Accept." },
@@ -344,7 +342,6 @@ const ProviderSupportPage = () => {
               ) : (
                 <div className="divide-y divide-neutral-50">
                   {complaints.map((complaint) => {
-                    const s = getStatusStyle(complaint.status);
                     return (
                       <div key={complaint._id}
                         onClick={() => viewComplaintDetails(complaint._id)}

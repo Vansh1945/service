@@ -95,20 +95,6 @@ const ServiceListingPage = () => {
     }
   };
 
-  const handleSearch = (value) => {
-    setSearchTerm(value);
-    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    searchTimeoutRef.current = setTimeout(() => {
-      const params = new URLSearchParams(searchParams);
-      if (value) params.set('search', value);
-      else params.delete('search');
-      if (selectedCategory !== 'All') params.set('category', selectedCategory);
-      else params.delete('category');
-      lastPushedSearchRef.current = value;
-      setSearchParams(params);
-    }, 300);
-  };
-
   const handleCategoryChange = (categoryId) => {
     navigate(`/customer/services-list?category=${categoryId}`);
   };
@@ -209,15 +195,8 @@ const ServiceListingPage = () => {
     lastPushedSearchRef.current = '';
     setSelectedCategory('All');
     setPriceRange([0, maxPrice]);
-    setSortBy('popular');
+    handleSortChange('popular');
     setSelectedRatings([]);
-    setSearchParams({});
-  };
-
-  const clearSearch = () => {
-    setSearchTerm('');
-    lastPushedSearchRef.current = '';
-    setSelectedCategory('All');
     setSearchParams({});
   };
 
@@ -232,16 +211,6 @@ const ServiceListingPage = () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     };
   }, []);
-
-  // Category scrolling ref
-  const categoryScrollRef = useRef(null);
-  const scrollCategories = (direction) => {
-    if (categoryScrollRef.current) {
-      const { scrollLeft, _clientWidth } = categoryScrollRef.current;
-      const scrollTo = direction === 'left' ? scrollLeft - 200 : scrollLeft + 200;
-      categoryScrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
-    }
-  };
 
   if (initialLoading) {
     return (
@@ -350,7 +319,7 @@ const ServiceListingPage = () => {
               <div className="relative">
                 <select
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
+                  onChange={(e) => handleSortChange(e.target.value)}
                   className="pl-3.5 pr-8 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-semibold text-gray-700 cursor-pointer appearance-none shadow-sm min-w-[130px]"
                 >
                   <option value="popular">Sort by: Popular</option>
@@ -518,7 +487,7 @@ const ServiceListingPage = () => {
           <div className="flex-1 relative">
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => handleSortChange(e.target.value)}
               className="w-full pl-2.5 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-bold text-gray-700 appearance-none cursor-pointer truncate"
             >
               <option value="popular">Sort: Popular</option>

@@ -1,7 +1,7 @@
 // src/pages/admin/ComplaintsPage.jsx
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../../../context/auth';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import StatCard from '../../../components/ui/StatCard';
 import * as ComplaintService from '../../../services/ComplaintService';
 import {
@@ -1186,10 +1186,10 @@ const ComplaintDetailsModal = ({ data, onClose, onUpdateStatus, onResolve }) => 
 
 // ── Main Page ─────────────────────────────────────────────────
 const ComplaintsPage = () => {
-  const { token, API, showToast } = useAuth();
-  const { getComputedDateRange, getMergedQuery, resetGlobalFilters, refresh, reset } = useAdminFilter();
+  const { API, showToast } = useAuth();
+  const navigate = useNavigate();
+  const { getComputedDateRange, getMergedQuery, refresh, reset } = useAdminFilter();
   const [searchParams] = useSearchParams();
-  const entityId = searchParams.get('entityId') || searchParams.get('complaintId');
   const urlSearch = searchParams.get('search') || '';
   const [complaints, setComplaints] = useState([]);
   const [selectedComplaint, setSelectedComplaint] = useState(null);

@@ -96,8 +96,7 @@ const QuestionNavigation = React.memo(({
   currentIndex,
   answers,
   bookmarkedQuestions,
-  onQuestionSelect,
-  onToggleBookmark
+  onQuestionSelect
 }) => (
   <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-4 mb-6 border border-white/20">
     <h3 className="text-sm font-medium text-secondary mb-3 flex items-center">
@@ -278,9 +277,6 @@ const ProviderTestPage = () => {
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState('saved');
   const [categories, setCategories] = useState([]);
-  const [currentCategoryIndex] = useState(0);
-  const [testQuestions] = useState([]);
-  const [allTestData] = useState({});
   const [cooldown, setCooldown] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);

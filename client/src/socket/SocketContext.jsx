@@ -1,78 +1,174 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/auth';
 import { connectSocket, disconnectSocket } from './socket';
 
 const SocketContext = createContext(null);
 
+const MAX_PROCESSED_EVENT_IDS = 200;
+
 export const SocketProvider = ({ children }) => {
-    const { token, user } = useAuth();
-    const [socket, setSocket] = useState(null);
-    const [isConnected, setIsConnected] = useState(false);
-    const [onlineUsers] = useState([]);
+  const { token, user } = useAuth();
+  const [socket, setSocket] = useState(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const [onlineUsers] = useState([]);
+  const [lastSyncAt, setLastSyncAt] = useState(null);
 
-    // Connect when user logs in
-    useEffect(() => {
-        if (token && user) {
-            const s = connectSocket(token);
-            setSocket(s);
+  const syncListenersRef = useRef(new Set());
+  const processedEventIdsRef = useRef(new Set());
+  const lastBackgroundAtRef = useRef(0);
 
-            const handleConnect = () => {
-                setIsConnected(true);
-                console.log('Socket connected:', s.id);
-            };
+  const notifySyncListeners = useCallback((reason = 'reconnect') => {
+    setLastSyncAt(Date.now());
+    syncListenersRef.current.forEach((cb) => {
+      try {
+        cb(reason);
+      } catch (err) {
+        console.error('Error in socket sync listener:', err);
+      }
+    });
+  }, []);
 
-            const handleDisconnect = () => {
-                setIsConnected(false);
-                console.log('Socket disconnected');
-            };
+  /**
+   * Register a callback invoked when the socket reconnects or the tab returns from background.
+   * Returns an unsubscribe function.
+   */
+  const onSyncRequired = useCallback((callback) => {
+    if (typeof callback !== 'function') return () => {};
+    syncListenersRef.current.add(callback);
+    return () => {
+      syncListenersRef.current.delete(callback);
+    };
+  }, []);
 
-            const handleConnectError = (err) => {
-                console.warn('Socket connection error:', err.message);
-            };
+  /**
+   * Subscribe to a socket event with automatic eventId deduplication and clean unmount cleanup.
+   */
+  const subscribeEvent = useCallback(
+    (eventName, handler) => {
+      if (!socket || !eventName || typeof handler !== 'function') return () => {};
 
-            s.on('connect', handleConnect);
-            s.on('disconnect', handleDisconnect);
-            s.on('connect_error', handleConnectError);
-
-            if (s.connected) {
-                setIsConnected(true);
-            }
-
-            return () => {
-                s.off('connect', handleConnect);
-                s.off('disconnect', handleDisconnect);
-                s.off('connect_error', handleConnectError);
-            };
-        } else {
-            // Disconnect when user logs out
-            disconnectSocket();
-            setSocket(null);
-            setIsConnected(false);
+      const wrappedHandler = (payload) => {
+        const eventId = payload?.eventId;
+        if (eventId) {
+          if (processedEventIdsRef.current.has(eventId)) {
+            return; // Deduplicate identical event delivery
+          }
+          processedEventIdsRef.current.add(eventId);
+          if (processedEventIdsRef.current.size > MAX_PROCESSED_EVENT_IDS) {
+            const firstKey = processedEventIdsRef.current.values().next().value;
+            processedEventIdsRef.current.delete(firstKey);
+          }
         }
-    }, [token, user]);
+        handler(payload);
+      };
 
-    // Cleanup on unmount
-    useEffect(() => {
-        return () => {
-            disconnectSocket();
-        };
-    }, []);
+      socket.on(eventName, wrappedHandler);
+      return () => {
+        socket.off(eventName, wrappedHandler);
+      };
+    },
+    [socket]
+  );
 
-    const value = {
-        socket,
-        isConnected,
-        onlineUsers
+  // Manage authenticated singleton socket connection
+  useEffect(() => {
+    if (token && user) {
+      const s = connectSocket(token);
+      setSocket(s);
+
+      let hadDisconnected = false;
+
+      const handleConnect = () => {
+        setIsConnected(true);
+        if (hadDisconnected) {
+          hadDisconnected = false;
+          notifySyncListeners('reconnect');
+        }
+      };
+
+      const handleDisconnect = () => {
+        setIsConnected(false);
+        hadDisconnected = true;
+      };
+
+      const handleConnectError = (err) => {
+        console.warn('Socket connection error:', err.message);
+      };
+
+      s.on('connect', handleConnect);
+      s.on('disconnect', handleDisconnect);
+      s.on('connect_error', handleConnectError);
+
+      if (s.connected) {
+        setIsConnected(true);
+      }
+
+      return () => {
+        s.off('connect', handleConnect);
+        s.off('disconnect', handleDisconnect);
+        s.off('connect_error', handleConnectError);
+      };
+    }
+
+    disconnectSocket();
+    setSocket(null);
+    setIsConnected(false);
+    processedEventIdsRef.current.clear();
+  }, [token, user, notifySyncListeners]);
+
+  // Tab visibility & network recovery synchronization
+  useEffect(() => {
+    if (!token || !user) return;
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        lastBackgroundAtRef.current = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        const awayMs = Date.now() - (lastBackgroundAtRef.current || 0);
+        const s = connectSocket(token);
+        if (s && awayMs > 15000) {
+          notifySyncListeners('visibility');
+        }
+      }
     };
 
-    return (
-        <SocketContext.Provider value={value}>
-            {children}
-        </SocketContext.Provider>
-    );
+    const handleOnline = () => {
+      connectSocket(token);
+      notifySyncListeners('online');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [token, user, notifySyncListeners]);
+
+  useEffect(() => {
+    return () => {
+      disconnectSocket();
+    };
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      socket,
+      isConnected,
+      onlineUsers,
+      lastSyncAt,
+      onSyncRequired,
+      subscribeEvent,
+    }),
+    [socket, isConnected, onlineUsers, lastSyncAt, onSyncRequired, subscribeEvent]
+  );
+
+  return <SocketContext.Provider value={value}>{children}</SocketContext.Provider>;
 };
 
 export const useSocket = () => {
-    const ctx = useContext(SocketContext);
-    if (!ctx) throw new Error('useSocket must be used within SocketProvider');
-    return ctx;
+  const ctx = useContext(SocketContext);
+  if (!ctx) throw new Error('useSocket must be used within SocketProvider');
+  return ctx;
 };

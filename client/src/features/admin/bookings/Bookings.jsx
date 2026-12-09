@@ -6,7 +6,7 @@ import TableSkeleton from '../../../components/ui-skeletons/TableSkeleton';
 import SectionHeader from '../../../components/ui/SectionHeader';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import useDebounce from '../../../hooks/useDebounce';
-import { getStatusColor, normalizeStatus } from '../../../utils/status';
+import { normalizeStatus } from '../../../utils/status';
 import StatusBadge from '../../../components/ui/StatusBadge';
 
 import axiosInstance from '../../../api/axiosInstance';
@@ -15,32 +15,6 @@ import { getSystemSetting, getSystemSettingAdmin } from '../../../services/Syste
 
 
 
-const getStatusIcon = (status) => {
-    const baseClass = "w-4 h-4";
-    switch (status?.toLowerCase()) {
-        case 'pending':
-        case 'waiting admin assignment':
-            return <AlertCircle className={baseClass} />;
-        case 'accepted':
-        case 'new':
-            return <UserCheck className={baseClass} />;
-        case 'in-progress':
-        case 'started':
-            return <Activity className={baseClass} />;
-        case 'completed':
-        case 'active':
-        case 'approved':
-        case 'replied':
-            return <CheckCircle className={baseClass} />;
-        case 'cancelled':
-        case 'inactive':
-        case 'restricted':
-        case 'rejected':
-            return <XCircle className={baseClass} />;
-        default:
-            return <AlertCircle className={baseClass} />;
-    }
-};
 import { MapContainer, TileLayer, Marker, Polyline, useMap, Popup, Tooltip } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -363,12 +337,12 @@ const AdminLiveTrackingMap = ({ bookingId, address, provider, booking }) => {
 
         socket.emit('join-booking-tracking', { bookingId });
 
-        socket.on('tracking-started', (data) => {
+        const handleTrackingStarted = (data) => {
             console.log('📡 Admin Tracking sync:', data);
             setTrackingState(data);
-        });
+        };
 
-        socket.on('provider-live-location', (data) => {
+        const handleLiveLocation = (data) => {
             console.log('📡 Admin location update:', data);
             setTrackingState(prev => ({
                 ...prev,
@@ -378,17 +352,21 @@ const AdminLiveTrackingMap = ({ bookingId, address, provider, booking }) => {
                 routeCoordinates: data.routeCoordinates,
                 providerReached: data.providerReached
             }));
-        });
+        };
 
-        socket.on('provider-arrived', () => {
+        const handleProviderArrived = () => {
             setTrackingState(prev => ({ ...prev, providerReached: true }));
-        });
+        };
+
+        socket.on('tracking-started', handleTrackingStarted);
+        socket.on('provider-live-location', handleLiveLocation);
+        socket.on('provider-arrived', handleProviderArrived);
 
         return () => {
             socket.emit('leave-booking-tracking', { bookingId });
-            socket.off('tracking-started');
-            socket.off('provider-live-location');
-            socket.off('provider-arrived');
+            socket.off('tracking-started', handleTrackingStarted);
+            socket.off('provider-live-location', handleLiveLocation);
+            socket.off('provider-arrived', handleProviderArrived);
         };
     }, [socket, bookingId]);
 
@@ -895,7 +873,7 @@ const AdminBookingsView = () => {
             const params = {
                 page: pagination.page,
                 limit: pagination.limit,
-                ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== '')),
+                ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== '')),
                 ...getMergedQuery()
             };
 

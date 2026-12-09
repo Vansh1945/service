@@ -116,10 +116,16 @@ const startCronJobs = () => {
             for (const notif of pendingNotifications) {
                 try {
                     let result;
-                    if (notif.audience && ['all', 'customer', 'provider'].includes(notif.audience)) {
+                    if (notif.audience && ['all', 'customer', 'provider', 'selected'].includes(notif.audience)) {
                         result = await sendBroadcastNotification(notif.audience, {
+                            channels: notif.channels && notif.channels.length > 0 ? notif.channels : ['in_app', 'push'],
                             title: notif.title,
                             body: notif.message,
+                            emailSubject: notif.emailSubject,
+                            ctaText: notif.ctaText,
+                            imageUrl: notif.imageUrl,
+                            smsTemplateId: notif.smsTemplateId,
+                            smsSenderId: notif.smsSenderId,
                             url: notif.url,
                             isScheduled: true,
                             data: { type: notif.type, url: notif.url, route: notif.url, role: notif.audience === 'all' ? null : notif.audience, notificationId: notif._id }
@@ -127,6 +133,9 @@ const startCronJobs = () => {
                             city: notif.targetCity,
                             targetZones: notif.targetZones || [],
                             category: notif.targetProviderCategory,
+                            providerStatus: notif.targetProviderStatus,
+                            subscriptionStatus: notif.targetSubscriptionStatus,
+                            selectedUserIds: notif.selectedUserIds || [],
                             minBookings: notif.minBookings
                         }, notif._id);
                     } else if (notif.userId && notif.role) {
@@ -160,10 +169,14 @@ const startCronJobs = () => {
                     notif.successCount = result?.sent || 0;
                     notif.deliveredCount = result?.sent || 0;
                     notif.failureCount = result?.failed || 0;
+                    if (result?.targetedCount !== undefined) notif.targetedCount = result.targetedCount;
+                    if (result?.skippedCount !== undefined) notif.skippedCount = result.skippedCount;
+                    if (result?.unsubscribedCount !== undefined) notif.unsubscribedCount = result.unsubscribedCount;
+                    if (result?.channelStats) notif.channelStats = result.channelStats;
                     await notif.save();
                     console.log(`[CronScheduler] Scheduled notification (ID: ${notif._id}) SENT successfully.`);
 
-                    if (notif.audience && ['all', 'customer', 'provider'].includes(notif.audience)) {
+                    if (notif.audience && ['all', 'customer', 'provider', 'selected'].includes(notif.audience)) {
                         try {
                             const { emitStatsUpdate } = require('../../features/notification/notification-controller');
                             if (emitStatsUpdate) {

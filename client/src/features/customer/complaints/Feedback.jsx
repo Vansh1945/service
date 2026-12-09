@@ -20,7 +20,7 @@ import Processing from '../../../components/ui/Processing';
 import Rating from '../../../components/Rating';
 
 const Feedback = () => {
-  const { token, API } = useAuth();
+  const { API } = useAuth();
   const navigate = useNavigate();
 
   const [completedBookings, setCompletedBookings] = useState([]);

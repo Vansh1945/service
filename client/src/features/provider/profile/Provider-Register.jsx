@@ -450,7 +450,7 @@ const ProgressIndicator = ({ step }) => (
 
 const ProviderRegistration = () => {
   const navigate = useNavigate();
-  const { API, loginUser, logoutUser, systemSettings = {}, user, isAuthenticated, role } = useAuth();
+  const { API, loginUser, systemSettings = {}, user, isAuthenticated, role } = useAuth();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -542,7 +542,7 @@ const ProviderRegistration = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [documentType, setDocumentType] = useState('aadhaar');
-  const [isBankValid, setIsBankValid] = useState(false);
+  const [, setIsBankValid] = useState(false);
 
   // Signature state for step 5
   const [typedSig, setTypedSig] = useState(formData.signedName || '');
@@ -722,10 +722,6 @@ const ProviderRegistration = () => {
     }
   };
 
-
-  const handleFileChange = (field) => (e) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.files[0] }));
-  };
 
   const handleKycFileChange = (field) => (file) => {
     if (!file) return;
@@ -928,7 +924,7 @@ const ProviderRegistration = () => {
           }
         };
 
-        const response = await ProviderService.completeProfile(fd, config);
+        await ProviderService.completeProfile(fd, config);
 
         // Redirect provider directly to profile payout settings to add bank details / UPI ID
         setTimeout(() => {

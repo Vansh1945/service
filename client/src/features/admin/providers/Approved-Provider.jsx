@@ -1,10 +1,14 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Pagination from '../../../components/ui/Pagination';
 import usePagination from '../../../hooks/usePagination';
-import Table from '../../../components/ui/Table';
 import Modal from '../../../components/ui/Modal';
-import Button from '../../../components/ui/Button';
+import {
+  PageContainer,
+  PageHeader,
+  DataTable,
+  ExportButton,
+  SearchAndFilterToolbar,
+} from '../../../components/shared';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import {
   Eye,
@@ -19,24 +23,18 @@ import {
   TrendingUp,
   AlertCircle,
   AlertTriangle,
-  Info,
   X,
-  MoreVertical,
-  Download,
   Printer
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 
 import { useAuth } from '../../../context/auth';
 import * as AdminService from '../../../services/AdminService';
-import { formatDate, formatAddress as formatAddressUtil } from '../../../utils/format';
+import { formatDate } from '../../../utils/format';
 import StatCard from '../../../components/ui/StatCard';
-import { AdminLocalFilterBar } from '../../../components/AdminFilterBar';
 import ProviderModal from './components/ProviderModal';
 
 // ─── Pure helpers at module scope ───────────────────────────────────────────
-
-const formatAddress = (address) => formatAddressUtil(address);
 
 
 const getServiceBadges = (services) => {
@@ -123,7 +121,7 @@ const getRatingStars = (rating) => {
 };
 
 const AdminProviders = () => {
-  const { token, API, showToast } = useAuth();
+  const { API, showToast } = useAuth();
   const { reset } = useAdminFilter();
 
   const [providers, setProviders] = useState([]);
@@ -171,8 +169,6 @@ const AdminProviders = () => {
   const [loading, setLoading] = useState(false);
   const [processingAction, setProcessingAction] = useState(null);
   const [approvalRemarks, setApprovalRemarks] = useState('');
-  const [showConfirmModal, setShowConfirmModal] = useState({ show: false, action: null });
-  const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [actionModal, setActionModal] = useState({ isOpen: false, type: null, provider: null });
   const [actionRemarks, setActionRemarks] = useState('');
   const [durationValue, setDurationValue] = useState('');
@@ -182,9 +178,7 @@ const AdminProviders = () => {
     setCurrentPage,
     limit: itemsPerPage,
     totalPages,
-    onPageChange,
     setPaginationData,
-    resetPagination
   } = usePagination(1, 10);
 
   // ─── Derived state via useMemo (replaces two separate useEffects) ────────────────
@@ -242,12 +236,6 @@ const AdminProviders = () => {
   }, []);
 
   useEffect(() => { fetchProviders(); }, [fetchProviders]);
-
-  useEffect(() => {
-    const handleOutsideClick = () => setActiveDropdownId(null);
-    window.addEventListener('click', handleOutsideClick);
-    return () => window.removeEventListener('click', handleOutsideClick);
-  }, []);
 
   const handleViewClick = useCallback((provider) => {
     setSelectedProvider(provider);
@@ -452,32 +440,24 @@ const AdminProviders = () => {
   ];
 
   const handleLocalFilterChange = (key, value) => {
-    if (key === 'status') setStatusFilter(value);
-    if (key === 'service') setServiceFilter(value);
-    if (key === 'rating') setRatingFilter(value);
+    if (key === 'status') setStatusFilter(value || 'approved');
+    if (key === 'service') setServiceFilter(value || 'all');
+    if (key === 'rating') setRatingFilter(value || 'all');
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-secondary">Providers Management</h1>
-            <p className="text-gray-600 mt-1">Manage service providers and their accounts</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              onClick={handleExportExcel}
-              loading={isExporting}
-              icon={Download}
-              className="bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300 hover:border-emerald-500 shadow-sm"
-            >
-              Export to Excel
-            </Button>
-          </div>
-        </div>
+    <PageContainer>
+      <PageHeader
+        title="Providers Management"
+        subtitle="Manage service providers and their accounts"
+        actions={
+          <ExportButton
+            label="Export to Excel"
+            onClick={handleExportExcel}
+            isLoading={isExporting}
+          />
+        }
+      />
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 mb-6 md:mb-8">
@@ -519,8 +499,7 @@ const AdminProviders = () => {
         </div>
 
         {/* Filters and Search */}
-        <AdminLocalFilterBar
-          isInline={true}
+        <SearchAndFilterToolbar
           searchValue={searchTerm}
           onSearchChange={(e) => setSearchTerm(e.target.value)}
           onSearchClear={() => {
@@ -533,15 +512,14 @@ const AdminProviders = () => {
           }}
           searchPlaceholder="Search provider by name, email, phone, ID, city, state, pincode..."
           filters={{ status: statusFilter, service: serviceFilter, rating: ratingFilter }}
-          onChange={handleLocalFilterChange}
-          onClear={clearFilters}
-          fields={filterFields}
+          onFilterChange={handleLocalFilterChange}
+          onClearAll={clearFilters}
+          primaryFilters={filterFields}
         />
 
         {/* Providers Table */}
-        <Table
+        <DataTable
           isLoading={loading}
-          className="min-h-[280px]"
           data={currentProviders}
           rowKey="_id"
           emptyTitle="No providers found"
@@ -550,6 +528,66 @@ const AdminProviders = () => {
               ? 'Try adjusting your search or filters'
               : 'No approved providers found'
           }
+          pagination={{
+            currentPage,
+            totalPages,
+            totalItems: filteredProviders.length,
+            limit: itemsPerPage,
+            onPageChange: setCurrentPage,
+          }}
+          rowActions={(provider) => {
+            const isBlocked = provider.blockedTill && new Date(provider.blockedTill) > new Date();
+            const isSuspended = provider.isSuspended;
+            const isRestricted = provider.performanceScore?.restrictionsActive;
+
+            const actions = [
+              {
+                key: 'view',
+                label: 'View Details',
+                icon: Eye,
+                onClick: handleViewClick,
+              },
+              {
+                key: 'dossier',
+                label: 'Print / PDF Dossier',
+                icon: Printer,
+                disabled: downloadingDossierId === provider._id,
+                onClick: handleDownloadDossierPdf,
+              },
+            ];
+
+            if (isBlocked) {
+              actions.push({
+                key: 'unblock',
+                label: 'Unblock Account',
+                icon: CheckCircle,
+                onClick: (p) => openActionModal('active', p),
+              });
+            } else {
+              actions.push({
+                key: 'restrict',
+                label: isRestricted ? 'Remove Restriction' : 'Restrict Account',
+                icon: isRestricted ? CheckCircle : AlertTriangle,
+                onClick: (p) => openActionModal(isRestricted ? 'active' : 'restricted', p),
+              });
+              actions.push({
+                key: 'suspend',
+                label: isSuspended ? 'Unsuspend Account' : 'Suspend Account',
+                icon: isSuspended ? CheckCircle : AlertCircle,
+                danger: !isSuspended,
+                onClick: (p) => openActionModal(isSuspended ? 'active' : 'suspended', p),
+              });
+              actions.push({
+                key: 'block',
+                label: 'Block Account',
+                icon: X,
+                danger: true,
+                onClick: (p) => openActionModal('blocked', p),
+              });
+            }
+
+            return actions;
+          }}
           columns={[
             {
               header: 'Provider',
@@ -647,152 +685,15 @@ const AdminProviders = () => {
               key: 'status',
               accessor: (provider) => getStatusBadge(provider)
             },
-            {
-              header: 'Actions',
-              key: 'actions',
-              accessor: (provider, idx) => {
-                const isBlocked = provider.blockedTill && new Date(provider.blockedTill) > new Date();
-                const isSuspended = provider.isSuspended;
-                const isRestricted = provider.performanceScore?.restrictionsActive;
-                const isOpen = activeDropdownId === provider._id;
-                const isNearBottom = idx > 0 && currentProviders.length >= 3 && idx >= currentProviders.length - 2;
-
-                return (
-                  <div className="relative">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveDropdownId(isOpen ? null : provider._id);
-                      }}
-                      className="p-1.5 hover:bg-neutral-100 rounded-lg text-neutral-600 transition-colors"
-                      title="Actions"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
-
-                    {isOpen && (
-                      <div
-                        className={`absolute right-0 z-40 w-44 bg-white rounded-xl shadow-xl border border-neutral-200 py-1 text-xs font-medium animate-in fade-in duration-150 ${isNearBottom ? 'bottom-full mb-1' : 'top-8'
-                          }`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          onClick={() => {
-                            setActiveDropdownId(null);
-                            handleViewClick(provider);
-                          }}
-                          className="w-full px-3 py-2 text-left hover:bg-neutral-50 flex items-center gap-2 text-neutral-700 font-semibold"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-primary" /> View Details
-                        </button>
-
-                        <button
-                          onClick={() => {
-                            setActiveDropdownId(null);
-                            handleDownloadDossierPdf(provider);
-                          }}
-                          disabled={downloadingDossierId === provider._id}
-                          className="w-full px-3 py-2 text-left hover:bg-teal-50 flex items-center gap-2 text-teal-800 font-semibold transition-colors"
-                        >
-                          <Printer className="w-3.5 h-3.5 text-teal-700" /> Print / PDF Dossier
-                        </button>
-
-                        {isBlocked ? (
-                          <button
-                            onClick={() => {
-                              setActiveDropdownId(null);
-                              openActionModal('active', provider);
-                            }}
-                            className="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center gap-2 text-emerald-700 font-semibold"
-                          >
-                            <CheckCircle className="w-3.5 h-3.5" /> Unblock Account
-                          </button>
-                        ) : (
-                          <>
-                            {isRestricted ? (
-                              <button
-                                onClick={() => {
-                                  setActiveDropdownId(null);
-                                  openActionModal('active', provider);
-                                }}
-                                className="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center gap-2 text-emerald-700 font-semibold"
-                              >
-                                <CheckCircle className="w-3.5 h-3.5" /> Remove Restriction
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  setActiveDropdownId(null);
-                                  openActionModal('restricted', provider);
-                                }}
-                                className="w-full px-3 py-2 text-left hover:bg-amber-50 flex items-center gap-2 text-amber-700 font-semibold"
-                              >
-                                <AlertTriangle className="w-3.5 h-3.5" /> Restrict Account
-                              </button>
-                            )}
-
-                            {isSuspended ? (
-                              <button
-                                onClick={() => {
-                                  setActiveDropdownId(null);
-                                  openActionModal('active', provider);
-                                }}
-                                className="w-full px-3 py-2 text-left hover:bg-emerald-50 flex items-center gap-2 text-emerald-700 font-semibold"
-                              >
-                                <CheckCircle className="w-3.5 h-3.5" /> Unsuspend Account
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  setActiveDropdownId(null);
-                                  openActionModal('suspended', provider);
-                                }}
-                                className="w-full px-3 py-2 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-700 font-semibold"
-                              >
-                                <AlertCircle className="w-3.5 h-3.5" /> Suspend Account
-                              </button>
-                            )}
-
-                            <button
-                              onClick={() => {
-                                setActiveDropdownId(null);
-                                openActionModal('blocked', provider);
-                              }}
-                              className="w-full px-3 py-2 text-left hover:bg-red-50 flex items-center gap-2 text-red-700 font-semibold"
-                            >
-                              <X className="w-3.5 h-3.5" /> Block Account
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            }
           ]}
         />
-        {filteredProviders.length > 0 && (
-          <div className="mt-4">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={filteredProviders.length}
-              limit={itemsPerPage}
-              onPageChange={setCurrentPage}
-            />
-          </div>
-        )}
 
         {/* View Provider Modal */}
         {showViewModal && selectedProvider && (
           <ProviderModal
             provider={selectedProvider}
             onClose={handleCloseViewModal}
-            approvalRemarks={approvalRemarks}
-            setApprovalRemarks={setApprovalRemarks}
             processingAction={processingAction}
-            handleStatusUpdate={handleStatusUpdate}
             handleDownloadPDF={handleDownloadPDF}
             onRefresh={() => fetchProviders(true)}
           />
@@ -898,8 +799,7 @@ const AdminProviders = () => {
             </div>
           </Modal>
         )}
-      </div>
-    </div>
+    </PageContainer>
   );
 };
 

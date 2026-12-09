@@ -127,6 +127,12 @@ npm run dev
 - Frontend runs at: `http://localhost:5173`
 - Backend API runs at: `http://localhost:5000/api`
 
+### 5. Admin Credentials
+> **Note:** Default registered admin account for local/testing use. You can also register a new admin via `POST /api/admin/register` using `ADMIN_REGISTRATION_SECRET` from `server/.env`.
+
+- **Admin ID (Email):** `admin@rajelectrical.com`
+- **Admin Password:** `Admin@123456`
+
 ## 🔮 Future Improvements
 - **Automated Deployments:** Implement GitHub Actions to deploy to Vercel (Frontend) and Render/AWS (Backend) automatically.
 - **Dockerization:** Add Dockerfiles and `docker-compose.yml` to spin up the entire stack with a single command.

@@ -1,12 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Pagination from '../../../components/ui/Pagination';
 import usePagination from '../../../hooks/usePagination';
-import SectionHeader from '../../../components/ui/SectionHeader';
-import Button from '../../../components/ui/Button';
 import Avatar from '../../../components/ui/Avatar';
-import Table from '../../../components/ui/Table';
-import { AdminLocalFilterBar } from '../../../components/AdminFilterBar';
+import {
+    PageContainer,
+    PageHeader,
+    DataTable,
+    ExportButton,
+    SearchAndFilterToolbar,
+} from '../../../components/shared';
 import { useAuth } from '../../../context/auth';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import * as AdminService from '../../../services/AdminService';
@@ -34,13 +36,11 @@ import {
     Trash2,
     Lock,
     Unlock,
-    MoreVertical,
-    Download
 } from 'lucide-react';
 import StatCard from '../../../components/ui/StatCard';
 
 const AdminCustomersDashboard = () => {
-    const { token, API, showToast } = useAuth();
+    const { API, showToast } = useAuth();
     const { reset } = useAdminFilter();
     const [customers, setCustomers] = useState([]);
     const [filteredCustomers, setFilteredCustomers] = useState([]);
@@ -54,30 +54,11 @@ const AdminCustomersDashboard = () => {
         message: '',
         title: ''
     });
-    const [activeDropdownId, setActiveDropdownId] = useState(null);
-    const [dropdownPos, setDropdownPos] = useState(null);
     const [loading, setLoading] = useState(true);
     const [searchParams, setSearchParams] = useSearchParams();
     const urlSearch = searchParams.get('search') || '';
     const [searchTerm, setSearchTerm] = useState(urlSearch);
     const hasAutoOpenedRef = useRef(false);
-
-    const handleDropdownToggle = (e, customerId) => {
-        e.stopPropagation();
-        if (activeDropdownId === customerId) {
-            setActiveDropdownId(null);
-            setDropdownPos(null);
-        } else {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const spaceBelow = window.innerHeight - rect.bottom;
-            const opensUpward = spaceBelow < 180;
-            setDropdownPos({
-                top: opensUpward ? rect.top - 165 : rect.bottom + 4,
-                right: window.innerWidth - rect.right
-            });
-            setActiveDropdownId(customerId);
-        }
-    };
 
     // Edit form state
     const [editForm, setEditForm] = useState({
@@ -107,9 +88,7 @@ const AdminCustomersDashboard = () => {
         setCurrentPage,
         limit: itemsPerPage,
         totalPages,
-        onPageChange,
         setPaginationData,
-        resetPagination
     } = usePagination(1, 10);
 
     useEffect(() => {
@@ -460,23 +439,16 @@ const AdminCustomersDashboard = () => {
     const currentCustomers = filteredCustomers.slice(indexOfFirstItem, indexOfLastItem);
 
     return (
-        <div className="min-h-screen p-4 md:p-6">
-            <div className="max-w-7xl mx-auto">
-                {/* Header */}
-                <SectionHeader
+        <PageContainer>
+                <PageHeader
                     title="Customers Management"
                     subtitle="Manage and monitor all customer accounts"
-                    className="mb-6 md:mb-8"
-                    action={
-                        <Button
-                            variant="outline"
+                    actions={
+                        <ExportButton
+                            label="Export to Excel"
                             onClick={handleExportExcel}
-                            loading={isExporting}
-                            icon={Download}
-                            className="bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300 hover:border-emerald-500 shadow-sm"
-                        >
-                            Export to Excel
-                        </Button>
+                            isLoading={isExporting}
+                        />
                     }
                 />
 
@@ -527,8 +499,7 @@ const AdminCustomersDashboard = () => {
                 </div>
 
                 {/* Filters and Search */}
-                <AdminLocalFilterBar
-                    isInline={true}
+                <SearchAndFilterToolbar
                     searchValue={searchTerm}
                     onSearchChange={(e) => setSearchTerm(e.target.value)}
                     onSearchClear={() => {
@@ -541,12 +512,12 @@ const AdminCustomersDashboard = () => {
                     }}
                     searchPlaceholder="Search customer by name, email, phone, address..."
                     filters={{ status: statusFilter, bookings: bookingFilter }}
-                    onChange={(key, value) => {
-                        if (key === 'status') setStatusFilter(value);
-                        if (key === 'bookings') setBookingFilter(value);
+                    onFilterChange={(key, value) => {
+                        if (key === 'status') setStatusFilter(value || 'all');
+                        if (key === 'bookings') setBookingFilter(value || 'all');
                     }}
-                    onClear={clearFilters}
-                    fields={[
+                    onClearAll={clearFilters}
+                    primaryFilters={[
                         {
                             key: 'status',
                             label: 'Status',
@@ -574,7 +545,7 @@ const AdminCustomersDashboard = () => {
                 />
 
                 {/* Customers Table */}
-                <Table
+                <DataTable
                     isLoading={loading}
                     data={currentCustomers}
                     rowKey="_id"
@@ -584,6 +555,40 @@ const AdminCustomersDashboard = () => {
                             ? 'Try adjusting your search or filters'
                             : 'No customers found'
                     }
+                    pagination={{
+                        currentPage,
+                        totalPages,
+                        totalItems: filteredCustomers.length,
+                        limit: itemsPerPage,
+                        onPageChange: setCurrentPage,
+                    }}
+                    rowActions={(customer) => [
+                        {
+                            key: 'view',
+                            label: 'View Details',
+                            icon: Eye,
+                            onClick: handleViewClick,
+                        },
+                        {
+                            key: 'edit',
+                            label: 'Edit Profile',
+                            icon: Edit3,
+                            onClick: handleEditClick,
+                        },
+                        {
+                            key: 'toggle-block',
+                            label: customer.isSuspended ? 'Unblock User' : 'Block User',
+                            icon: customer.isSuspended ? Unlock : Lock,
+                            onClick: handleToggleBlock,
+                        },
+                        {
+                            key: 'delete',
+                            label: 'Deactivate',
+                            icon: Trash2,
+                            danger: true,
+                            onClick: handleDeleteClick,
+                        },
+                    ]}
                     columns={[
                         {
                             header: 'Customer',
@@ -657,82 +662,8 @@ const AdminCustomersDashboard = () => {
                                 </div>
                             )
                         },
-                        {
-                            header: 'Actions',
-                            key: 'actions',
-                            accessor: (customer) => (
-                                <div className="flex items-center justify-start">
-                                    <button
-                                        onClick={(e) => handleDropdownToggle(e, customer._id)}
-                                        className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors border border-transparent hover:border-gray-200"
-                                        title="Actions"
-                                    >
-                                        <MoreVertical className="w-4 h-4" />
-                                    </button>
-
-                                    {activeDropdownId === customer._id && dropdownPos && (
-                                        <>
-                                            <div className="fixed inset-0 z-40" onClick={() => { setActiveDropdownId(null); setDropdownPos(null); }} />
-                                            <div
-                                                style={{
-                                                    position: 'fixed',
-                                                    top: `${dropdownPos.top}px`,
-                                                    right: `${dropdownPos.right}px`
-                                                }}
-                                                className="w-44 bg-white rounded-xl shadow-xl border border-gray-200/80 py-1.5 z-50 font-sans animate-in fade-in zoom-in-95 duration-150"
-                                            >
-                                                <button
-                                                    onClick={() => { handleViewClick(customer); setActiveDropdownId(null); setDropdownPos(null); }}
-                                                    className="w-full text-left px-3.5 py-2 text-xs text-gray-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"
-                                                >
-                                                    <Eye className="w-3.5 h-3.5 text-gray-400" /> View Details
-                                                </button>
-                                                <button
-                                                    onClick={() => { handleEditClick(customer); setActiveDropdownId(null); setDropdownPos(null); }}
-                                                    className="w-full text-left px-3.5 py-2 text-xs text-gray-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"
-                                                >
-                                                    <Edit3 className="w-3.5 h-3.5 text-gray-400" /> Edit Profile
-                                                </button>
-                                                <button
-                                                    onClick={() => { handleToggleBlock(customer); setActiveDropdownId(null); setDropdownPos(null); }}
-                                                    className="w-full text-left px-3.5 py-2 text-xs text-gray-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"
-                                                >
-                                                    {customer.isSuspended ? (
-                                                        <>
-                                                            <Unlock className="w-3.5 h-3.5 text-green-500" /> Unblock User
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Lock className="w-3.5 h-3.5 text-red-400" /> Block User
-                                                        </>
-                                                    )}
-                                                </button>
-                                                <hr className="border-gray-100 my-1" />
-                                                <button
-                                                    onClick={() => { handleDeleteClick(customer); setActiveDropdownId(null); setDropdownPos(null); }}
-                                                    className="w-full text-left px-3.5 py-2 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2 font-medium transition-colors"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5 text-red-500" /> Deactivate
-                                                </button>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            )
-                        }
                     ]}
                 />
-
-                {/* Pagination */}
-                <div className="mt-4 border-t border-gray-200">
-                    <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        totalItems={filteredCustomers.length}
-                        limit={itemsPerPage}
-                        onPageChange={setCurrentPage}
-                    />
-                </div>
                 {/* Edit Customer Modal */}
                 {showEditModal && selectedCustomer && (
                     <Modal
@@ -1138,8 +1069,7 @@ const AdminCustomersDashboard = () => {
                     </Modal>
                 )}
 
-            </div>
-        </div>
+        </PageContainer>
     );
 };
 

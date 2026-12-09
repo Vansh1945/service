@@ -39,7 +39,7 @@ const parseLogMessage = (message) => {
   const match = trimmed.match(/^(GET|POST|PUT|DELETE|PATCH|OPTIONS) ([^ ]+) ([0-9]{3}) ([0-9.]+) ms(?: - Role: ([^ ]+) - UserID: ([^ ]+) - IP: ([^ ]+))?/);
 
   if (match) {
-    const [_, method, path, status, time, role, userId, ip] = match;
+    const [, method, path, status, time, role, userId, ip] = match;
     const cleanEndpoint = path.split('?')[0];
     return {
       method,

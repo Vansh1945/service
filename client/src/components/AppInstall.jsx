@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FiX, FiSmartphone, FiPlusSquare, FiShare } from 'react-icons/fi';
 import { useAuth } from '../context/auth';
+import { toast } from './ui/Toast';
 
 // --- Sub-Components for Clean Codebase ---
 

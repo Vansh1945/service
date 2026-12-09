@@ -284,218 +284,509 @@ const getZoneAndDescendants = async (targetZoneIds) => {
 };
 
 
+const jwt = require('jsonwebtoken');
+const { sendMail } = require('../../shared/utils/sendmail');
+const { sendSms } = require('../../shared/utils/sms');
+
+const APPROVED_CAMPAIGN_VARS = ['name', 'customerName', 'providerName', 'city', 'companyName', 'ctaText', 'url', 'unsubscribeUrl'];
+
+const sanitizeCampaignUrl = (rawUrl) => {
+    if (!rawUrl || typeof rawUrl !== 'string') return '/';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '/';
+    if (trimmed.startsWith('//') || trimmed.includes('\\')) return '/';
+    const lower = trimmed.toLowerCase();
+    if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) return '/';
+    if (trimmed.startsWith('/')) return trimmed;
+    if (/^https?:\/\//i.test(trimmed)) {
+        try {
+            const parsed = new URL(trimmed);
+            const allowedOrigins = [process.env.FRONTEND_URL, process.env.CLIENT_URL].filter(Boolean).map(u => new URL(u).origin);
+            if (allowedOrigins.includes(parsed.origin)) {
+                return parsed.pathname + parsed.search + parsed.hash;
+            }
+        } catch {
+            return '/';
+        }
+        return '/';
+    }
+    return '/';
+};
+
+const validateCampaignVariables = (text = '') => {
+    const matches = String(text).matchAll(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g);
+    const unknown = [];
+    for (const m of matches) {
+        if (!APPROVED_CAMPAIGN_VARS.includes(m[1])) {
+            unknown.push(m[1]);
+        }
+    }
+    return { valid: unknown.length === 0, unknownVariables: [...new Set(unknown)] };
+};
+
+const interpolateCampaignText = (text = '', vars = {}) => {
+    return String(text).replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (match, key) => {
+        if (!APPROVED_CAMPAIGN_VARS.includes(key)) return match;
+        return vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : '';
+    });
+};
+
+const createUnsubscribeToken = (userId, role, channel = 'email') => {
+    const secret = process.env.JWT_SECRET || 'fallback_unsubscribe_secret';
+    return jwt.sign({ userId: String(userId), role, channel, purpose: 'marketing_unsubscribe' }, secret, { expiresIn: '90d' });
+};
+
+const buildMarketingEmailHtml = ({ title, body, ctaText, ctaUrl, imageUrl, unsubscribeUrl, companyName }) => {
+    const safeTitle = String(title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeBody = String(body || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br/>');
+    const safeBrand = String(companyName || process.env.COMPANY_NAME || 'Service Platform').replace(/</g, '&lt;');
+    return `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+        <div style="background: #0d9488; color: #ffffff; padding: 20px 24px;">
+            <h2 style="margin: 0; font-size: 20px;">${safeTitle}</h2>
+        </div>
+        ${imageUrl ? `<img src="${imageUrl}" alt="" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />` : ''}
+        <div style="padding: 24px; color: #374151; font-size: 15px; line-height: 1.6;">
+            <p style="margin-top: 0;">${safeBody}</p>
+            ${ctaUrl ? `<p style="margin: 24px 0;"><a href="${ctaUrl}" style="background: #0d9488; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">${ctaText || 'View Details'}</a></p>` : ''}
+        </div>
+        <div style="background: #f9fafb; padding: 16px 24px; font-size: 12px; color: #6b7280; border-top: 1px solid #e5e7eb;">
+            <p style="margin: 0;">Sent by ${safeBrand}. You are receiving this promotional message because you opted in.</p>
+            ${unsubscribeUrl ? `<p style="margin: 8px 0 0;"><a href="${unsubscribeUrl}" style="color: #0d9488; text-decoration: underline;">Unsubscribe from marketing emails</a></p>` : ''}
+        </div>
+    </div>`;
+};
+
+const resolveAudienceRecipients = async (audience, filters = {}) => {
+    const { SystemConfig } = require('../system-setting/system-setting-model');
+    const config = await SystemConfig.findOne();
+    const {
+        city,
+        targetZones = [],
+        category,
+        minBookings = 0,
+        providerStatus,
+        subscriptionStatus,
+        selectedUserIds = []
+    } = filters;
+
+    let eligibleZoneIds = [];
+    if (targetZones && targetZones.length > 0) {
+        eligibleZoneIds = await getZoneAndDescendants(targetZones);
+    }
+
+    const recipients = [];
+    const seenIds = new Set();
+    let totalMatched = 0;
+    let unsubscribedCount = 0;
+
+    const isCustomerAlertsEnabled = !config || !config.notificationSettings || config.notificationSettings.customerAlerts !== false;
+    if ((audience === 'all' || audience === 'customer' || audience === 'selected') && isCustomerAlertsEnabled) {
+        const userQuery = { role: 'customer', isDeleted: { $ne: true }, isSuspended: { $ne: true } };
+        if (audience === 'selected') {
+            if (!selectedUserIds || selectedUserIds.length === 0) {
+                userQuery._id = { $in: [] };
+            } else {
+                userQuery._id = { $in: selectedUserIds };
+            }
+        }
+        if (city) userQuery['address.city'] = new RegExp(city, 'i');
+        if (minBookings > 0) userQuery.totalBookings = { $gte: minBookings };
+        if (eligibleZoneIds.length > 0) userQuery.currentZone = { $in: eligibleZoneIds };
+        if (subscriptionStatus && subscriptionStatus !== 'all') {
+            userQuery['subscription.status'] = subscriptionStatus;
+        }
+
+        const users = await User.find(userQuery, '_id name email phone address fcmDevices notificationPreferences').lean();
+        for (const u of users) {
+            const idStr = u._id.toString();
+            if (seenIds.has(idStr)) continue;
+            seenIds.add(idStr);
+            totalMatched++;
+            if (u.notificationPreferences && u.notificationPreferences.promotional === false) {
+                unsubscribedCount++;
+                continue;
+            }
+            recipients.push({ ...u, role: 'customer' });
+        }
+    }
+
+    const isProviderAlertsEnabled = !config || !config.notificationSettings || config.notificationSettings.providerAlerts !== false;
+    if ((audience === 'all' || audience === 'provider' || audience === 'selected') && isProviderAlertsEnabled) {
+        const providerQuery = { isDeleted: false };
+        if (audience === 'selected') {
+            if (!selectedUserIds || selectedUserIds.length === 0) {
+                providerQuery._id = { $in: [] };
+            } else {
+                providerQuery._id = { $in: selectedUserIds };
+            }
+        }
+        if (city) providerQuery['address.city'] = new RegExp(city, 'i');
+        if (category) providerQuery.services = category;
+        if (minBookings > 0) providerQuery.completedBookings = { $gte: minBookings };
+        if (providerStatus === 'approved') providerQuery.approved = true;
+        else if (providerStatus === 'pending') providerQuery.approved = false;
+        if (eligibleZoneIds.length > 0) providerQuery.currentZone = { $in: eligibleZoneIds };
+
+        const providers = await Provider.find(providerQuery, '_id name email phone address fcmDevices notificationPreferences').lean();
+        for (const p of providers) {
+            const idStr = p._id.toString();
+            if (seenIds.has(idStr)) continue;
+            seenIds.add(idStr);
+            totalMatched++;
+            if (p.notificationPreferences && p.notificationPreferences.promotional === false) {
+                unsubscribedCount++;
+                continue;
+            }
+            recipients.push({ ...p, role: 'provider' });
+        }
+    }
+
+    const channelEligibleCounts = {
+        in_app: recipients.length,
+        push: recipients.filter(r => r.notificationPreferences?.pushEnabled !== false && !isInQuietHours(r.notificationPreferences) && r.fcmDevices?.some(d => d.isActive !== false && d.token)).length,
+        email: recipients.filter(r => r.email && r.notificationPreferences?.emailMarketing !== false).length,
+        sms: recipients.filter(r => r.phone && r.notificationPreferences?.smsMarketing === true).length
+    };
+
+    return {
+        config,
+        recipients,
+        totalMatched,
+        unsubscribedCount,
+        channelEligibleCounts
+    };
+};
+
+const estimateAudience = async (audience, filters = {}) => {
+    const { totalMatched, recipients, unsubscribedCount, channelEligibleCounts } = await resolveAudienceRecipients(audience, filters);
+    return {
+        totalMatched,
+        eligibleCount: recipients.length,
+        unsubscribedCount,
+        channelEligibleCounts
+    };
+};
+
 const sendBroadcastNotification = async (audience, payload, filters = {}, broadcastId = null) => {
     try {
-        const { SystemConfig } = require('../system-setting/system-setting-model');
-        const config = await SystemConfig.findOne();
+        const channels = Array.isArray(payload.channels) && payload.channels.length > 0
+            ? payload.channels
+            : ['in_app', 'push'];
+        const safeUrl = sanitizeCampaignUrl(payload.url || '/');
+        const { config, recipients, totalMatched, unsubscribedCount } = await resolveAudienceRecipients(audience, filters);
+        const companyName = config?.companyName || process.env.COMPANY_NAME || 'Service Platform';
+        const targetZones = filters.targetZones || [];
 
-        let allTokens = [];
+        const channelStats = {
+            in_app: { sent: 0, failed: 0 },
+            push: { sent: 0, failed: 0 },
+            email: { sent: 0, failed: 0 },
+            sms: { sent: 0, failed: 0 }
+        };
+
         let notificationsToSave = [];
-        const { city, targetZones = [], category, minBookings = 0, providerStatus } = filters;
+        let allTokens = [];
+        const tokenOwnerMap = new Map();
 
-        let users = [];
-        const isCustomerAlertsEnabled = !config || !config.notificationSettings || config.notificationSettings.customerAlerts !== false;
-        if ((audience === 'all' || audience === 'customer') && isCustomerAlertsEnabled) {
-            const userQuery = { role: 'customer' };
-            if (city) userQuery['address.city'] = new RegExp(city, 'i');
-            if (minBookings > 0) userQuery.totalBookings = { $gte: minBookings };
+        recipients.forEach(r => {
+            const vars = {
+                name: r.name || 'Valued User',
+                customerName: r.role === 'customer' ? (r.name || 'Customer') : 'Customer',
+                providerName: r.role === 'provider' ? (r.name || 'Provider') : 'Provider',
+                city: r.address?.city || '',
+                companyName,
+                ctaText: payload.ctaText || 'View Details',
+                url: safeUrl
+            };
+            const renderedTitle = interpolateCampaignText(payload.title, vars);
+            const renderedBody = interpolateCampaignText(payload.body, vars);
 
-            if (targetZones && targetZones.length > 0) {
-                const eligibleZoneIds = await getZoneAndDescendants(targetZones);
-                userQuery.currentZone = { $in: eligibleZoneIds };
-            }
-
-            users = await User.find(userQuery, '_id fcmDevices notificationPreferences');
-            users.forEach(u => {
-                // Filter out users who disabled promotional/broadcast notifications
-                if (u.notificationPreferences && u.notificationPreferences.promotional === false) {
-                    return;
-                }
-
+            if (channels.includes('in_app') || channels.includes('push')) {
                 notificationsToSave.push({
-                    userId: u._id,
-                    role: 'customer',
-                    title: payload.title,
-                    message: payload.body,
+                    userId: r._id,
+                    role: r.role,
+                    title: renderedTitle,
+                    message: renderedBody,
                     type: payload.data?.type || 'broadcast',
                     referenceId: payload.data?.referenceId || null,
-                    url: payload.url || '/',
+                    url: safeUrl,
+                    ctaText: payload.ctaText || null,
+                    imageUrl: payload.imageUrl || null,
                     isRead: false,
                     isScheduled: payload.isScheduled || false,
                     broadcast_id: broadcastId,
-                    targetZones: targetZones,
+                    targetZones,
                     sentAt: new Date()
                 });
+            }
 
-                // Send push only if enabled and not during quiet hours
-                let pushAllowed = true;
-                if (u.notificationPreferences) {
-                    if (u.notificationPreferences.pushEnabled === false) {
-                        pushAllowed = false;
-                    } else if (isInQuietHours(u.notificationPreferences)) {
-                        pushAllowed = false;
-                    }
-                }
-
-                if (pushAllowed && u.fcmDevices && u.fcmDevices.length > 0) {
-                    u.fcmDevices.forEach(t => {
+            if (channels.includes('push')) {
+                const pushAllowed = r.notificationPreferences?.pushEnabled !== false && !isInQuietHours(r.notificationPreferences);
+                if (pushAllowed && Array.isArray(r.fcmDevices) && r.fcmDevices.length > 0) {
+                    r.fcmDevices.forEach(t => {
                         if (t.isActive !== false && t.token) {
                             allTokens.push(t.token);
+                            tokenOwnerMap.set(t.token, r._id.toString());
                         }
                     });
                 }
-            });
-        }
-
-        let providers = [];
-        const isProviderAlertsEnabled = !config || !config.notificationSettings || config.notificationSettings.providerAlerts !== false;
-        if ((audience === 'all' || audience === 'provider') && isProviderAlertsEnabled) {
-            const providerQuery = { isDeleted: false };
-            if (city) providerQuery['address.city'] = new RegExp(city, 'i');
-            if (category) providerQuery.services = category; // category ID
-            if (minBookings > 0) providerQuery.completedBookings = { $gte: minBookings };
-
-            if (providerStatus === 'approved') {
-                providerQuery.approved = true;
-            } else if (providerStatus === 'pending') {
-                providerQuery.approved = false;
             }
-
-            if (targetZones && targetZones.length > 0) {
-                const eligibleZoneIds = await getZoneAndDescendants(targetZones);
-                providerQuery.currentZone = { $in: eligibleZoneIds };
-            }
-
-            providers = await Provider.find(providerQuery, '_id fcmDevices notificationPreferences');
-            providers.forEach(p => {
-                // Filter out providers who disabled promotional/broadcast notifications
-                if (p.notificationPreferences && p.notificationPreferences.promotional === false) {
-                    return;
-                }
-
-                notificationsToSave.push({
-                    userId: p._id,
-                    role: 'provider',
-                    title: payload.title,
-                    message: payload.body,
-                    type: payload.data?.type || 'broadcast',
-                    referenceId: payload.data?.referenceId || null,
-                    url: payload.url || '/',
-                    isRead: false,
-                    isScheduled: payload.isScheduled || false,
-                    broadcast_id: broadcastId,
-                    targetZones: targetZones,
-                    sentAt: new Date()
-                });
-
-                // Send push only if enabled and not during quiet hours
-                let pushAllowed = true;
-                if (p.notificationPreferences) {
-                    if (p.notificationPreferences.pushEnabled === false) {
-                        pushAllowed = false;
-                    } else if (isInQuietHours(p.notificationPreferences)) {
-                        pushAllowed = false;
-                    }
-                }
-
-                if (pushAllowed && p.fcmDevices && p.fcmDevices.length > 0) {
-                    p.fcmDevices.forEach(t => {
-                        if (t.isActive !== false && t.token) {
-                            allTokens.push(t.token);
-                        }
-                    });
-                }
-            });
-        }
+        });
 
         let savedNotifs = [];
         if (notificationsToSave.length > 0) {
             savedNotifs = await Notification.insertMany(notificationsToSave);
+            if (channels.includes('in_app')) {
+                channelStats.in_app.sent = savedNotifs.length;
+            }
         }
 
-        // Map userId to savedNotif
         const userNotifMap = new Map();
         savedNotifs.forEach(n => {
-            if (n.userId) {
-                userNotifMap.set(n.userId.toString(), n);
-            }
+            if (n.userId) userNotifMap.set(n.userId.toString(), n);
         });
 
-        // Map token to savedNotif
-        const tokenToNotifMap = new Map();
-        users.forEach(u => {
-            const notif = userNotifMap.get(u._id.toString());
-            if (notif && u.fcmDevices) {
-                u.fcmDevices.forEach(t => {
-                    if (t.token) tokenToNotifMap.set(t.token, notif);
-                });
-            }
-        });
-        providers.forEach(p => {
-            const notif = userNotifMap.get(p._id.toString());
-            if (notif && p.fcmDevices) {
-                p.fcmDevices.forEach(t => {
-                    if (t.token) tokenToNotifMap.set(t.token, notif);
-                });
-            }
-        });
+        let totalDelivered = channels.includes('in_app') ? savedNotifs.length : 0;
+        let totalFailed = 0;
 
-        const uniqueTokens = [...new Set(allTokens.filter(t => t && t.trim()))];
-        console.log(`[NotificationService] Broadcasting to ${uniqueTokens.length} tokens (audience: ${audience})`);
+        // 1. Push Channel (FCM batch 500)
+        if (channels.includes('push')) {
+            const uniqueTokens = [...new Set(allTokens.filter(t => t && t.trim()))];
+            const deliveredNotifIds = new Set();
+            const failedNotifIds = new Set();
+            const BATCH_SIZE = 500;
 
-        if (uniqueTokens.length === 0) {
-            return { success: false, message: 'No FCM tokens found for audience', sent: 0, failed: 0, total: notificationsToSave.length };
-        }
+            for (let i = 0; i < uniqueTokens.length; i += BATCH_SIZE) {
+                const batch = uniqueTokens.slice(i, i + BATCH_SIZE);
+                const response = await sendPushNotification(batch, { ...payload, url: safeUrl });
+                if (response && response.responses) {
+                    channelStats.push.sent += response.successCount || 0;
+                    channelStats.push.failed += response.failureCount || 0;
 
-        // FCM has a limit of 500 tokens per multicast — batch if needed
-        const BATCH_SIZE = 500;
-        let successCount = 0;
-        let failureCount = 0;
-        const deliveredNotifIds = new Set();
-        const failedNotifIds = new Set();
-
-        for (let i = 0; i < uniqueTokens.length; i += BATCH_SIZE) {
-            const batch = uniqueTokens.slice(i, i + BATCH_SIZE);
-            const response = await sendPushNotification(batch, payload);
-            if (response && response.responses) {
-                successCount += response.successCount || 0;
-                failureCount += response.failureCount || 0;
-
-                response.responses.forEach((resp, idx) => {
-                    const token = batch[idx];
-                    const notif = tokenToNotifMap.get(token);
-                    if (notif) {
-                        if (resp.success) {
-                            deliveredNotifIds.add(notif._id.toString());
-                        } else {
-                            failedNotifIds.add(notif._id.toString());
+                    response.responses.forEach((resp, idx) => {
+                        const ownerId = tokenOwnerMap.get(batch[idx]);
+                        const notif = ownerId ? userNotifMap.get(ownerId) : null;
+                        if (notif) {
+                            if (resp.success) deliveredNotifIds.add(notif._id.toString());
+                            else failedNotifIds.add(notif._id.toString());
                         }
-                    }
-                });
+                    });
+                }
+            }
+
+            if (deliveredNotifIds.size > 0) {
+                await Notification.updateMany(
+                    { _id: { $in: Array.from(deliveredNotifIds) } },
+                    { $set: { status: 'delivered', delivered_at: new Date() } }
+                );
+            }
+            const onlyFailed = Array.from(failedNotifIds).filter(id => !deliveredNotifIds.has(id));
+            if (onlyFailed.length > 0 && !channels.includes('in_app')) {
+                await Notification.updateMany(
+                    { _id: { $in: onlyFailed } },
+                    { $set: { status: 'failed' } }
+                );
+            }
+            if (!channels.includes('in_app')) {
+                totalDelivered += deliveredNotifIds.size;
+                totalFailed += onlyFailed.length;
             }
         }
 
-        // Update database with delivery results
-        if (deliveredNotifIds.size > 0) {
-            await Notification.updateMany(
-                { _id: { $in: Array.from(deliveredNotifIds) } },
-                { $set: { status: 'delivered', delivered_at: new Date() } }
-            );
+        // 2. Email Channel (controlled batching, excludes opted-out emailMarketing === false)
+        const seenEmails = new Set();
+        let skippedEmail = 0;
+        if (channels.includes('email')) {
+            const emailRecipients = recipients.filter(r => {
+                if (!r.email || r.notificationPreferences?.emailMarketing === false) {
+                    skippedEmail++;
+                    return false;
+                }
+                const norm = r.email.trim().toLowerCase();
+                if (seenEmails.has(norm)) return false;
+                seenEmails.add(norm);
+                return true;
+            });
+
+            const backendBase = process.env.BACKEND_URL || process.env.API_URL || '';
+            const frontendBase = process.env.FRONTEND_URL || process.env.CLIENT_URL || '';
+            const EMAIL_BATCH = 10;
+
+            for (let i = 0; i < emailRecipients.length; i += EMAIL_BATCH) {
+                const batch = emailRecipients.slice(i, i + EMAIL_BATCH);
+                await Promise.all(batch.map(async (r) => {
+                    const unsubToken = createUnsubscribeToken(r._id, r.role, 'email');
+                    const unsubscribeUrl = backendBase
+                        ? `${backendBase}/api/notifications/unsubscribe?token=${encodeURIComponent(unsubToken)}`
+                        : (frontendBase ? `${frontendBase}/unsubscribe?token=${encodeURIComponent(unsubToken)}` : '');
+                    const vars = {
+                        name: r.name || 'Valued User',
+                        customerName: r.role === 'customer' ? (r.name || 'Customer') : 'Customer',
+                        providerName: r.role === 'provider' ? (r.name || 'Provider') : 'Provider',
+                        city: r.address?.city || '',
+                        companyName,
+                        ctaText: payload.ctaText || 'View Details',
+                        url: safeUrl,
+                        unsubscribeUrl
+                    };
+                    const subject = interpolateCampaignText(payload.emailSubject || payload.title, vars);
+                    const body = interpolateCampaignText(payload.body, vars);
+                    const fullCtaUrl = frontendBase ? `${frontendBase}${safeUrl}` : '';
+                    const html = buildMarketingEmailHtml({
+                        title: subject,
+                        body,
+                        ctaText: payload.ctaText,
+                        ctaUrl: fullCtaUrl,
+                        imageUrl: payload.imageUrl,
+                        unsubscribeUrl,
+                        companyName
+                    });
+
+                    const res = await sendMail({
+                        to: r.email,
+                        subject,
+                        htmlContent: html,
+                        textContent: `${body}${unsubscribeUrl ? `\n\nUnsubscribe: ${unsubscribeUrl}` : ''}`
+                    });
+                    if (res?.success) channelStats.email.sent += 1;
+                    else channelStats.email.failed += 1;
+                }));
+            }
+            totalDelivered += channelStats.email.sent;
+            totalFailed += channelStats.email.failed;
         }
 
-        const onlyFailedNotifIds = Array.from(failedNotifIds).filter(id => !deliveredNotifIds.has(id));
-        if (onlyFailedNotifIds.length > 0) {
-            await Notification.updateMany(
-                { _id: { $in: onlyFailedNotifIds } },
-                { $set: { status: 'failed' } }
-            );
+        // 3. SMS Channel (strict opt-in smsMarketing === true + TRAI/DLT metadata)
+        const seenPhones = new Set();
+        let skippedSms = 0;
+        if (channels.includes('sms')) {
+            const smsRecipients = recipients.filter(r => {
+                if (!r.phone || r.notificationPreferences?.smsMarketing !== true) {
+                    skippedSms++;
+                    return false;
+                }
+                const norm = String(r.phone).trim();
+                if (seenPhones.has(norm)) return false;
+                seenPhones.add(norm);
+                return true;
+            });
+
+            const SMS_BATCH = 10;
+            for (let i = 0; i < smsRecipients.length; i += SMS_BATCH) {
+                const batch = smsRecipients.slice(i, i + SMS_BATCH);
+                await Promise.all(batch.map(async (r) => {
+                    const vars = {
+                        name: r.name || 'Valued User',
+                        customerName: r.role === 'customer' ? (r.name || 'Customer') : 'Customer',
+                        providerName: r.role === 'provider' ? (r.name || 'Provider') : 'Provider',
+                        city: r.address?.city || '',
+                        companyName
+                    };
+                    const text = interpolateCampaignText(payload.body, vars);
+                    const res = await sendSms({
+                        to: r.phone,
+                        message: text,
+                        category: 'promotional',
+                        hasPromotionalConsent: true,
+                        templateId: payload.smsTemplateId || null,
+                        senderId: payload.smsSenderId || null
+                    });
+                    if (res?.success) channelStats.sms.sent += 1;
+                    else channelStats.sms.failed += 1;
+                }));
+            }
+            totalDelivered += channelStats.sms.sent;
+            totalFailed += channelStats.sms.failed;
         }
 
-        return { success: true, sent: deliveredNotifIds.size, failed: notificationsToSave.length - deliveredNotifIds.size, total: notificationsToSave.length };
+        const totalTargeted = totalMatched;
+        const skippedCount = Math.max(0, skippedEmail, skippedSms);
+
+        return {
+            success: totalDelivered > 0 || recipients.length > 0,
+            sent: totalDelivered,
+            failed: totalFailed,
+            total: recipients.length,
+            targetedCount: totalTargeted,
+            unsubscribedCount,
+            skippedCount,
+            channelStats
+        };
     } catch (error) {
         console.error('[NotificationService] Broadcast error:', error);
         throw error;
     }
+};
+
+const sendTestBroadcast = async ({ channels = ['in_app'], title, body, emailSubject, ctaText, imageUrl, url = '/', testEmail, testPhone, smsTemplateId, smsSenderId, adminId }) => {
+    const safeUrl = sanitizeCampaignUrl(url);
+    const results = {};
+    const vars = { name: 'Test User', customerName: 'Test Customer', providerName: 'Test Provider', city: 'Test City', companyName: process.env.COMPANY_NAME || 'Service Platform', ctaText: ctaText || 'View Details', url: safeUrl };
+    const renderedTitle = interpolateCampaignText(title, vars);
+    const renderedBody = interpolateCampaignText(body, vars);
+
+    if (channels.includes('email')) {
+        if (!testEmail) {
+            results.email = { success: false, status: 'skipped', message: 'No testEmail provided' };
+        } else {
+            const html = buildMarketingEmailHtml({
+                title: interpolateCampaignText(emailSubject || title, vars),
+                body: renderedBody,
+                ctaText,
+                ctaUrl: '',
+                imageUrl,
+                unsubscribeUrl: '',
+                companyName: vars.companyName
+            });
+            results.email = await sendMail({
+                to: testEmail,
+                subject: `[TEST] ${interpolateCampaignText(emailSubject || title, vars)}`,
+                htmlContent: html,
+                textContent: renderedBody
+            });
+        }
+    }
+
+    if (channels.includes('sms')) {
+        if (!testPhone) {
+            results.sms = { success: false, status: 'skipped', message: 'No testPhone provided' };
+        } else {
+            results.sms = await sendSms({
+                to: testPhone,
+                message: `[TEST] ${renderedBody}`,
+                category: 'promotional',
+                hasPromotionalConsent: true,
+                templateId: smsTemplateId || null,
+                senderId: smsSenderId || null
+            });
+        }
+    }
+
+    if (channels.includes('push') && adminId) {
+        const admin = await Admin.findById(adminId).select('fcmDevices');
+        const tokens = admin?.fcmDevices?.filter(d => d.isActive !== false && d.token).map(d => d.token) || [];
+        if (tokens.length > 0) {
+            const pushRes = await sendPushNotification(tokens, { title: `[TEST] ${renderedTitle}`, body: renderedBody, url: safeUrl });
+            results.push = { success: Boolean(pushRes?.successCount), sent: pushRes?.successCount || 0, failed: pushRes?.failureCount || 0 };
+        } else {
+            results.push = { success: false, status: 'skipped', message: 'No active admin FCM device tokens' };
+        }
+    }
+
+    if (channels.includes('in_app') && adminId) {
+        await Notification.create({
+            userId: adminId,
+            role: 'admin',
+            title: `[TEST] ${renderedTitle}`,
+            message: renderedBody,
+            type: 'system',
+            url: safeUrl
+        });
+        results.in_app = { success: true };
+    }
+
+    return results;
 };
 
 /**
@@ -511,19 +802,30 @@ const scheduleNotification = async (payload) => {
         }
 
         // Store in DB as 'pending'
+        const safeUrl = sanitizeCampaignUrl(url);
         const newNotif = await Notification.create({
             userId: userId || null,
             role: role || null,
             audience: audience || null,
+            campaignName: payload.campaignName || null,
+            channels: Array.isArray(payload.channels) && payload.channels.length > 0 ? payload.channels : ['in_app', 'push'],
             title,
             message: body,
-            url,
+            emailSubject: payload.emailSubject || null,
+            ctaText: payload.ctaText || null,
+            imageUrl: payload.imageUrl || null,
+            smsTemplateId: payload.smsTemplateId || null,
+            smsSenderId: payload.smsSenderId || null,
+            url: safeUrl,
             type: audience ? 'broadcast' : type,
             scheduledFor: new Date(scheduledTime),
             isScheduled: true,
             targetCity: payload.targetCity || null,
             targetZones: payload.targetZones || [],
             targetProviderCategory: payload.targetProviderCategory || null,
+            targetProviderStatus: payload.targetProviderStatus || 'all',
+            targetSubscriptionStatus: payload.targetSubscriptionStatus || 'all',
+            selectedUserIds: payload.selectedUserIds || [],
             minBookings: payload.minBookings || 0,
             status: 'pending',
             totalSent: 0,
@@ -544,10 +846,18 @@ const scheduleNotification = async (payload) => {
 };
 
 module.exports = {
+    APPROVED_CAMPAIGN_VARS,
+    sanitizeCampaignUrl,
+    validateCampaignVariables,
+    interpolateCampaignText,
+    createUnsubscribeToken,
+    resolveAudienceRecipients,
+    estimateAudience,
     sendPushNotification,
     notifyUser,
     notifyAllAdmins,
     sendBroadcastNotification,
+    sendTestBroadcast,
     scheduleNotification
 };
 

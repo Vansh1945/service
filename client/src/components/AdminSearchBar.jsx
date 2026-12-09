@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import {
   Search,
   X,
@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import useDebounce from '../hooks/useDebounce';
-import { useAdminFilter } from '../context/AdminFilterContext';
+import AdminFilterContext from '../context/AdminFilterContext';
 import * as AdminService from '../services/AdminService';
 
 const AdminSearchBar = ({
@@ -40,13 +40,8 @@ const AdminSearchBar = ({
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Try consuming AdminFilterContext safely if available
-  let filterContext = null;
-  try {
-    filterContext = useAdminFilter();
-  } catch (e) {
-    filterContext = null;
-  }
+  // Consume AdminFilterContext safely without throwing when rendered outside AdminFilterProvider
+  const filterContext = useContext(AdminFilterContext) || null;
 
   const setSearchQuery = filterContext?.setSearchQuery;
   const setUniversalSearch = filterContext?.setUniversalSearch;
@@ -81,7 +76,7 @@ const AdminSearchBar = ({
         if (urlSearch !== null && urlSearch !== localQuery) {
           setLocalQuery(urlSearch);
         }
-      } catch {}
+      } catch { /* ignore invalid URL search params */ }
     }
   }, [isGlobal, location.search]);
 
@@ -105,7 +100,7 @@ const AdminSearchBar = ({
       const updated = [{ text: trimmed, route, time: Date.now() }, ...recentSearches.filter(s => s.text !== trimmed)].slice(0, 5);
       setRecentSearches(updated);
       localStorage.setItem('admin_recent_searches', JSON.stringify(updated));
-    } catch { }
+    } catch { /* ignore storage errors */ }
   };
 
   const removeRecentSearch = (e, textToRemove) => {
@@ -114,7 +109,7 @@ const AdminSearchBar = ({
       const updated = recentSearches.filter(s => s.text !== textToRemove);
       setRecentSearches(updated);
       localStorage.setItem('admin_recent_searches', JSON.stringify(updated));
-    } catch { }
+    } catch { /* ignore storage errors */ }
   };
 
   // Close dropdown on click outside
@@ -214,7 +209,7 @@ const AdminSearchBar = ({
           const qs = currentSearchParams.toString();
           navigate(qs ? `${window.location.pathname}?${qs}` : window.location.pathname, { replace: true });
         }
-      } catch {}
+      } catch { /* ignore invalid URL search params */ }
       inputRef.current?.focus();
     }
 
@@ -384,7 +379,6 @@ const AdminSearchBar = ({
       const isTxnId = cleanQuery.startsWith('txn-') || cleanQuery.startsWith('txn_');
       const isPaymentId = cleanQuery.startsWith('pay_') || cleanQuery.startsWith('order_') || cleanQuery.startsWith('pay-');
       const isRefundId = cleanQuery.startsWith('ref-') || cleanQuery.startsWith('refund_');
-      const isSettlementId = cleanQuery.startsWith('set-') || cleanQuery.startsWith('settlement_');
       const isWithdrawalId = cleanQuery.startsWith('wd-') || cleanQuery.startsWith('payout-');
 
       if (isBookingId) {

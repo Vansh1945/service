@@ -123,14 +123,12 @@ const getStatusBadge = (provider) => {
 const ProviderModal = ({
   provider,
   onClose,
-  approvalRemarks,
-  setApprovalRemarks,
   processingAction,
-  handleStatusUpdate,
   handleDownloadPDF,
   onRefresh
 }) => {
   const [previewDoc, setPreviewDoc] = useState(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   if (!provider) return null;
   const ps = provider.performanceScore || {};
@@ -163,8 +161,6 @@ const ProviderModal = ({
       toast.error(err.response?.data?.message || err.message || 'Failed to reject deletion request');
     }
   };
-
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   const handlePrintDossierPdf = async () => {
     try {
@@ -571,7 +567,7 @@ const ProviderModal = ({
               {(() => {
                 let backupData = null;
                 if (provider.rejectionReason && provider.rejectionReason.startsWith('{') && provider.rejectionReason.endsWith('}')) {
-                  try { backupData = JSON.parse(provider.rejectionReason); } catch (e) { backupData = null; }
+                  try { backupData = JSON.parse(provider.rejectionReason); } catch { backupData = null; }
                 }
                 if (!backupData) return null;
 

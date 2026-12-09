@@ -675,6 +675,7 @@ const DetailedInspectionModal = ({ data, isLedgerItem, onClose, onActionSuccess,
 const RefundPage = () => {
   const { showToast } = useAuth();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('ledger'); // 'ledger' or 'disputes'
   const [refunds, setRefunds] = useState([]);

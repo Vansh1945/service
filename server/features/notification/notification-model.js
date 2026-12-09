@@ -53,7 +53,7 @@ const notificationSchema = new mongoose.Schema({
     },
     audience: {
         type: String,
-        enum: ['all', 'customer', 'provider']
+        enum: ['all', 'customer', 'provider', 'selected']
     },
     url: {
         type: String
@@ -114,9 +114,74 @@ const notificationSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    targetedCount: {
+        type: Number,
+        default: 0
+    },
+    skippedCount: {
+        type: Number,
+        default: 0
+    },
+    unsubscribedCount: {
+        type: Number,
+        default: 0
+    },
+    // Centralized Marketing Campaign Fields
+    campaignName: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    channels: {
+        type: [String],
+        enum: ['in_app', 'push', 'email', 'sms'],
+        default: ['in_app', 'push']
+    },
+    ctaText: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    imageUrl: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    emailSubject: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    smsTemplateId: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    smsSenderId: {
+        type: String,
+        trim: true,
+        default: null
+    },
+    targetProviderStatus: {
+        type: String,
+        default: 'all'
+    },
+    targetSubscriptionStatus: {
+        type: String,
+        default: 'all'
+    },
+    selectedUserIds: [{
+        type: mongoose.Schema.Types.ObjectId
+    }],
+    channelStats: {
+        in_app: { sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 } },
+        push: { sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 } },
+        email: { sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 } },
+        sms: { sent: { type: Number, default: 0 }, failed: { type: Number, default: 0 } }
+    },
     status: {
         type: String,
-        enum: ['pending', 'sent', 'failed', 'cancelled'],
+        enum: ['pending', 'processing', 'sent', 'failed', 'cancelled'],
         default: 'sent'
     },
     retries: {

@@ -1,40 +1,82 @@
 /**
- * In-memory store for tracking connected users
- * Maps userId (string) → socketId (string)
+ * Multi-tab safe in-memory store for tracking connected user sockets.
+ * Maps userId (string) -> Set<socketId>
  */
-const userSocketMap = {};
+const userSocketsMap = new Map();
 
 /**
- * Add a user when they connect
+ * Add a socket connection for a user.
  */
 const addUser = (userId, socketId) => {
-    userSocketMap[userId.toString()] = socketId;
+  if (!userId || !socketId) return;
+  const key = userId.toString();
+  if (!userSocketsMap.has(key)) {
+    userSocketsMap.set(key, new Set());
+  }
+  userSocketsMap.get(key).add(socketId);
 };
 
 /**
- * Remove a user when they disconnect
+ * Remove a specific socketId on disconnect.
+ * Only removes the user entry when their last tab/socket disconnects.
  */
 const removeUser = (socketId) => {
-    for (const userId in userSocketMap) {
-        if (userSocketMap[userId] === socketId) {
-            delete userSocketMap[userId];
-            break;
-        }
+  if (!socketId) return null;
+  for (const [userId, sockets] of userSocketsMap.entries()) {
+    if (sockets.has(socketId)) {
+      sockets.delete(socketId);
+      if (sockets.size === 0) {
+        userSocketsMap.delete(userId);
+      }
+      return userId;
     }
+  }
+  return null;
 };
 
 /**
- * Get socketId for a given userId
+ * Get the most recent socketId for a given userId (backward-compatible).
  */
 const getSocketId = (userId) => {
-    return userSocketMap[userId?.toString()] || null;
+  if (!userId) return null;
+  const sockets = userSocketsMap.get(userId.toString());
+  if (!sockets || sockets.size === 0) return null;
+  let last = null;
+  for (const id of sockets) last = id;
+  return last;
 };
 
 /**
- * Get all connected user IDs
+ * Get all active socketIds for a given userId.
  */
-const getConnectedUsers = () => {
-    return Object.keys(userSocketMap);
+const getSocketIds = (userId) => {
+  if (!userId) return [];
+  const sockets = userSocketsMap.get(userId.toString());
+  return sockets ? Array.from(sockets) : [];
 };
 
-module.exports = { addUser, removeUser, getSocketId, getConnectedUsers, userSocketMap };
+/**
+ * Check if a user has at least one active socket connection.
+ */
+const isUserOnline = (userId) => {
+  if (!userId) return false;
+  const sockets = userSocketsMap.get(userId.toString());
+  return Boolean(sockets && sockets.size > 0);
+};
+
+/**
+ * Get all connected user IDs.
+ */
+const getConnectedUsers = () => {
+  return Array.from(userSocketsMap.keys());
+};
+
+module.exports = {
+  addUser,
+  removeUser,
+  getSocketId,
+  getSocketIds,
+  isUserOnline,
+  getConnectedUsers,
+  userSocketMap: userSocketsMap,
+};

@@ -626,6 +626,27 @@ const verifyPayment = async (req, res, next) => {
 
     await session.commitTransaction();
 
+    try {
+      const { emitPaymentSync, emitBookingSync } = require('../../shared/socket/realtime-events');
+      emitPaymentSync({
+        eventType: 'payment.verified',
+        entityId: finalTxn._id || transaction._id,
+        bookingId: booking._id,
+        userId,
+        status: booking.paymentStatus,
+        amount: transaction.amount,
+      });
+      emitBookingSync({
+        eventType: 'booking.updated',
+        bookingId: booking._id,
+        customerId: booking.customer,
+        providerId: booking.provider,
+        status: booking.status,
+      });
+    } catch (emitErr) {
+      global.logger.error('Error emitting payment verification sync:', emitErr.message);
+    }
+
     res.status(200).json({
       success: true,
       message: 'Payment verified successfully. Booking is pending provider acceptance.',

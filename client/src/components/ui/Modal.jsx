@@ -44,11 +44,11 @@ const Modal = ({ isOpen, onClose, title, children, size = 'medium', showClose = 
 
         <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-        <div className={`inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle ${selectedSizeClass} sm:w-full border border-gray-100`}>
-          <div className="bg-white px-6 pt-6 pb-4 sm:p-6 sm:pb-4">
+        <div className={`inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${selectedSizeClass} w-full border border-neutral-200/80`}>
+          <div className="bg-white p-5 sm:p-6">
             {(title || showClose) && (
-              <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-150">
-                {title && <h3 className="text-lg font-bold text-secondary">{title}</h3>}
+              <div className="flex items-center justify-between mb-4 pb-3 border-b border-neutral-100">
+                {title && <h3 className="text-base sm:text-lg font-semibold text-neutral-900">{title}</h3>}
                 {showClose && (
                   <button
                     onClick={onClose}

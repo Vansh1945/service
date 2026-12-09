@@ -7,6 +7,7 @@ import {
 } from 'react-icons/fi';
 import DashboardSkeleton from '../../../components/ui-skeletons/DashboardSkeleton';
 import StatCard from '../../../components/ui/StatCard';
+import { PageContainer, PageHeader, FilterDropdown, Alert } from '../../../components/shared';
 import { useAuth } from '../../../context/auth';
 import { useSocket } from '../../../socket/SocketContext';
 import * as ProviderService from '../../../services/ProviderService';
@@ -270,45 +271,43 @@ const Dashboard = () => {
     );
   };
 
+  const todayStr = new Date().toISOString().split('T')[0];
+  const dateFilterOptions = [
+    { value: `${todayStr}_${todayStr}`, label: 'Today' },
+    { value: `${new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${todayStr}`, label: 'Last 7 days' },
+    { value: `${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${todayStr}`, label: 'Last 30 days' },
+    { value: `${new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${todayStr}`, label: 'Last 90 days' },
+  ];
+
   return (
-    <div className="min-h-screen bg-neutral-50/50 p-3 sm:p-5 font-inter animate-slide-up">
-      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="min-h-screen bg-neutral-50/50 p-3 sm:p-5">
+      <PageContainer maxWidth="max-w-7xl">
         <PwaInstallBanner role="provider" />
 
-        {/* Header */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="min-w-0">
-              <h1 className="text-xl md:text-2xl font-bold text-neutral-800 flex items-center flex-wrap gap-2 font-poppins leading-tight">
-                Welcome back, {profile?.name || 'Provider'}! <span className="animate-bounce">👋</span>
-              </h1>
-              <p className="text-neutral-500 text-xs sm:text-sm mt-1">Here's what's happening today.</p>
-            </div>
-          </div>
-          <div className="flex flex-row flex-nowrap items-center gap-1.5 sm:gap-3 self-start sm:self-center w-full sm:w-auto overflow-x-auto scrollbar-hide whitespace-nowrap">
-            {/* Provider ID */}
-            {profile?.providerId && (
-              <span className="text-xs font-bold px-2.5 py-1 bg-neutral-50 text-neutral-600 rounded-full border border-neutral-200/60 shrink-0">
+        <PageHeader
+          title={`Welcome back, ${profile?.name || 'Provider'}!`}
+          subtitle="Here's what's happening today."
+          className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-sm mb-0"
+          badge={
+            profile?.providerId && (
+              <span className="text-xs font-bold px-2.5 py-1 bg-neutral-100 text-neutral-600 rounded-full border border-neutral-200 shrink-0">
                 ID: {profile.providerId}
               </span>
-            )}
-
-            {/* Date Filter */}
-            <select
+            )
+          }
+          actions={
+            <FilterDropdown
               value={`${dateRange.startDate}_${dateRange.endDate}`}
-              onChange={(e) => {
-                const [start, end] = e.target.value.split('_');
+              onChange={(val) => {
+                const [start, end] = val.split('_');
                 setDateRange({ startDate: start, endDate: end });
               }}
-              className="text-xs font-bold border border-neutral-200 rounded-xl px-2.5 py-1 bg-neutral-50 hover:bg-neutral-100/50 text-neutral-600 focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm cursor-pointer transition-all duration-200 shrink-0"
-            >
-              <option value={`${new Date().toISOString().split('T')[0]}_${new Date().toISOString().split('T')[0]}`}>Today</option>
-              <option value={`${new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${new Date().toISOString().split('T')[0]}`}>7 days</option>
-              <option value={`${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${new Date().toISOString().split('T')[0]}`}>30 days</option>
-              <option value={`${new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}_${new Date().toISOString().split('T')[0]}`}>90 days</option>
-            </select>
-          </div>
-        </div>
+              options={dateFilterOptions}
+              placeholder=""
+              className="min-w-[140px]"
+            />
+          }
+        />
 
         {/* Account Warning/Restriction/Suspended/Blocked Alert Banner */}
         {user?.blockedTill && new Date(user.blockedTill) > new Date() && (
@@ -354,54 +353,49 @@ const Dashboard = () => {
         )}
 
         {ratings?.restrictionsActive && !user?.isSuspended && !(user?.blockedTill && new Date(user.blockedTill) > new Date()) && (
-          <div className="bg-warning/5 border border-warning/20 p-4 rounded-2xl flex items-start gap-3 shadow-sm border-l-4 border-l-warning">
-            <FiAlertTriangle className="w-7 h-7 text-warning shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-warning text-sm">Account Restricted</p>
-              <div className="text-warning text-xs mt-1 space-y-1 leading-relaxed">
+          <Alert
+            variant="warning"
+            title="Account Restricted"
+            message={
+              <div className="space-y-1">
                 <p>Your account is currently restricted. Restricted features have been disabled.</p>
                 <p><strong>Current Status:</strong> Restricted</p>
                 <p><strong>Reason:</strong> {ratings.restrictionReason || 'Manual restriction'}</p>
                 {ratings.restrictedUntil && <p><strong>Action Date:</strong> {new Date(ratings.restrictedUntil).toLocaleString()}</p>}
               </div>
-            </div>
-          </div>
+            }
+          />
         )}
 
         {profile && !profile.approved && (
-          <div className="bg-amber-500/10 border border-amber-500/20 p-4 rounded-2xl flex items-start gap-3 shadow-sm border-l-4 border-l-amber-500">
-            <FiClock className="w-7 h-7 text-amber-600 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-bold text-amber-800 text-sm">Account Verification Pending</p>
-              <p className="text-amber-700 text-xs mt-1 leading-relaxed">
-                Your provider profile and documents are submitted and under review by Admin. You can view your dashboard, profile, and payout settings. Customer bookings will be enabled once Admin approves your account.
-              </p>
-            </div>
-          </div>
-        )}        {profile && (() => {
+          <Alert
+            variant="warning"
+            title="Account Verification Pending"
+            message="Your provider profile and documents are submitted and under review by Admin. You can view your dashboard, profile, and payout settings. Customer bookings will be enabled once Admin approves your account."
+          />
+        )}
+        {profile && (() => {
           const payoutState = getProviderPayoutState(profile.bankDetails);
           return (
             <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shrink-0 ${
-                  payoutState.statusColor === 'emerald'
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shrink-0 ${payoutState.statusColor === 'emerald'
                     ? 'bg-emerald-600'
                     : payoutState.statusColor === 'rose'
                       ? 'bg-rose-600'
                       : 'bg-amber-500'
-                }`}>
+                  }`}>
                   <FiCreditCard className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Payout Readiness Status</span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                      payoutState.statusColor === 'emerald'
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${payoutState.statusColor === 'emerald'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : payoutState.statusColor === 'rose'
                           ? 'bg-rose-50 text-rose-700 border-rose-200'
                           : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}>
+                      }`}>
                       {payoutState.statusLabel}
                     </span>
                   </div>
@@ -417,13 +411,12 @@ const Dashboard = () => {
               <div className="flex items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-neutral-100">
                 <div className="text-left md:text-right">
                   <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">Withdrawal Ready</span>
-                  <span className={`text-xs font-extrabold ${
-                    payoutState.isWithdrawalReady
+                  <span className={`text-xs font-extrabold ${payoutState.isWithdrawalReady
                       ? 'text-emerald-600'
                       : payoutState.statusColor === 'rose'
                         ? 'text-rose-600'
                         : 'text-amber-600'
-                  }`}>
+                    }`}>
                     {payoutState.withdrawalReadyLabel}
                   </span>
                 </div>
@@ -768,7 +761,7 @@ const Dashboard = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
     </div>
   );
 };

@@ -256,6 +256,13 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  notificationPreferences: {
+    promotional: { type: Boolean, default: true },
+    pushEnabled: { type: Boolean, default: true },
+    emailMarketing: { type: Boolean, default: true },
+    smsMarketing: { type: Boolean, default: false },
+    unsubscribedAt: { type: Date, default: null }
+  },
   isDeleted: {
     type: Boolean,
     default: false,

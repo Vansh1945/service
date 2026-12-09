@@ -15,7 +15,6 @@ import { getDynamicCategoryIcon } from './components/categoryIconHelper';
 import ServiceFilterPanel from './components/ServiceFilterPanel';
 
 const ServiceListing = () => {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { getMergedPrice, handleBookNow } = useSurchargeBooking();
@@ -27,7 +26,7 @@ const ServiceListing = () => {
   const [visibleCount, setVisibleCount] = useState(10);
 
   // Filter states
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState(searchParams.get('search') || '');
   const getInitialCategories = () => {
     const cats = searchParams.get('categories') || searchParams.get('category');
@@ -55,20 +54,6 @@ const ServiceListing = () => {
       params.delete('sort');
     }
     setSearchParams(params);
-  };
-
-  const handleSearch = (value) => {
-    setSearchTerm(value);
-    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
-    searchTimeoutRef.current = setTimeout(() => {
-      const params = new URLSearchParams(searchParams);
-      if (value) params.set('search', value);
-      else params.delete('search');
-      if (selectedCategories.length > 0) params.set('categories', selectedCategories.join(','));
-      else params.delete('categories');
-      lastPushedSearchRef.current = value;
-      setSearchParams(params);
-    }, 300);
   };
 
   useEffect(() => {

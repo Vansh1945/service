@@ -133,6 +133,15 @@ const sendMail = async ({ to, subject, html, templateType, variables, attachment
   const apiKey = process.env.SMTP_PASS;
   const senderEmail = process.env.SMTP_USER;
 
+  if (!apiKey || !senderEmail) {
+    console.warn('[sendMail] Email provider not configured (missing SMTP_USER or SMTP_PASS).');
+    return {
+      success: false,
+      status: 'unconfigured',
+      message: 'Email provider credentials (SMTP_USER / SMTP_PASS) are not configured.'
+    };
+  }
+
   let finalHtml = html || '';
   let finalSubject = subject || '';
 
@@ -252,12 +261,20 @@ const sendMail = async ({ to, subject, html, templateType, variables, attachment
     if (config?.companyName) senderName = config.companyName;
   } catch (_) { }
 
+  const plainTextFallback = String(finalHtml || '')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
   const payload = {
     sender: { name: senderName, email: senderEmail },
     to: [{ email: to }],
     replyTo: { name: senderName, email: senderEmail },
     subject: finalSubject,
     htmlContent: finalHtml,
+    ...(plainTextFallback && { textContent: plainTextFallback }),
     headers: {
       "X-Mailer": senderName,
       "List-Unsubscribe": `<mailto:${senderEmail}?subject=Unsubscribe>`,
@@ -280,24 +297,39 @@ const sendMail = async ({ to, subject, html, templateType, variables, attachment
     ];
   }
 
-  try {
-    const response = await axios.post('https://api.brevo.com/v3/smtp/email', payload, {
-      headers: {
-        'api-key': apiKey,
-        'Content-Type': 'application/json',
-        'accept': 'application/json'
-      }
-    });
+  const maxAttempts = 2;
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await axios.post('https://api.brevo.com/v3/smtp/email', payload, {
+        headers: {
+          'api-key': apiKey,
+          'Content-Type': 'application/json',
+          'accept': 'application/json'
+        },
+        timeout: 10000
+      });
 
-    console.log(`Email sent successfully to ${to}, Message ID: ${response.data.messageId}`);
-    return {
-      success: true,
-      messageId: response.data.messageId
-    };
-  } catch (error) {
-    console.error("Brevo API Error in sendMail:", error.response?.data || error.message);
-    throw new Error(`Failed to send email via Brevo API: ${error.response?.data?.message || error.message}`);
+      console.log(`Email sent successfully to ${to}, Message ID: ${response.data.messageId}`);
+      return {
+        success: true,
+        status: 'sent',
+        messageId: response.data.messageId
+      };
+    } catch (error) {
+      lastError = error;
+      const statusCode = error.response?.status;
+      const isRetryable = !statusCode || statusCode >= 500 || statusCode === 429;
+      if (attempt < maxAttempts && isRetryable) {
+        await new Promise((r) => setTimeout(r, 500 * attempt));
+        continue;
+      }
+      break;
+    }
   }
+
+  console.error("Brevo API Error in sendMail:", lastError?.response?.data || lastError?.message);
+  throw new Error(`Failed to send email via Brevo API: ${lastError?.response?.data?.message || lastError?.message}`);
 };
 
 module.exports = { sendMail, DEFAULT_EMAIL_TEMPLATES };

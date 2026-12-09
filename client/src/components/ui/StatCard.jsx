@@ -29,8 +29,8 @@ const StatCard = ({
         </div>
       )}
       <div className="min-w-0 flex-grow">
-        <p className="text-xs font-semibold text-neutral-500 mb-0.5 break-words leading-tight">{title}</p>
-        <div className="text-base sm:text-lg font-bold text-secondary leading-normal">{value}</div>
+        <p className="text-[13px] font-medium text-neutral-500 mb-0.5 break-words leading-tight">{title}</p>
+        <div className="text-[22px] sm:text-[24px] lg:text-[26px] font-semibold text-neutral-900 leading-tight tabular-nums">{value}</div>
         {trendValue && (
           <p className={`text-xs font-medium mt-1 ${trend === 'up' ? 'text-success' : trend === 'down' ? 'text-danger' : 'text-neutral-500'}`}>
             {trend === 'up' ? '↑' : trend === 'down' ? '↓' : '•'} {trendValue}% {trend === 'up' || trend === 'down' ? 'than last month' : ''}

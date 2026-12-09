@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import AddressSelector from '../../../components/AddressSelector';
 import Processing from '../../../components/ui/Processing';
+import { formatAddress } from '../../../utils/format';
 
 // ─── Static sub-components (defined OUTSIDE to avoid remount) ──────────────
 
@@ -217,19 +218,7 @@ const CustomerRegistration = () => {
         updatedAddress.street = houseNum && rd ? `${houseNum}, ${rd}` : (houseNum || rd);
 
         // Re-build formattedAddress based on the changed inputs
-        updatedAddress.formattedAddress = buildAddressPreview(updatedAddress) || smartAddressBuilder(
-          {
-            house_number: updatedAddress.houseNumber,
-            road: updatedAddress.road,
-            residential: updatedAddress.area,
-            neighbourhood: updatedAddress.area,
-            suburb: updatedAddress.area,
-            city: updatedAddress.city,
-            state: updatedAddress.state,
-            postcode: updatedAddress.pincode
-          },
-
-        );
+        updatedAddress.formattedAddress = formatAddress(updatedAddress);
 
         return {
           ...prev,
@@ -250,33 +239,6 @@ const CustomerRegistration = () => {
         return newErrors;
       });
     }
-  };
-
-  const handleStateCityChange = (state, city) => {
-    setFormData(prev => {
-      const updatedAddress = { ...prev.address };
-      if (state !== undefined) updatedAddress.state = state;
-      if (city !== undefined) updatedAddress.city = city;
-
-      updatedAddress.formattedAddress = buildAddressPreview(updatedAddress) || smartAddressBuilder(
-        {
-          house_number: updatedAddress.houseNumber,
-          road: updatedAddress.road,
-          residential: updatedAddress.area,
-          neighbourhood: updatedAddress.area,
-          suburb: updatedAddress.area,
-          city: updatedAddress.city,
-          state: updatedAddress.state,
-          postcode: updatedAddress.pincode
-        },
-        ""
-      );
-
-      return {
-        ...prev,
-        address: updatedAddress
-      };
-    });
   };
 
   const handleValidationErrors = (backendErrors) => {
@@ -303,7 +265,7 @@ const CustomerRegistration = () => {
     setErrors({});
 
     try {
-      const response = await register(formData);
+      await register(formData);
       showToast('Your account has been created successfully.', 'success');
       navigate('/login');
     } catch (err) {

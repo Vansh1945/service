@@ -682,19 +682,19 @@ class PaymentService {
         return res.status(400).json({ error: 'Missing signature header' });
       }
 
-      // Verify signature (check RAZORPAY_WEBHOOK_SECRET first, then fallback to RAZORPAYX_WEBHOOK_SECRET)
+      // Verify signature (constant-time comparison; check RAZORPAY_WEBHOOK_SECRET first, then RAZORPAYX_WEBHOOK_SECRET)
       const secret1 = process.env.RAZORPAY_WEBHOOK_SECRET;
       const secret2 = process.env.RAZORPAYX_WEBHOOK_SECRET;
-      let isValidSignature = false;
+      const verifyConstantTime = (secret) => {
+        if (!secret) return false;
+        const expected = crypto.createHmac('sha256', secret).update(bodyData).digest('hex');
+        const expectedBuf = Buffer.from(expected, 'utf8');
+        const sigBuf = Buffer.from(String(signature), 'utf8');
+        if (expectedBuf.length !== sigBuf.length) return false;
+        return crypto.timingSafeEqual(expectedBuf, sigBuf);
+      };
 
-      if (secret1) {
-        const sig1 = crypto.createHmac('sha256', secret1).update(bodyData).digest('hex');
-        if (sig1 === signature) isValidSignature = true;
-      }
-      if (!isValidSignature && secret2) {
-        const sig2 = crypto.createHmac('sha256', secret2).update(bodyData).digest('hex');
-        if (sig2 === signature) isValidSignature = true;
-      }
+      const isValidSignature = verifyConstantTime(secret1) || verifyConstantTime(secret2);
 
       if (!isValidSignature) {
         global.logger.warn(`[Payment Security Alert] Webhook Error: Invalid signature ${signature}`);
@@ -721,25 +721,12 @@ class PaymentService {
       }
 
       const entityId = payment?.id || payoutEntity?.id || qrEntity?.id || refundEntity?.id;
-
-      // Enforce Webhook Idempotency
       const eventId = payload.id || `${event}:${entityId}`;
-      try {
-        const WebhookIdempotency = mongoose.models.WebhookIdempotency || mongoose.model('WebhookIdempotency', new mongoose.Schema({
-          eventId: { type: String, required: true, unique: true },
-          processedAt: { type: Date, default: Date.now, expires: 7776000 } // TTL: 90 days (90 * 24 * 60 * 60 = 7,776,000 seconds)
-        }));
-        if (typeof WebhookIdempotency.syncIndexes === 'function') {
-          WebhookIdempotency.syncIndexes().catch(() => { });
-        }
-        await WebhookIdempotency.create({ eventId });
-      } catch (idempErr) {
-        if (idempErr.code === 11000) {
-          global.logger.info(`[Webhook Duplicate] Webhook event ${eventId} already processed. Skipping to prevent duplicate processing.`);
-          return res.status(200).json({ status: 'success', duplicate: true });
-        }
-        throw idempErr;
-      }
+
+      const WebhookIdempotency = mongoose.models.WebhookIdempotency || mongoose.model('WebhookIdempotency', new mongoose.Schema({
+        eventId: { type: String, required: true, unique: true },
+        processedAt: { type: Date, default: Date.now, expires: 7776000 } // TTL: 90 days
+      }));
 
       global.logger.info(`Webhook received: ${event}, Entity ID: ${entityId}, Event ID: ${eventId}`);
 
@@ -747,10 +734,24 @@ class PaymentService {
       session.startTransaction();
 
       let bookingToAssignId = null;
+      let syncMeta = null;
 
       try {
+        // Enforce atomic Webhook Idempotency INSIDE the transaction so failed transactions roll back
+        try {
+          await WebhookIdempotency.create([{ eventId }], { session });
+        } catch (idempErr) {
+          if (idempErr.code === 11000) {
+            await session.abortTransaction();
+            global.logger.info(`[Webhook Duplicate] Webhook event ${eventId} already processed. Skipping.`);
+            return res.status(200).json({ status: 'success', duplicate: true });
+          }
+          throw idempErr;
+        }
+
         if (event.startsWith('payout.')) {
           await handlePayoutWebhook(event, payoutEntity, session);
+          syncMeta = { kind: 'payout', entityId, status: payoutEntity?.status || event };
         } else {
           const TransactionController = require('./transaction-controller');
           const Transaction = require('./transaction-model');
@@ -759,28 +760,54 @@ class PaymentService {
             case 'qr_code.credited': {
               const qrEntityObj = payload.payload?.qr_code?.entity || payload.payload?.payment?.entity;
               await TransactionController.handleQRSuccessPayment(qrEntityObj || payment, session, qrEntityObj?.id);
+              syncMeta = { kind: 'payment', eventType: 'payment.verified', entityId: qrEntityObj?.id || payment?.id, status: 'paid' };
               break;
             }
             case 'payment.captured': {
               const isQRPayment = payment?.notes?.qrCodeId || payment?.qr_code_id || payment?.description?.includes('QR');
               if (isQRPayment) {
                 await TransactionController.handleQRSuccessPayment(payment, session, payment?.notes?.qrCodeId || payment?.qr_code_id);
+                syncMeta = { kind: 'payment', eventType: 'payment.verified', entityId: payment?.id, status: 'paid' };
               } else {
                 await TransactionController.handleSuccessfulPayment(payment, session);
                 const txn = await Transaction.findOne({ razorpayOrderId: payment?.order_id }).session(session);
                 if (txn) {
                   bookingToAssignId = txn.booking;
+                  syncMeta = {
+                    kind: 'payment',
+                    eventType: 'payment.verified',
+                    entityId: txn._id,
+                    bookingId: txn.booking,
+                    userId: txn.user,
+                    status: 'paid',
+                    amount: txn.amount,
+                  };
                 }
               }
               break;
             }
             case 'payment.failed': {
               await TransactionController.handleFailedPayment(payment, session);
+              const failedTxn = await Transaction.findOne({ razorpayOrderId: payment?.order_id }).session(session);
+              syncMeta = {
+                kind: 'payment',
+                eventType: 'payment.failed',
+                entityId: failedTxn?._id || payment?.id,
+                bookingId: failedTxn?.booking,
+                userId: failedTxn?.user,
+                status: 'failed',
+              };
               break;
             }
             case 'refund.processed':
             case 'refund.created': {
               await TransactionController.handleRefundProcessed(refundEntity || payment, session);
+              syncMeta = {
+                kind: 'refund',
+                eventType: 'refund.updated',
+                entityId: refundEntity?.id || payment?.id,
+                status: refundEntity?.status || 'processed',
+              };
               break;
             }
             default:
@@ -790,6 +817,28 @@ class PaymentService {
 
         await session.commitTransaction();
         res.status(200).json({ status: 'success' });
+
+        // Emit real-time updates ONLY after DB transaction commits
+        if (syncMeta) {
+          try {
+            const { emitPaymentSync, emitWalletSync, emitBookingSync } = require('../../shared/socket/realtime-events');
+            if (syncMeta.kind === 'payout') {
+              emitWalletSync({ eventType: 'payout.updated', entityId: syncMeta.entityId, data: { status: syncMeta.status } });
+            } else {
+              emitPaymentSync(syncMeta);
+              if (syncMeta.bookingId && syncMeta.eventType === 'payment.verified') {
+                emitBookingSync({
+                  eventType: 'booking.updated',
+                  bookingId: syncMeta.bookingId,
+                  customerId: syncMeta.userId,
+                  status: 'confirmed',
+                });
+              }
+            }
+          } catch (emitErr) {
+            global.logger.error('Error emitting webhook realtime sync:', emitErr.message);
+          }
+        }
 
         if (bookingToAssignId) {
           try {

@@ -319,6 +319,7 @@ const SurgeManagement = () => {
         const childMicros = zones.filter(z => z.zoneLevel === 'micro' && cityIds.map(id => id.toString()).includes((z.parentZone?._id || z.parentZone || '').toString()));
         newZones = Array.from(new Set([...newZones, ...cityIds, ...childMicros.map(m => m._id)]));
       } else if (zone.zoneLevel === 'city') {
+        const childMicros = zones.filter(z => z.zoneLevel === 'micro' && (z.parentZone?._id || z.parentZone || '').toString() === zoneId);
         newZones = Array.from(new Set([...newZones, ...childMicros.map(m => m._id)]));
         const parentStateId = (zone.parentZone?._id || zone.parentZone || '').toString();
         if (parentStateId) {
@@ -1155,7 +1156,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
     if (form.scope === 'zone') {
       const rZoneId = (r.zoneId?._id || r.zoneId || '').toString();
       const selectedZone = (form.zoneIds && form.zoneIds[0]) ? form.zoneIds[0] : form.zoneId;
-      const fZoneId = (typeof selectedZone === 'object' ? (selectedZone?._id || selectedZone?.id) : (selectedZone || '')).toString();
+      const fZoneId = (typeof selectedZone === 'object' ? (selectedZone?._id || selectedZone?.id || '') : (selectedZone || '')).toString();
       return rZoneId === fZoneId && fZoneId !== '';
     }
     return true; // global scope conflict

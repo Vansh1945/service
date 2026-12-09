@@ -312,8 +312,6 @@ const ComplaintsPage = () => {
       toast.error(err.response?.data?.message || 'Failed to reopen');
     }
   };
-  const getStatusStyle = getCustomStatusStyle;
-
   const selectedBooking = bookings.find(b => b._id === formData.bookingId);
 
   const isFormDisabled =

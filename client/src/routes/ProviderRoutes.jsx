@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import LoadingSpinner from "../components/ui/Loader";
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -24,6 +24,7 @@ const ProviderCalendar = lazyWithPreload(() => import("../features/provider/book
 const ProviderTrackingPage = lazyWithPreload(() => import("../features/shared/live-tracking/LiveTrackingPage"));
 
 const ProviderRoutes = () => {
+    const location = useLocation();
     // ⚡ Preload critical components on mount for smoother interactions
     useEffect(() => {
         ProviderDashboard.preload();
@@ -35,7 +36,7 @@ const ProviderRoutes = () => {
     }, []);
 
     return (
-        <AppErrorBoundary>
+        <AppErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<LoadingSpinner />}>
                 <Routes>
                     <Route element={<ProtectedRoute allowedRoles={["provider"]} requireTest />}>

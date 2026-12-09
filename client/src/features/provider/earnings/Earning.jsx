@@ -15,6 +15,7 @@ import Pagination from '../../../components/ui/Pagination';
 
 import StatCard from '../../../components/ui/StatCard';
 import StatusBadge from '../../../components/ui/StatusBadge';
+import { PageHeader, Tabs } from '../../../components/shared';
 
 // ── Shared UI Badge ─────────────────────
 const Badge = ({ status, className = "" }) => (
@@ -323,14 +324,12 @@ const ProviderEarningsDashboard = () => {
       <div className="max-w-7xl mx-auto px-4 py-6 md:py-8 flex flex-col gap-6">
 
         {/* Header (Desktop only) */}
-        <div className="hidden md:flex flex-row items-center justify-between border-b border-neutral-100 pb-3">
-          <div>
-            <h1 className="text-xl font-bold text-neutral-800 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              Earnings
-            </h1>
-            <p className="text-xs text-neutral-500">Track payouts and available balance</p>
-          </div>
+        <div className="hidden md:block">
+          <PageHeader
+            title="Earnings"
+            subtitle="Track payouts and available balance"
+            className="mb-0"
+          />
         </div>
 
         {/* Time Filter */}
@@ -528,23 +527,12 @@ const ProviderEarningsDashboard = () => {
         </div>
 
         {/* Scrollable Sticky Tabs */}
-        <div className="sticky top-0 z-20 bg-neutral-50/95 backdrop-blur-md border-b border-neutral-200/50 flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-2.5">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold transition-all rounded-full whitespace-nowrap border border-transparent ${activeTab === tab.id
-                  ? 'bg-primary text-white shadow-sm font-extrabold'
-                  : 'text-neutral-550 hover:text-neutral-800 hover:bg-white hover:border-neutral-100'
-                  }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="sticky top-0 z-20 bg-neutral-50/95 backdrop-blur-md py-2">
+          <Tabs
+            tabs={tabs}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
         </div>
 
         {/* Tab content area */}

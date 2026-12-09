@@ -6,7 +6,7 @@ import Processing from '../../../../components/ui/Processing';
 import { updateProfile, updateprofilepic } from '../../../../services/CustomerService';
 import { compressImage } from '../../../../utils/format';
 
-const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, isWalletEnabled, onNavigateTab, children }) => {
+const PersonalDetails = ({ profile, setProfile, isEditing, setIsEditing, onNavigateTab, children }) => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [loading, setLoading] = useState(false);
 

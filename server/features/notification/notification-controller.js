@@ -3,7 +3,15 @@ const Notification = require('./notification-model');
 const User = require('../user/user-model');
 const Provider = require('../provider/provider-model');
 const Admin = require('../admin/admin-model');
-const { sendBroadcastNotification, scheduleNotification } = require('./notification-service');
+const {
+    sendBroadcastNotification,
+    scheduleNotification,
+    estimateAudience,
+    sendTestBroadcast,
+    validateCampaignVariables,
+    sanitizeCampaignUrl
+} = require('./notification-service');
+const jwt = require('jsonwebtoken');
 
 /**
  * Helper to fetch zone and all its ancestors recursively
@@ -438,11 +446,19 @@ const removeToken = async (req, res, next) => {
 const sendBroadcast = async (req, res, next) => {
     try {
         const {
+            campaignName = null,
+            channels = ['in_app', 'push'],
             audience = 'all',
             targetRole,
+            selectedUserIds = [],
             title,
             body,
             message,
+            emailSubject = null,
+            ctaText = null,
+            imageUrl = null,
+            smsTemplateId = null,
+            smsSenderId = null,
             url = '/',
             type = 'broadcast',
             scheduledFor,
@@ -452,6 +468,8 @@ const sendBroadcast = async (req, res, next) => {
             targetCity,
             providerCategory,
             targetProviderCategory,
+            providerStatus = 'all',
+            subscriptionStatus = 'all',
             minBookings = 0
         } = req.body;
 
@@ -460,14 +478,25 @@ const sendBroadcast = async (req, res, next) => {
         const finalScheduledTime = scheduledFor || scheduledTime;
         const finalCity = city || targetCity;
         const finalCategory = providerCategory || targetProviderCategory;
+        const safeUrl = sanitizeCampaignUrl(url);
 
         if (!title || !finalBody) {
             return res.status(400).json({ success: false, message: 'Title and message are required' });
         }
 
-        const validAudiences = ['all', 'customer', 'provider'];
+        const varCheckTitle = validateCampaignVariables(title);
+        const varCheckBody = validateCampaignVariables(finalBody);
+        if (!varCheckTitle.valid || !varCheckBody.valid) {
+            const badVars = [...new Set([...varCheckTitle.unknownVariables, ...varCheckBody.unknownVariables])];
+            return res.status(400).json({
+                success: false,
+                message: `Unsupported template variable(s): ${badVars.join(', ')}`
+            });
+        }
+
+        const validAudiences = ['all', 'customer', 'provider', 'selected'];
         if (!validAudiences.includes(finalAudience)) {
-            return res.status(400).json({ success: false, message: 'audience must be all, customer, or provider' });
+            return res.status(400).json({ success: false, message: 'audience must be all, customer, provider, or selected' });
         }
 
         // Handle Scheduling
@@ -477,15 +506,25 @@ const sendBroadcast = async (req, res, next) => {
             }
 
             const schedResult = await scheduleNotification({
+                campaignName,
+                channels,
                 audience: finalAudience,
+                selectedUserIds,
                 title,
                 body: finalBody,
-                url,
+                emailSubject,
+                ctaText,
+                imageUrl,
+                smsTemplateId,
+                smsSenderId,
+                url: safeUrl,
                 type,
                 scheduledTime: finalScheduledTime,
                 targetCity: finalCity,
                 targetZones: req.body.targetZones || [],
                 targetProviderCategory: finalCategory,
+                targetProviderStatus: providerStatus,
+                targetSubscriptionStatus: subscriptionStatus,
                 minBookings
             });
 
@@ -498,11 +537,19 @@ const sendBroadcast = async (req, res, next) => {
 
         // Create parent broadcast record
         const parentBroadcast = await Notification.create({
+            campaignName,
+            channels,
             title,
             message: finalBody,
+            emailSubject,
+            ctaText,
+            imageUrl,
+            smsTemplateId,
+            smsSenderId,
             type: 'broadcast',
             audience: finalAudience,
-            url,
+            selectedUserIds,
+            url: safeUrl,
             totalSent: 0,
             successCount: 0,
             deliveredCount: 0,
@@ -510,6 +557,8 @@ const sendBroadcast = async (req, res, next) => {
             targetCity: finalCity,
             targetZones: req.body.targetZones || [],
             targetProviderCategory: finalCategory,
+            targetProviderStatus: providerStatus,
+            targetSubscriptionStatus: subscriptionStatus,
             minBookings,
             status: 'sent',
             sentAt: new Date()
@@ -521,21 +570,29 @@ const sendBroadcast = async (req, res, next) => {
             targetZones: req.body.targetZones || [],
             category: finalCategory,
             minBookings,
-            providerStatus: req.body.providerStatus
+            providerStatus,
+            subscriptionStatus,
+            selectedUserIds
         };
 
         const result = await sendBroadcastNotification(finalAudience, {
+            channels,
             title,
             body: finalBody,
-            url,
-            data: { type, url }
+            emailSubject,
+            ctaText,
+            imageUrl,
+            smsTemplateId,
+            smsSenderId,
+            url: safeUrl,
+            data: { type, url: safeUrl }
         }, filters, parentBroadcast._id);
 
         if (!result.success && result.sent === 0 && result.total === 0) {
             await Notification.findByIdAndDelete(parentBroadcast._id);
             return res.status(200).json({
                 success: false,
-                message: result.message || 'No matching users/devices found',
+                message: result.message || 'No eligible consented recipients found for the selected audience',
                 data: result
             });
         }
@@ -545,6 +602,10 @@ const sendBroadcast = async (req, res, next) => {
         parentBroadcast.successCount = result.sent || 0;
         parentBroadcast.deliveredCount = result.sent || 0;
         parentBroadcast.failureCount = result.failed || 0;
+        parentBroadcast.targetedCount = result.targetedCount || result.total || 0;
+        parentBroadcast.skippedCount = result.skippedCount || 0;
+        parentBroadcast.unsubscribedCount = result.unsubscribedCount || 0;
+        if (result.channelStats) parentBroadcast.channelStats = result.channelStats;
         await parentBroadcast.save();
 
         // Emit real-time stats update via socket
@@ -552,8 +613,8 @@ const sendBroadcast = async (req, res, next) => {
 
         return res.status(200).json({
             success: true,
-            message: `Broadcast sent to ${result.sent} device(s) out of ${result.total}`,
-            data: result
+            message: `Campaign processed: ${result.sent} delivered across selected channel(s) (${result.total} eligible recipients)`,
+            data: { ...result, broadcastId: parentBroadcast._id }
         });
     } catch (error) {
         global.logger.error(`[NotificationController.sendBroadcast] Route: ${req.originalUrl || req.url} - sendBroadcast error: ${error.message}`, error);
@@ -601,6 +662,10 @@ const getAdminNotifications = async (req, res, next) => {
                     $project: {
                         _id: 1,
                         title: 1,
+                        campaignName: 1,
+                        channels: 1,
+                        ctaText: 1,
+                        imageUrl: 1,
                         message: 1,
                         type: 1,
                         audience: 1,
@@ -613,6 +678,11 @@ const getAdminNotifications = async (req, res, next) => {
                         targetZones: 1,
                         targetProviderCategory: 1,
                         minBookings: 1,
+                        targetedCount: 1,
+                        skippedCount: 1,
+                        unsubscribedCount: 1,
+                        channelStats: 1,
+                        failureCount: 1,
                         isDeletedByAdmin: 1,
                         createdAt: 1,
                         updatedAt: 1,
@@ -1181,6 +1251,134 @@ const uploadNotificationImage = async (req, res, next) => {
     }
 };
 
+/**
+ * POST /api/notifications/estimate-audience
+ * Admin-only: Estimate eligible consented recipients per channel
+ */
+const estimateBroadcastAudience = async (req, res, next) => {
+    try {
+        const {
+            audience = 'all',
+            city,
+            targetCity,
+            targetZones = [],
+            providerCategory,
+            targetProviderCategory,
+            providerStatus = 'all',
+            subscriptionStatus = 'all',
+            minBookings = 0,
+            selectedUserIds = []
+        } = req.body || {};
+
+        const data = await estimateAudience(audience, {
+            city: city || targetCity,
+            targetZones,
+            category: providerCategory || targetProviderCategory,
+            providerStatus,
+            subscriptionStatus,
+            minBookings,
+            selectedUserIds
+        });
+
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        global.logger.error(`[NotificationController.estimateBroadcastAudience] Error: ${error.message}`, error);
+        next(error);
+    }
+};
+
+/**
+ * POST /api/notifications/test-broadcast
+ * Admin-only: Send a safe test message to explicitly provided test recipient(s)
+ */
+const sendTestCampaign = async (req, res, next) => {
+    try {
+        const varCheckTitle = validateCampaignVariables(req.body.title || '');
+        const varCheckBody = validateCampaignVariables(req.body.body || '');
+        if (!varCheckTitle.valid || !varCheckBody.valid) {
+            const badVars = [...new Set([...varCheckTitle.unknownVariables, ...varCheckBody.unknownVariables])];
+            return res.status(400).json({
+                success: false,
+                message: `Unsupported template variable(s): ${badVars.join(', ')}`
+            });
+        }
+
+        const results = await sendTestBroadcast({
+            ...req.body,
+            adminId: req.userID
+        });
+        return res.status(200).json({ success: true, message: 'Test delivery processed', data: results });
+    } catch (error) {
+        global.logger.error(`[NotificationController.sendTestCampaign] Error: ${error.message}`, error);
+        next(error);
+    }
+};
+
+/**
+ * GET or POST /api/notifications/unsubscribe
+ * Public (with signed token) or authenticated user marketing opt-out
+ */
+const unsubscribeMarketing = async (req, res, next) => {
+    try {
+        const token = req.query.token || req.body?.token;
+        let userId = req.userID;
+        let role = req.role;
+        let channel = req.body?.channel || req.query?.channel || 'email';
+
+        if (token) {
+            try {
+                const secret = process.env.JWT_SECRET || 'fallback_unsubscribe_secret';
+                const decoded = jwt.verify(token, secret);
+                if (decoded.purpose !== 'marketing_unsubscribe') {
+                    return res.status(400).json({ success: false, message: 'Invalid unsubscribe token' });
+                }
+                userId = decoded.userId;
+                role = decoded.role;
+                channel = decoded.channel || channel;
+            } catch {
+                return res.status(400).json({ success: false, message: 'Expired or invalid unsubscribe token' });
+            }
+        }
+
+        if (!userId) {
+            return res.status(401).json({ success: false, message: 'Authentication or valid unsubscribe token required' });
+        }
+
+        const Model = role === 'provider' ? Provider : User;
+        const update = { 'notificationPreferences.unsubscribedAt': new Date() };
+        if (channel === 'all' || channel === 'promotional') {
+            update['notificationPreferences.promotional'] = false;
+            update['notificationPreferences.emailMarketing'] = false;
+            update['notificationPreferences.smsMarketing'] = false;
+        } else if (channel === 'email') {
+            update['notificationPreferences.emailMarketing'] = false;
+        } else if (channel === 'sms') {
+            update['notificationPreferences.smsMarketing'] = false;
+        } else if (channel === 'push') {
+            update['notificationPreferences.pushEnabled'] = false;
+        }
+
+        await Model.updateOne({ _id: userId }, { $set: update });
+
+        if (req.method === 'GET' && req.accepts('html') && !req.xhr) {
+            return res.status(200).send(
+                '<html><body style="font-family:Arial,sans-serif;text-align:center;padding:48px;">' +
+                '<h2>You have been unsubscribed</h2>' +
+                '<p>Your marketing communication preferences have been updated.</p>' +
+                '</body></html>'
+            );
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: `Unsubscribed from ${channel} marketing communications.`
+        });
+    } catch (error) {
+        global.logger.error(`[NotificationController.unsubscribeMarketing] Error: ${error.message}`, error);
+        next(error);
+    }
+};
+
 module.exports = {
     getNotifications,
     markRead,
@@ -1189,6 +1387,9 @@ module.exports = {
     saveToken,
     removeToken,
     sendBroadcast,
+    estimateBroadcastAudience,
+    sendTestCampaign,
+    unsubscribeMarketing,
     getBroadcastHistory: getAdminNotifications,
     updateNotification,
     deleteNotification,

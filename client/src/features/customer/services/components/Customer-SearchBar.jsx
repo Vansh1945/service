@@ -31,8 +31,8 @@ const SearchBar = ({ placeholder = "Search services, categories, bookings..." })
   const { categories } = useCategory();
   const [services, setServices] = useState([]);
   const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [hasFetched, setHasFetched] = useState(false);
+  const [, setLoading] = useState(false);
+  const [, setHasFetched] = useState(false);
 
   // Active item index for keyboard navigation
   const [activeIndex, setActiveIndex] = useState(-1);

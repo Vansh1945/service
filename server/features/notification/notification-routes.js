@@ -49,6 +49,8 @@ const {
   saveTokenSchema,
   removeTokenSchema,
   sendBroadcastSchema,
+  testBroadcastSchema,
+  marketingUnsubscribeSchema,
   updateNotificationSchema,
   createTemplateSchema,
   updateTemplateSchema,
@@ -78,6 +80,16 @@ router.post('/upload-image', flexAuth, adminOnly, uploadBannerImage.fields([{ na
 
 // POST /api/notifications/send-broadcast — Admin only
 router.post('/send-broadcast', flexAuth, adminOnly, adminActionLimiter, validateBody(sendBroadcastSchema), notificationController.sendBroadcast);
+
+// POST /api/notifications/estimate-audience — Admin only
+router.post('/estimate-audience', flexAuth, adminOnly, validateBody(anyBodySchema), notificationController.estimateBroadcastAudience);
+
+// POST /api/notifications/test-broadcast — Admin only
+router.post('/test-broadcast', flexAuth, adminOnly, adminActionLimiter, validateBody(testBroadcastSchema), notificationController.sendTestCampaign);
+
+// GET & POST /api/notifications/unsubscribe — Public (signed token) or Authenticated opt-out
+router.get('/unsubscribe', notificationController.unsubscribeMarketing);
+router.post('/unsubscribe', flexAuth, validateBody(marketingUnsubscribeSchema), notificationController.unsubscribeMarketing);
 
 // GET /api/notifications/history — Admin only
 router.get('/history', flexAuth, adminOnly, notificationController.getBroadcastHistory);

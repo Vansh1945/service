@@ -129,36 +129,35 @@ const titleToEventIdMap = {
  */
 const computeNotificationUrl = (role, type, title, message, eventId = null, referenceId = null) => {
     const cleanEventId = eventId || titleToEventIdMap[title] || title || '';
-    const refIdStr = referenceId ? referenceId.toString() : '';
+    const refIdStr = referenceId ? encodeURIComponent(referenceId.toString()) : '';
 
     if (role === 'customer') {
-        if (cleanEventId === 'chat_message') return `/customer/bookings`;
-        if (cleanEventId === 'payment_success') return `/customer/profile`;
-        if (['booking_created', 'provider_assigned', 'provider_accepted', 'provider_reached', 'work_started', 'booking_completed', 'warranty_expiry'].includes(cleanEventId)) {
-            return `/customer/bookings`;
+        if (cleanEventId === 'payment_success' || cleanEventId === 'refund_completed') return `/customer/profile`;
+        if (['complaint_updated', 'complaint_resolved', 'complaint_rejected'].includes(cleanEventId)) return `/customer/complaints`;
+        if (['referral_reward', 'milestone_released'].includes(cleanEventId)) return `/customer/refer-earn`;
+        if (['chat_message', 'booking_created', 'provider_assigned', 'provider_accepted', 'provider_reached', 'work_started', 'booking_completed', 'warranty_expiry', 'admin_cancellation'].includes(cleanEventId)) {
+            return refIdStr ? `/customer/bookings?entityId=${refIdStr}` : `/customer/bookings`;
         }
-        if (cleanEventId === 'complaint_updated') return `/customer/complaints`;
     }
 
     if (role === 'provider') {
-        if (cleanEventId === 'chat_message') return `/provider/messages/${refIdStr}`;
-        if (cleanEventId === 'booking_completed') {
-            return `/provider/booking-requests/${refIdStr}`;
+        if (['chat_message', 'booking_created', 'provider_assigned', 'booking_completed', 'admin_cancellation', 'emergency_booking'].includes(cleanEventId)) {
+            return refIdStr ? `/provider/booking-requests?bookingId=${refIdStr}` : `/provider/booking-requests`;
         }
-        if (cleanEventId === 'booking_created' || cleanEventId === 'provider_assigned') {
-            return refIdStr ? `/provider/booking-requests/${refIdStr}` : `/provider/booking-requests`;
-        }
-        if (cleanEventId === 'payment_released' || cleanEventId === 'payout_success') return `/provider/earnings`;
-        if (['provider_verification_approved', 'provider_verification_rejected'].includes(cleanEventId)) {
-            return `/provider/profile`;
-        }
+        if (['payment_released', 'payout_success', 'withdraw_approved', 'withdraw_rejected'].includes(cleanEventId)) return `/provider/earnings`;
+        if (['provider_verification_approved', 'provider_verification_rejected'].includes(cleanEventId)) return `/provider/profile`;
+        if (['referral_reward', 'milestone_released'].includes(cleanEventId)) return `/provider/refer-providers`;
+        if (['complaint_updated', 'complaint_resolved', 'complaint_rejected'].includes(cleanEventId)) return `/provider/support`;
     }
 
     if (role === 'admin') {
-        if (cleanEventId === 'booking_created') return `/admin/bookings`;
-        if (cleanEventId === 'provider_registered' || cleanEventId === 'provider_verification_approved' || cleanEventId === 'provider_verification_rejected') return `/admin/providers/pending`;
-        if (cleanEventId === 'dispute_created') return `/admin/disputes`;
-        if (cleanEventId === 'refund_requested') return `/admin/refunds`;
+        if (['booking_created', 'emergency_booking', 'admin_cancellation'].includes(cleanEventId)) {
+            return refIdStr ? `/admin/bookings?search=${refIdStr}&openDetail=true` : `/admin/bookings`;
+        }
+        if (['provider_registered', 'provider_verification_approved', 'provider_verification_rejected'].includes(cleanEventId)) return `/admin/providers`;
+        if (['dispute_created', 'complaint_updated', 'complaint_resolved', 'complaint_rejected'].includes(cleanEventId)) return `/admin/complaints`;
+        if (['refund_requested', 'refund_approved', 'refund_completed'].includes(cleanEventId)) return `/admin/refunds`;
+        if (['withdrawal_requested', 'withdraw_approved', 'withdraw_rejected', 'payout_success'].includes(cleanEventId)) return `/admin/payout`;
         if (cleanEventId === 'fraud_alert') return `/admin/fraud`;
         if (cleanEventId === 'chat_monitor' || cleanEventId === 'chat_message') return `/admin/chat-monitor`;
     }
@@ -169,23 +168,25 @@ const computeNotificationUrl = (role, type, title, message, eventId = null, refe
         if (type === 'booking') return '/admin/bookings';
         if (textContext.includes('payout') || textContext.includes('withdraw') || type === 'withdrawal') return '/admin/payout';
         if (textContext.includes('provider') || textContext.includes('approved')) return '/admin/approve-providers';
-        if (textContext.includes('complaint')) return '/admin/complaints';
+        if (textContext.includes('complaint') || textContext.includes('dispute')) return '/admin/complaints';
         return '/admin/dashboard';
     }
 
     if (role === 'provider') {
-        if (textContext.includes('payout') || textContext.includes('withdraw')) return '/provider/dashboard'; // Route to provider payout if available
-        if (textContext.includes('review') || textContext.includes('feedback')) return '/provider/dashboard';
-        return '/provider/dashboard'; // Main dashboard hosts booking tables
+        if (textContext.includes('payout') || textContext.includes('withdraw') || type === 'withdrawal') return '/provider/earnings';
+        if (textContext.includes('review') || textContext.includes('feedback')) return '/provider/feedbacks';
+        if (type === 'booking' || textContext.includes('booking')) return '/provider/booking-requests';
+        return '/provider/dashboard';
     }
 
     if (role === 'customer') {
         if (type === 'booking' || textContext.includes('booking')) return '/customer/bookings';
-        if (type === 'payment') return '/customer/bookings'; // Customer payments relate to bookings
-        return '/customer/dashboard';
+        if (type === 'payment') return '/customer/bookings';
+        if (type === 'complaint') return '/customer/complaints';
+        return '/customer/services';
     }
 
-    return '/'; // Fallback
+    return '/';
 };
 
 const renderTemplateString = (str, context = {}) => {
@@ -696,7 +697,8 @@ module.exports = {
     notifyAdmins,
     setIO,
     renderTemplateString,
-    triggerEventNotification
+    triggerEventNotification,
+    computeNotificationUrl
 };
 
 

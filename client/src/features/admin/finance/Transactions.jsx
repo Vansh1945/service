@@ -6,7 +6,7 @@ import Pagination from '../../../components/ui/Pagination';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import PriceDisplay from '../../../components/PriceDisplay';
 import TransactionLedgerDetailModal from './components/TransactionLedgerDetailModal';
-import { fmtDateTime, fmtDate, truncateId } from '../../../utils/format';
+import { fmtDateTime, truncateId } from '../../../utils/format';
 import {
   Layers, RefreshCw, TrendingUp, TrendingDown, DollarSign,
   AlertCircle, ArrowUpRight, ArrowDownLeft, Minus, Receipt
@@ -112,7 +112,8 @@ const AdminTransactions = () => {
 
   const {
     getMergedQuery,
-    searchQuery } = useAdminFilter();
+    searchQuery,
+    setSearchQuery } = useAdminFilter();
 
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);

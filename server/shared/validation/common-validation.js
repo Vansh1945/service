@@ -289,11 +289,19 @@ const removeTokenSchema = z.object({
 });
 
 const sendBroadcastSchema = z.object({
-  audience: z.enum(['all', 'customer', 'provider']).optional(),
-  targetRole: z.enum(['all', 'customer', 'provider']).optional(),
+  campaignName: z.string().max(120).optional(),
+  channels: z.array(z.enum(['in_app', 'push', 'email', 'sms'])).min(1).optional(),
+  audience: z.enum(['all', 'customer', 'provider', 'selected']).optional(),
+  targetRole: z.enum(['all', 'customer', 'provider', 'selected']).optional(),
+  selectedUserIds: z.array(z.string()).optional(),
   title: z.string().min(1),
   body: z.string().optional(),
   message: z.string().optional(),
+  emailSubject: z.string().max(200).optional(),
+  ctaText: z.string().max(60).optional(),
+  imageUrl: z.string().optional().nullable(),
+  smsTemplateId: z.string().max(100).optional(),
+  smsSenderId: z.string().max(20).optional(),
   url: z.string().optional(),
   type: z.string().optional(),
   scheduledFor: z.string().optional().nullable(),
@@ -303,8 +311,29 @@ const sendBroadcastSchema = z.object({
   targetCity: z.string().optional(),
   providerCategory: z.string().optional(),
   targetProviderCategory: z.string().optional(),
+  providerStatus: z.string().optional(),
+  subscriptionStatus: z.string().optional(),
   minBookings: z.number().optional(),
   targetZones: z.array(z.string()).optional()
+});
+
+const testBroadcastSchema = z.object({
+  channels: z.array(z.enum(['in_app', 'push', 'email', 'sms'])).min(1),
+  title: z.string().min(1),
+  body: z.string().min(1),
+  emailSubject: z.string().optional(),
+  ctaText: z.string().optional(),
+  imageUrl: z.string().optional().nullable(),
+  url: z.string().optional(),
+  testEmail: z.string().email().optional().or(z.literal('')),
+  testPhone: z.string().optional(),
+  smsTemplateId: z.string().optional(),
+  smsSenderId: z.string().optional()
+});
+
+const marketingUnsubscribeSchema = z.object({
+  channel: z.enum(['all', 'email', 'sms', 'push', 'promotional']).optional(),
+  token: z.string().optional()
 });
 
 const updateNotificationSchema = z.object({
@@ -402,6 +431,8 @@ module.exports = {
   saveTokenSchema,
   removeTokenSchema,
   sendBroadcastSchema,
+  testBroadcastSchema,
+  marketingUnsubscribeSchema,
   updateNotificationSchema,
   createTemplateSchema,
   updateTemplateSchema

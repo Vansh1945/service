@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import ProtectedRoute from "../components/ProtectedRoute";
 import LoadingSpinner from "../components/ui/Loader";
@@ -18,8 +18,9 @@ const ReferEarn = lazy(() => import("../features/customer/marketing/ReferEarn"))
 const LiveTrackingPage = lazy(() => import("../features/shared/live-tracking/LiveTrackingPage"));
 
 const CustomerRoutes = () => {
+    const location = useLocation();
     return (
-        <AppErrorBoundary>
+        <AppErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<LoadingSpinner />}>
                 <Routes>
                     <Route element={<ProtectedRoute allowedRoles={["customer"]} />}>

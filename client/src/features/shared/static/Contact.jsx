@@ -84,7 +84,7 @@ const Contact = () => {
   };
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-white overflow-x-hidden">
       <Helmet>
         <title>Contact Us | {systemData.companyName || "Raj Electrical Services"} | 24/7 North India Support</title>
         <meta name="description" content={`Reach our professional electrical support desk at ${systemData.companyName || "Raj Electrical Services"}. Book emergency electrical support, home maintenance, and residential & commercial wiring services.`} />

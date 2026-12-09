@@ -3,7 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
     FiMenu, FiHome, FiDollarSign, FiMessageSquare, FiUser, FiChevronDown,
     FiLogOut, FiCheckCircle, FiActivity, FiHeadphones, FiVolumeX, FiAward,
-    FiCalendar, FiChevronRight, FiArrowLeft, FiFileText, FiSettings, FiCreditCard, FiAlertCircle
+    FiCalendar, FiChevronRight, FiArrowLeft, FiFileText, FiCreditCard
 } from 'react-icons/fi';
 import { FaBolt } from 'react-icons/fa';
 import { useAuth } from '../context/auth';
@@ -12,6 +12,7 @@ import NotificationBell from '../components/NotificationBell';
 import { useSocket } from '../socket/SocketContext';
 import { useNotification } from '../context/NotificationContext';
 import { toast } from '../components/ui/Toast';
+import { Alert } from '../components/shared';
 
 import axiosInstance from '../api/axiosInstance';
 import { getProviderAverageRating } from '../services/FeedbackService';
@@ -366,25 +367,25 @@ const ProviderLayout = () => {
                 <div className="w-full pt-1 pb-4">
                     {user?.approved === false && (
                         <div className="max-w-7xl mx-auto px-4 mb-4">
-                            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 shadow-xs">
-                                <div className="p-2 bg-amber-100 rounded-lg text-amber-700 shrink-0 mt-0.5">
-                                    <FiAlertCircle className="w-5 h-5" />
-                                </div>
-                                <div className="flex-1 text-left">
-                                    <h4 className="text-sm font-bold text-amber-900">Account Pending Verification</h4>
-                                    <p className="text-xs text-amber-700 mt-1 leading-relaxed">
-                                        Your provider account is currently undergoing admin verification. Please complete adding your <strong>Bank Account Details & UPI ID</strong> under Payout Settings so you can receive direct earnings once approved!
-                                    </p>
-                                    <Link
-                                        to="/provider/profile"
-                                        state={{ tab: 'payout' }}
-                                        className="inline-flex items-center gap-1.5 mt-2.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors shadow-xs"
-                                    >
-                                        <FiCreditCard className="w-4 h-4" />
-                                        <span>Add Bank Account & UPI ID</span>
-                                    </Link>
-                                </div>
-                            </div>
+                            <Alert
+                                variant="warning"
+                                title="Account Pending Verification"
+                                message={
+                                    <div className="space-y-2">
+                                        <p>
+                                            Your provider account is currently undergoing admin verification. Please complete adding your <strong>Bank Account Details & UPI ID</strong> under Payout Settings so you can receive direct earnings once approved!
+                                        </p>
+                                        <Link
+                                            to="/provider/profile"
+                                            state={{ tab: 'payout' }}
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors shadow-xs"
+                                        >
+                                            <FiCreditCard className="w-4 h-4" />
+                                            <span>Add Bank Account & UPI ID</span>
+                                        </Link>
+                                    </div>
+                                }
+                            />
                         </div>
                     )}
                     <Outlet />

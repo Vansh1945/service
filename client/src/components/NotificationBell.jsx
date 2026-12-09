@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/auth';
-import { getSocket } from '../socket/socket';
+import { useSocket } from '../socket/SocketContext';
 import { useNavigate } from 'react-router-dom';
 import { Bell, X, CheckCheck, BookOpen, CreditCard, AlertCircle, ShieldCheck, Wallet, MessageSquare } from 'lucide-react';
+import resolveSafeDeepLink from '../utils/deepLink';
 
 import * as NotificationService from '../services/NotificationService';
 
 const NotificationBell = () => {
-    const { token } = useAuth();
+    const { token, role } = useAuth();
+    const { subscribeEvent, onSyncRequired } = useSocket();
     const navigate = useNavigate();
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
@@ -31,33 +33,30 @@ const NotificationBell = () => {
         }
     }, [token]);
 
-    // Initial fetch
+    // Initial fetch & real-time notification sync
     useEffect(() => {
         fetchNotifications();
 
-        // Listen to new notification from socket
-        const socket = getSocket();
-        if (socket) {
-            socket.on('new_notification', (notification) => {
-                setNotifications(prev => [notification, ...prev].slice(0, 10));
-                setUnreadCount(c => c + 1);
+        const unsubNew = subscribeEvent('new_notification', (notification) => {
+            if (!notification) return;
+            setNotifications((prev) => {
+                if (notification._id && prev.some((item) => item._id === notification._id)) {
+                    return prev;
+                }
+                return [notification, ...prev].slice(0, 10);
             });
-        }
+            setUnreadCount((c) => c + 1);
+        });
+
+        const unsubSync = onSyncRequired(() => {
+            fetchNotifications();
+        });
 
         return () => {
-            const socket = getSocket();
-            if (socket) {
-                socket.off('new_notification');
-            }
+            unsubNew();
+            unsubSync();
         };
-    }, [fetchNotifications]);
-
-    // Request browser notification permission
-    useEffect(() => {
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
-    }, []);
+    }, [fetchNotifications, subscribeEvent, onSyncRequired]);
 
     // Close on click outside
     useEffect(() => {
@@ -179,7 +178,8 @@ const NotificationBell = () => {
                                         } catch { /* silent fail for analytics */ }
 
                                         if (n.url && n.url !== '/' && !n.url.startsWith('/messages')) {
-                                            navigate(n.url);
+                                            const safeUrl = resolveSafeDeepLink(n.url, role);
+                                            navigate(safeUrl);
                                             setIsOpen(false);
                                         }
                                     }}

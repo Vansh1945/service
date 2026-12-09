@@ -5,15 +5,18 @@ import { useAuth } from '../../../context/auth';
 import * as FeedbackService from '../../../services/FeedbackService';
 import {
   Star, User, MessageSquare, Eye, X,
-  ChevronLeft, ChevronRight, Calendar, BarChart3,
-  CheckCircle, Slash, Filter
+  BarChart3, CheckCircle, Slash
 } from 'lucide-react';
-import Pagination from '../../../components/ui/Pagination';
-import { AdminLocalFilterBar } from '../../../components/AdminFilterBar';
+import {
+  PageContainer,
+  PageHeader,
+  SearchAndFilterToolbar,
+  DataTable,
+} from '../../../components/shared';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import { formatDate } from '../../../utils/format';
 const AdminFeedback = () => {
-  const { token, API, showToast } = useAuth();
+  const { API, showToast } = useAuth();
   const navigate = useNavigate();
   const { reset } = useAdminFilter();
   const [feedbacks, setFeedbacks] = useState([]);
@@ -150,207 +153,180 @@ const AdminFeedback = () => {
 
 
   return (
-    <div className="min-h-screen p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <PageContainer>
+      <PageHeader
+        title="Feedback Management"
+        subtitle="Monitor and review customer feedback across all bookings"
+      />
 
-        {/* ── Header ── */}
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
-            <MessageSquare className="text-primary" size={30} />
-            Feedback Management
-          </h1>
-          <p className="text-gray-555 mt-1 text-sm">Monitor and review customer feedback across all bookings</p>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
-            <StatCard
-              title="Total Feedback"
-              value={stats.total}
-              icon={MessageSquare}
-              iconBg="bg-primary bg-opacity-10"
-              iconColor="text-primary"
-            />
-            <StatCard
-              title="Avg Rating"
-              value={`${stats.averageRating}/5`}
-              icon={Star}
-              iconBg="bg-yellow-500 bg-opacity-10"
-              iconColor="text-yellow-600"
-            />
-            <StatCard
-              title="Provider Reviews"
-              value={stats.providerFeedback}
-              icon={User}
-              iconBg="bg-green-500 bg-opacity-10"
-              iconColor="text-green-600"
-            />
-            <StatCard
-              title="Service Reviews"
-              value={stats.serviceFeedback}
-              icon={BarChart3}
-              iconBg="bg-purple-500 bg-opacity-10"
-              iconColor="text-purple-600"
-            />
-          </div>
-        </div>
-
-        {/* ── Filters ── */}
-        <AdminLocalFilterBar
-          isInline={true}
-          searchValue={filters.search || ''}
-          onSearchChange={(e) => handleFilterChange('search', e.target.value)}
-          onSearchClear={() => {
-            handleFilterChange('search', '');
-            const params = new URLSearchParams(window.location.search);
-            if (params.has('search')) {
-              params.delete('search');
-              const qs = params.toString();
-              navigate(qs ? `?${qs}` : window.location.pathname, { replace: true });
-            }
-          }}
-          searchPlaceholder="Search feedback by comment, customer, provider, service..."
-          filters={filters}
-          onChange={handleFilterChange}
-          onClear={clearFilters}
-          fields={[
-            {
-              key: 'rating',
-              label: 'Rating',
-              type: 'select',
-              options: ratingOptions
-            },
-            {
-              key: 'type',
-              label: 'Type',
-              type: 'select',
-              options: typeOptions
-            },
-            {
-              key: 'startDate',
-              label: 'Start Date',
-              type: 'date'
-            },
-            {
-              key: 'endDate',
-              label: 'End Date',
-              type: 'date'
-            }
-          ]}
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Feedback"
+          value={stats.total}
+          icon={MessageSquare}
+          iconBg="bg-primary/10"
+          iconColor="text-primary"
         />
-
-        {/* ── Table ── */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
-          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-secondary">All Feedback</h2>
-            <span className="text-sm text-gray-400">{pagination.total} total</span>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-100">
-              <thead className="bg-gray-50">
-                <tr>
-                  {['Customer', 'Provider', 'Service', 'Provider Rating', 'Service Rating', 'Date', 'Status', 'Actions'].map(h => (
-                    <th key={h} className="px-5 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-50">
-                {loading ? (
-                  <tr>
-                    <td colSpan="8" className="px-5 py-4">
-                      <div className="space-y-4 p-4 animate-pulse">
-                        {[1, 2, 3].map(i => (
-                          <div key={i} className="h-10 bg-slate-100 rounded-xl w-full" />
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                ) : feedbacks.length === 0 ? (
-                  <tr>
-                    <td colSpan="7" className="px-6 py-12 text-center">
-                      <MessageSquare className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                      <p className="text-secondary font-medium">No Feedback Found</p>
-                      <p className="text-sm text-gray-400 mt-1">Try adjusting your filters</p>
-                    </td>
-                  </tr>
-                ) : feedbacks.map(fb => (
-                  <tr key={fb._id} className="hover:bg-gray-50 transition-colors duration-150">
-                    <td className="px-5 py-4">
-                      <p className="text-sm font-medium text-secondary">{fb.customer?.name || 'Unknown'}</p>
-                      <p className="text-xs text-gray-400">{fb.customer?.email || 'N/A'}</p>
-                    </td>
-                    <td className="px-5 py-4 text-sm text-secondary">{fb.providerFeedback?.provider?.name || 'N/A'}</td>
-                    <td className="px-5 py-4 text-sm text-secondary">{fb.serviceFeedback?.service?.title || 'N/A'}</td>
-                    <td className="px-5 py-4">
-                      {fb.providerFeedback?.rating ? (
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            {renderStars(fb.providerFeedback.rating)}
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getRatingColor(fb.providerFeedback.rating)}`}>
-                              {fb.providerFeedback.rating}
-                            </span>
-                          </div>
-                          {fb.providerFeedback.comment && (
-                            <p className="text-[10px] text-gray-400 italic line-clamp-1 max-w-[120px]" title={fb.providerFeedback.comment}>
-                              "{fb.providerFeedback.comment}"
-                            </p>
-                          )}
-                        </div>
-                      ) : <span className="text-xs text-gray-400">—</span>}
-                    </td>
-                    <td className="px-5 py-4">
-                      {fb.serviceFeedback?.rating ? (
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            {renderStars(fb.serviceFeedback.rating)}
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getRatingColor(fb.serviceFeedback.rating)}`}>
-                              {fb.serviceFeedback.rating}
-                            </span>
-                          </div>
-                          {fb.serviceFeedback.comment && (
-                            <p className="text-[10px] text-gray-400 italic line-clamp-1 max-w-[120px]" title={fb.serviceFeedback.comment}>
-                              "{fb.serviceFeedback.comment}"
-                            </p>
-                          )}
-                        </div>
-                      ) : <span className="text-xs text-gray-400">—</span>}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-gray-500">{formatDate(fb.createdAt)}</td>
-                    <td className="px-5 py-4">
-                      {fb.serviceFeedback?.isApproved ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
-                          <CheckCircle size={10} /> Approved
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-yellow-50 text-yellow-700 border border-yellow-200">
-                          <Slash size={10} /> Pending
-                        </span>
-                      )}
-                    </td>
-                    <td className="px-5 py-4">
-                      <button
-                        onClick={() => fetchFeedbackDetails(fb._id)}
-                        className="flex items-center gap-1 text-xs text-primary border border-primary border-opacity-30 px-3 py-1.5 rounded-lg hover:bg-primary hover:bg-opacity-10 transition-colors"
-                      >
-                        <Eye size={14} /> View
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          <Pagination
-            currentPage={pagination.page}
-            totalPages={pagination.pages}
-            totalItems={pagination.total}
-            limit={pagination.limit}
-            onPageChange={(page) => setPagination(prev => ({ ...prev, page }))}
-          />
-        </div>
+        <StatCard
+          title="Avg Rating"
+          value={`${stats.averageRating}/5`}
+          icon={Star}
+          iconBg="bg-yellow-500/10"
+          iconColor="text-yellow-600"
+        />
+        <StatCard
+          title="Provider Reviews"
+          value={stats.providerFeedback}
+          icon={User}
+          iconBg="bg-green-500/10"
+          iconColor="text-green-600"
+        />
+        <StatCard
+          title="Service Reviews"
+          value={stats.serviceFeedback}
+          icon={BarChart3}
+          iconBg="bg-purple-500/10"
+          iconColor="text-purple-600"
+        />
       </div>
+
+      {/* Filters */}
+      <SearchAndFilterToolbar
+        searchValue={filters.search || ''}
+        onSearchChange={(e) => handleFilterChange('search', e.target.value)}
+        onSearchClear={() => {
+          handleFilterChange('search', '');
+          const params = new URLSearchParams(window.location.search);
+          if (params.has('search')) {
+            params.delete('search');
+            const qs = params.toString();
+            navigate(qs ? `?${qs}` : window.location.pathname, { replace: true });
+          }
+        }}
+        searchPlaceholder="Search feedback by comment, customer, provider, service..."
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onClearAll={clearFilters}
+        primaryFilters={[
+          { key: 'rating', label: 'Rating', type: 'select', options: ratingOptions },
+          { key: 'type', label: 'Type', type: 'select', options: typeOptions },
+          { key: 'startDate', label: 'Start Date', type: 'date' },
+          { key: 'endDate', label: 'End Date', type: 'date' },
+        ]}
+      />
+
+      {/* Table */}
+      <DataTable
+        isLoading={loading}
+        data={feedbacks}
+        rowKey="_id"
+        toolbarProps={{
+          title: 'All Feedback',
+          totalCount: pagination.total,
+        }}
+        emptyTitle="No Feedback Found"
+        emptyMessage="Try adjusting your filters"
+        pagination={{
+          currentPage: pagination.page,
+          totalPages: pagination.pages,
+          totalItems: pagination.total,
+          limit: pagination.limit,
+          onPageChange: (page) => setPagination(prev => ({ ...prev, page })),
+        }}
+        columns={[
+          {
+            header: 'Customer',
+            key: 'customer',
+            render: (fb) => (
+              <div>
+                <p className="text-sm font-medium text-secondary">{fb.customer?.name || 'Unknown'}</p>
+                <p className="text-xs text-gray-400">{fb.customer?.email || 'N/A'}</p>
+              </div>
+            ),
+          },
+          {
+            header: 'Provider',
+            key: 'provider',
+            render: (fb) => <span className="text-sm text-secondary">{fb.providerFeedback?.provider?.name || 'N/A'}</span>,
+          },
+          {
+            header: 'Service',
+            key: 'service',
+            render: (fb) => <span className="text-sm text-secondary">{fb.serviceFeedback?.service?.title || 'N/A'}</span>,
+          },
+          {
+            header: 'Provider Rating',
+            key: 'providerRating',
+            render: (fb) => fb.providerFeedback?.rating ? (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  {renderStars(fb.providerFeedback.rating)}
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getRatingColor(fb.providerFeedback.rating)}`}>
+                    {fb.providerFeedback.rating}
+                  </span>
+                </div>
+                {fb.providerFeedback.comment && (
+                  <p className="text-[10px] text-gray-400 italic line-clamp-1 max-w-[120px]" title={fb.providerFeedback.comment}>
+                    "{fb.providerFeedback.comment}"
+                  </p>
+                )}
+              </div>
+            ) : <span className="text-xs text-gray-400">—</span>,
+          },
+          {
+            header: 'Service Rating',
+            key: 'serviceRating',
+            render: (fb) => fb.serviceFeedback?.rating ? (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  {renderStars(fb.serviceFeedback.rating)}
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getRatingColor(fb.serviceFeedback.rating)}`}>
+                    {fb.serviceFeedback.rating}
+                  </span>
+                </div>
+                {fb.serviceFeedback.comment && (
+                  <p className="text-[10px] text-gray-400 italic line-clamp-1 max-w-[120px]" title={fb.serviceFeedback.comment}>
+                    "{fb.serviceFeedback.comment}"
+                  </p>
+                )}
+              </div>
+            ) : <span className="text-xs text-gray-400">—</span>,
+          },
+          {
+            header: 'Date',
+            key: 'createdAt',
+            render: (fb) => <span className="text-sm text-gray-500">{formatDate(fb.createdAt)}</span>,
+          },
+          {
+            header: 'Status',
+            key: 'status',
+            render: (fb) => fb.serviceFeedback?.isApproved ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
+                <CheckCircle size={10} /> Approved
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-yellow-50 text-yellow-700 border border-yellow-200">
+                <Slash size={10} /> Pending
+              </span>
+            ),
+          },
+          {
+            header: 'Actions',
+            key: 'actions',
+            align: 'right',
+            render: (fb) => (
+              <button
+                type="button"
+                onClick={() => fetchFeedbackDetails(fb._id)}
+                className="inline-flex items-center gap-1 text-xs text-primary border border-primary/30 px-3 py-1.5 rounded-lg hover:bg-primary/10 transition-colors"
+              >
+                <Eye size={14} /> View
+              </button>
+            ),
+          },
+        ]}
+      />
 
       {/* ── Details Modal ── */}
       {showModal && selectedFeedback && (
@@ -471,7 +447,7 @@ const AdminFeedback = () => {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 };
 

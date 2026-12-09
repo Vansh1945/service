@@ -31,7 +31,7 @@ const parseArrayField = (field) => {
     if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
       try {
         return parseArrayField(JSON.parse(trimmed));
-      } catch (e) {
+      } catch {
         // fallback to plain string splitting
       }
     }

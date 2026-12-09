@@ -1,6 +1,6 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
-const { addUser, removeUser } = require('./user-socket-map');
+const { addUser, removeUser, isUserOnline } = require('./user-socket-map');
 const { setIO: setNotifIO } = require('../../features/notification/notification-helper');
 const Booking = require('../../features/booking/booking-model');
 const Provider = require('../../features/provider/provider-model');
@@ -354,17 +354,31 @@ const initSocket = (httpServer) => {
             }
         })();
 
-        // 1. Join Tracking Room
+        // 1. Join Tracking Room (with strict authorization check)
         socket.on('join-booking-tracking', async ({ bookingId }) => {
             try {
                 if (!bookingId) return;
-                socket.join(`booking_${bookingId}`);
-                console.log(`📡 User ${userId} joined tracking room: booking_${bookingId}`);
 
-                // Fetch current booking state
+                // Fetch current booking state first to authorize room membership
                 const booking = await Booking.findById(bookingId)
                     .populate('provider', 'name email phone rating address currentLocation isOnline profilePicUrl performanceScore completedBookings activeBooking')
                     .lean();
+
+                if (!booking) {
+                    return socket.emit('error-alert', { message: 'Booking not found' });
+                }
+
+                const isAdmin = socket.userRole === 'admin';
+                const isCustomer = booking.customer && booking.customer.toString() === userId.toString();
+                const assignedProviderId = booking.provider?._id ? booking.provider._id.toString() : booking.provider?.toString();
+                const isProvider = assignedProviderId && assignedProviderId === userId.toString();
+
+                if (!isAdmin && !isCustomer && !isProvider) {
+                    return socket.emit('error-alert', { message: 'Unauthorized tracking room access' });
+                }
+
+                socket.join(`booking_${bookingId}`);
+                console.log(`📡 User ${userId} joined tracking room: booking_${bookingId}`);
 
                 if (booking) {
                     const { SystemConfig } = require('../../features/system-setting/system-setting-model');
@@ -652,15 +666,25 @@ const initSocket = (httpServer) => {
 
         // ─── Chat Sockets Integration ───
 
-        // 1. Join Chat Room
+        // 1. Join Chat Room (with strict participant authorization check)
         socket.on('join-chat-room', async ({ roomId }) => {
             if (!roomId) return;
-            socket.join(roomId.toString());
 
-            // Also join the namespace-based room for this room type
             try {
                 const ChatRoom = require('../../features/chat/chat-room-model');
                 const room = await ChatRoom.findById(roomId);
+                if (!room) return;
+
+                const isAdmin = socket.userRole === 'admin';
+                const isCustomer = room.customerId && room.customerId.toString() === userId.toString();
+                const isProvider = room.providerId && room.providerId.toString() === userId.toString();
+
+                if (!isAdmin && !isCustomer && !isProvider) {
+                    return socket.emit('error-alert', { message: 'Unauthorized chat room access' });
+                }
+
+                socket.join(roomId.toString());
+
                 if (room) {
                     const ns = getRoomNamespace(room);
                     socket.join(ns);
@@ -928,8 +952,11 @@ const initSocket = (httpServer) => {
         socket.on('disconnect', async (reason) => {
             console.log(`❌ Socket disconnected: ${userId} — ${reason}`);
             removeUser(socket.id);
-            // Broadcast offline status to all rooms
-            io.emit('chat:user-online', { userId, isOnline: false });
+
+            // Only mark offline if user has no other active tabs/sockets
+            if (!isUserOnline(userId)) {
+                socket.broadcast.emit('chat:user-online', { userId, isOnline: false });
+            }
 
             try {
                 const now = new Date();

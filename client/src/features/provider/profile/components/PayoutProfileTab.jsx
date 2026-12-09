@@ -7,7 +7,6 @@ import {
 import * as ProviderService from '../../../../services/ProviderService';
 import * as SystemService from '../../../../services/SystemService';
 import { formatCurrency, formatDate } from '../../../../utils/format';
-import { getWithdrawalStatusBadge } from '../../../../utils/status';
 import StatusBadge from '../../../../components/ui/StatusBadge';
 import Loader from '../../../../components/ui/Loader';
 import { IfscBankDetails } from '../../../../components/IfscBankDetails';
@@ -872,7 +871,6 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                             </thead>
                             <tbody className="divide-y divide-slate-100 font-medium">
                                 {recentWithdrawals.map((w, idx) => {
-                                    const badge = getWithdrawalStatusBadge(w.status);
                                     const isUpi = w.withdrawalMethod === 'upi' || w.paymentMethod === 'upi';
                                     const destinationLabel = isUpi ? 'UPI VPA' : 'Bank Account';
                                     return (

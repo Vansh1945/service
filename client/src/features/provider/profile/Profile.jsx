@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../../context/auth';
-import { toast } from '../../../components/ui/Toast';
 import 'react-datepicker/dist/react-datepicker.css';
 
 import { AlertCircle, X, Eye, Camera, FileText, CreditCard, Bell, User, ArrowLeft, ChevronRight, Star, LogOut } from 'lucide-react';
 import * as ProviderService from '../../../services/ProviderService';
 import useCategory from '../../../hooks/useCategory';
-import { formatCurrency, compressImage } from '../../../utils/format';
+import { formatCurrency, compressImage, formatAddress } from '../../../utils/format';
 import ProfileSkeleton from '../../../components/ui-skeletons/ProfileSkeleton';
 import { useNavigate, useLocation } from 'react-router-dom';
 import PayoutProfileTab from './components/PayoutProfileTab';
@@ -130,7 +129,6 @@ const ProviderProfile = () => {
   });
 
   const [editMode, setEditMode] = useState({ basic: false, professional: false, address: false, bank: false, kyc: false });
-  const [isBankValid, setIsBankValid] = useState(false);
 
   const [fileUploads, setFileUploads] = useState({
     profilePic: null,
@@ -140,7 +138,7 @@ const ProviderProfile = () => {
     liveSelfie: null,
     passbookImage: null
   });
-  const { categories: providerServices, loading: providerServicesLoading } = useCategory();
+  const { categories: providerServices } = useCategory();
   const [loading, setLoading] = useState(false);
 
   const getKycBadge = (status) => {
@@ -192,20 +190,6 @@ const ProviderProfile = () => {
     fetchProfile();
   }, [token, API, showToast]);
 
-  const handleServiceChange = (serviceId) => {
-    setProfileData(prev => {
-      const currentServices = Array.isArray(prev.services) ? prev.services : [];
-      if (currentServices.includes(serviceId)) {
-        return { ...prev, services: currentServices.filter(s => s !== serviceId) };
-      } else if (currentServices.length < 3) {
-        return { ...prev, services: [...currentServices, serviceId] };
-      } else {
-        toast.error('Maximum 3 services allowed');
-        return prev;
-      }
-    });
-  };
-
   const handleChange = (e, section) => {
     const { name, value } = e.target;
     if (section === 'address') {
@@ -225,7 +209,7 @@ const ProviderProfile = () => {
         updatedAddress.addressLine = updatedAddress.street;
 
         // Update formatted address preview
-        updatedAddress.formattedAddress = buildAddressPreview(updatedAddress);
+        updatedAddress.formattedAddress = formatAddress(updatedAddress);
 
         return {
           ...prev,
@@ -237,24 +221,6 @@ const ProviderProfile = () => {
     } else {
       setProfileData(prev => ({ ...prev, [name]: value }));
     }
-  };
-
-  const handlePreferenceChange = (name, value) => {
-    setProfileData(prev => {
-      const currentPrefs = prev.notificationPreferences || {
-        bookingAlertTone: true,
-        bookingVibration: true,
-        bookingAlertDuration: 30,
-        bookingRepeatAlert: false
-      };
-      return {
-        ...prev,
-        notificationPreferences: {
-          ...currentPrefs,
-          [name]: value
-        }
-      };
-    });
   };
 
   const handleFileChange = (e, field) => {
@@ -361,7 +327,7 @@ const ProviderProfile = () => {
           if (!liveSelfieFile) throw new Error('Please select Live Selfie image');
           formData.append('liveSelfie', liveSelfieFile);
           break;
-        case 'settings':
+        case 'settings': {
           const currentPrefs = profileData.notificationPreferences || {
             bookingAlertTone: true,
             bookingVibration: true,
@@ -375,6 +341,7 @@ const ProviderProfile = () => {
             bookingRepeatAlert: currentPrefs.bookingRepeatAlert === true
           }));
           break;
+        }
       }
 
       const response = await ProviderService.updateProfile(formData);
@@ -401,20 +368,6 @@ const ProviderProfile = () => {
     }
   };
 
-  const viewDocument = async (type) => {
-    try {
-      const response = await ProviderService.viewDocument(type);
-      const data = response.data;
-      if (data.success) {
-        setDocumentModal({ isOpen: true, type, url: data.fileUrl });
-      } else {
-        showToast(data.message, 'error');
-      }
-    } catch (error) {
-      showToast(error.message, 'error');
-    }
-  };
-
   const deleteAccount = async () => {
     if (!deleteModal.confirmed) {
       showToast('Please confirm the action', 'error');
@@ -434,18 +387,6 @@ const ProviderProfile = () => {
     }
   };
 
-  const calculateProfileCompletion = () => {
-    const fields = [
-      profileData.name, profileData.phone, profileData.dateOfBirth,
-      profileData.services?.length > 0, profileData.experience, profileData.serviceArea,
-      profileData.currentAddress?.street, profileData.currentAddress?.villageCity, profileData.currentAddress?.state,
-      profileData.currentAddress?.pincode, profileData.bankDetails.accountNo, profileData.bankDetails.ifsc,
-      profileData.profilePicUrl, profileData.aadhaarFront, profileData.aadhaarBack, profileData.panCard, profileData.liveSelfie, profileData.bankDetails.passbookImage
-    ];
-    const completed = fields.filter(f => f && f !== false).length;
-    return Math.round((completed / fields.length) * 100);
-  };
-
   const formatServices = (services) => {
     if (!services || !Array.isArray(services)) return 'Not added';
     return services.map(svc => {
@@ -458,8 +399,6 @@ const ProviderProfile = () => {
   if (loading) {
     return <ProfileSkeleton />;
   }
-
-  const completion = calculateProfileCompletion();
 
   const renderBackHeader = (title) => (
     <div className="flex items-center gap-3 pb-3 mb-4 border-b border-neutral-100">
