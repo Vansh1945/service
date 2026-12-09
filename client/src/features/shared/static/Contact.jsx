@@ -84,7 +84,7 @@ const Contact = () => {
   };
 
   return (
-    <main className="min-h-screen bg-white overflow-x-hidden">
+    <main className="min-h-screen bg-surface overflow-x-hidden">
       <Helmet>
         <title>Contact Us | {systemData.companyName || "Raj Electrical Services"} | 24/7 North India Support</title>
         <meta name="description" content={`Reach our professional electrical support desk at ${systemData.companyName || "Raj Electrical Services"}. Book emergency electrical support, home maintenance, and residential & commercial wiring services.`} />
@@ -145,7 +145,7 @@ const Contact = () => {
             >
               <a
                 href={`tel:${contactInfo.primaryPhone}`}
-                className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
+                className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
               >
                 <Phone className="w-4 h-4" />
                 Call Now
@@ -170,7 +170,7 @@ const Contact = () => {
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8"
+              className="bg-surface rounded-xl shadow-sm border border-gray-100 p-6 md:p-8"
             >
               <div className="text-center mb-6">
                 <h2 id="message-heading" className="text-2xl font-bold text-gray-900 mb-2">Send us a Message</h2>
@@ -261,7 +261,7 @@ const Contact = () => {
                   type="submit"
                   loading={isSubmitting}
                   loadingText="Sending..."
-                  className="w-full bg-accent text-white font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 hover:bg-accent/90 transition-colors disabled:opacity-50 shadow-lg shadow-accent/20"
+                  className="w-full bg-accent text-accent-foreground font-semibold py-3 px-6 rounded-lg flex items-center justify-center gap-2 hover:bg-accent/90 transition-colors disabled:opacity-50 shadow-lg shadow-accent/20"
                 >
                   <Send className="w-4 h-4" /> Send Message
                 </Processing>
@@ -286,7 +286,7 @@ const Contact = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
+              <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-6 md:p-8">
                 <h2 id="contact-info-heading" className="text-center text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
 
                 <address className="not-italic space-y-5">
@@ -406,7 +406,7 @@ const Contact = () => {
                 desc: "Skilled and trusted electricians focused on safe and quality workmanship."
               }
             ].map((hub, index) => (
-              <div key={index} className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+              <div key={index} className="bg-surface p-8 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                 <h3 className="text-lg font-bold text-secondary mt-4 mb-2 font-poppins">{hub.region}</h3>
                 <p className="text-xs text-gray-500 leading-relaxed font-normal">{hub.desc}</p>
               </div>
@@ -428,7 +428,7 @@ const Contact = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href={`tel:${contactInfo.ctaPhone}`}
-                className="inline-flex items-center justify-center gap-2 bg-white text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-surface text-primary px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
               >
                 <Phone className="w-4 h-4" />
                 Call Now: {contactInfo.ctaPhone}

@@ -733,14 +733,14 @@ const AdminServices = () => {
             <div className="flex flex-wrap gap-2 w-full md:w-auto">
               <button
                 onClick={() => setShowBulkImportModal(true)}
-                className="flex items-center bg-primary hover:bg-teal-800 text-white px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
+                className="flex items-center bg-primary hover:bg-teal-800 text-primary-foreground px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
               >
                 <Upload className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                 Bulk Import
               </button>
               <button
                 onClick={handleExportServices}
-                className="flex items-center bg-accent hover:bg-orange-700 text-white px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
+                className="flex items-center bg-accent hover:bg-orange-700 text-accent-foreground px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
               >
                 <Download className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                 Export
@@ -754,7 +754,7 @@ const AdminServices = () => {
               </button>
               <button
                 onClick={handleAddServiceClick}
-                className="flex items-center bg-primary hover:bg-teal-800 text-white px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
+                className="flex items-center bg-primary hover:bg-teal-800 text-primary-foreground px-3 py-2 md:px-4 md:py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 text-sm"
               >
                 <Plus className="w-4 h-4 md:w-5 md:h-5 mr-1 md:mr-2" />
                 Add Service
@@ -840,7 +840,7 @@ const AdminServices = () => {
         />
 
         {/* Services Table */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-md overflow-hidden">
           {currentServices.length === 0 && !loading ? (
             <div className="text-center py-12 md:py-16">
               <Package className="w-12 h-12 md:w-16 md:h-16 text-gray-400 mx-auto mb-3 md:mb-4" />
@@ -866,7 +866,7 @@ const AdminServices = () => {
                       <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody className="bg-surface divide-y divide-gray-200">
                     {loading ? (
                       <TableSkeleton rows={itemsPerPage} cols={7} />
                     ) : (
@@ -1099,7 +1099,7 @@ const AdminServices = () => {
                         type="number"
                         value={formState.warranty.duration}
                         onChange={(e) => setFormState(prev => ({ ...prev, warranty: { ...prev.warranty, duration: e.target.value } }))}
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                         placeholder="e.g. 30"
                       />
                     </div>
@@ -1110,7 +1110,7 @@ const AdminServices = () => {
                       <select
                         value={formState.warranty.unit}
                         onChange={(e) => setFormState(prev => ({ ...prev, warranty: { ...prev.warranty, unit: e.target.value } }))}
-                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                        className="w-full px-3 py-2 md:px-4 md:py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                       >
                         <option value="days">Days</option>
                         <option value="months">Months</option>
@@ -1134,12 +1134,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('tags', newTag, setNewTag)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.tags.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No tags added yet.</span>
                         )}
@@ -1173,12 +1173,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('prerequisites', newPrerequisite, setNewPrerequisite)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-855 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-855 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.prerequisites.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No prerequisites added yet.</span>
                         )}
@@ -1214,12 +1214,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('serviceIncludes', newServiceInclude, setNewServiceInclude)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.serviceIncludes.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No included items added yet.</span>
                         )}
@@ -1253,12 +1253,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('materialsUsed', newMaterial, setNewMaterial)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.materialsUsed.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No materials listed yet.</span>
                         )}
@@ -1294,12 +1294,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('serviceExcludes', newServiceExclude, setNewServiceExclude)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.serviceExcludes.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No excluded items added yet.</span>
                         )}
@@ -1333,12 +1333,12 @@ const AdminServices = () => {
                         <button
                           type="button"
                           onClick={() => addToField('serviceGuarantees', newServiceGuarantee, setNewServiceGuarantee)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                         >
                           Add
                         </button>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-white border border-gray-200 rounded-lg">
+                      <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-surface border border-gray-200 rounded-lg">
                         {formState.serviceGuarantees.length === 0 && (
                           <span className="text-xs text-gray-400 p-1">No guarantees added yet.</span>
                         )}
@@ -1373,7 +1373,7 @@ const AdminServices = () => {
                         value={faqQuestion}
                         onChange={(e) => setFaqQuestion(e.target.value)}
                         placeholder="Enter FAQ Question"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white text-sm"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-surface text-sm"
                       />
                       <div className="flex space-x-2">
                         <input
@@ -1381,12 +1381,12 @@ const AdminServices = () => {
                           value={faqAnswer}
                           onChange={(e) => setFaqAnswer(e.target.value)}
                           placeholder="Enter FAQ Answer"
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white text-sm"
+                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-surface text-sm"
                         />
                         <button
                           type="button"
                           onClick={() => addFaqToForm(faqQuestion, faqAnswer, setFaqQuestion, setFaqAnswer)}
-                          className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200 text-sm"
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200 text-sm"
                         >
                           Add
                         </button>
@@ -1397,7 +1397,7 @@ const AdminServices = () => {
                         <p className="text-xs text-gray-500 italic p-1">No FAQs added yet.</p>
                       )}
                       {formState.faqs.map((faq, index) => (
-                        <div key={index} className="flex items-start justify-between bg-white p-3 rounded-lg border border-gray-200 text-sm shadow-sm">
+                        <div key={index} className="flex items-start justify-between bg-surface p-3 rounded-lg border border-gray-200 text-sm shadow-sm">
                           <div className="flex-1 min-w-0 pr-2">
                             <p className="font-semibold text-secondary">Q: {faq.question}</p>
                             <p className="text-gray-650 mt-1">A: {faq.answer}</p>
@@ -1528,14 +1528,14 @@ const AdminServices = () => {
                         const idx = tabs.indexOf(formActiveTab);
                         setFormActiveTab(tabs[idx + 1]);
                       }}
-                      className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200"
+                      className="px-5 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200"
                     >
                       Next
                     </button>
                   ) : (
                     <button
                       type="submit"
-                      className="px-5 py-2 bg-primary text-white rounded-lg hover:bg-teal-850 transition-colors duration-200 flex items-center"
+                      className="px-5 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-850 transition-colors duration-200 flex items-center"
                     >
                       <Save className="w-4 h-4 mr-2" />
                       {isEditMode ? "Update Service" : "Create Service"}
@@ -1596,22 +1596,22 @@ const AdminServices = () => {
                   </div>
 
                   <div className="flex flex-wrap justify-center md:justify-start gap-1.5 mb-4">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-150">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary border border-teal-150">
                       {typeof selectedService.category === 'object' ? (selectedService.category.name || selectedService.category.label) : selectedService.category}
                     </span>
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-150">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-info-light text-info border border-blue-150">
                       <Clock className="w-3 h-3 mr-1" />
                       {formatDuration(selectedService.duration)}
                     </span>
                     {selectedService.serviceType && (
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${selectedService.serviceType === 'emergency' ? 'bg-red-50 text-red-700 border-red-150' :
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${selectedService.serviceType === 'emergency' ? 'bg-danger-light text-danger border-red-150' :
                         selectedService.serviceType === 'premium' ? 'bg-purple-50 text-purple-700 border-purple-150' : 'bg-gray-50 text-gray-700 border-gray-150'
                         }`}>
                         {selectedService.serviceType.toUpperCase()}
                       </span>
                     )}
                     {selectedService.isFeatured && (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-150">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-light text-warning border border-amber-150">
                         ★ Featured
                       </span>
                     )}
@@ -1801,7 +1801,7 @@ const AdminServices = () => {
                       </h4>
                       <div className="flex flex-wrap gap-2">
                         {parseArrayField(selectedService.materialsUsed).map((material, index) => (
-                          <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white text-orange-850 border border-orange-200 shadow-sm">
+                          <span key={index} className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-surface text-orange-850 border border-orange-200 shadow-sm">
                             {material}
                           </span>
                         ))}
@@ -1870,7 +1870,7 @@ const AdminServices = () => {
                         {selectedService.faqs.map((faq, index) => (
                           <details
                             key={index}
-                            className="group border border-gray-200 rounded-xl p-3 bg-white hover:bg-gray-50/55 transition-all duration-300"
+                            className="group border border-gray-200 rounded-xl p-3 bg-surface hover:bg-gray-50/55 transition-all duration-300"
                           >
                             <summary className="font-semibold text-secondary text-sm flex items-center justify-between cursor-pointer list-none select-none">
                               <span>{faq.question}</span>
@@ -1902,7 +1902,7 @@ const AdminServices = () => {
                     setShowViewModal(false);
                     handleEditClick(selectedService);
                   }}
-                  className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-800 transition-colors duration-200 flex items-center"
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-800 transition-colors duration-200 flex items-center"
                 >
                   <Edit className="w-4 h-4 mr-2" />
                   Edit Service
@@ -1987,7 +1987,7 @@ const AdminServices = () => {
                 <button
                   type="submit"
                   disabled={!bulkFile}
-                  className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-800 transition-colors duration-200 flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-800 transition-colors duration-200 flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Upload className="w-4 h-4 mr-2" />
                   Import Services
@@ -2132,8 +2132,8 @@ const Modal = React.memo(({ isOpen, onClose, title, children, size = 'medium' })
 
         <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-        <div className={`inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses[size]} sm:w-full`}>
-          <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <div className={`inline-block align-bottom bg-surface rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle ${sizeClasses[size]} sm:w-full`}>
+          <div className="bg-surface px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div className="sm:flex sm:items-start">
               <div className="mt-3 text-center sm:mt-0 sm:text-left w-full">
                 <div className="flex items-center justify-between mb-4">

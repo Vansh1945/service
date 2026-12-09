@@ -7,7 +7,7 @@ const ProfileSkeleton = () => {
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
           {/* Sidebar - Desktop */}
           <div className="hidden xl:block space-y-4">
-            <div className="bg-white rounded-2xl border border-neutral-100 p-2 shadow-sm space-y-3">
+            <div className="bg-surface rounded-2xl border border-neutral-100 p-2 shadow-sm space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex items-center justify-between p-2.5 rounded-xl">
                   <div className="flex items-center gap-2.5">
@@ -20,7 +20,7 @@ const ProfileSkeleton = () => {
             </div>
 
             {/* Stats Card */}
-            <div className="bg-white border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
+            <div className="bg-surface border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
               <div className="h-3 bg-neutral-100 rounded-lg w-16 mb-4"></div>
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex justify-between items-center">
@@ -34,7 +34,7 @@ const ProfileSkeleton = () => {
           {/* Main Content */}
           <div className="xl:col-span-3 space-y-5">
             {/* Profile Header Card */}
-            <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
               <div className="h-10 bg-neutral-100/50"></div>
               <div className="px-4 pb-4 -mt-5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -57,7 +57,7 @@ const ProfileSkeleton = () => {
             {/* Quick Actions Grid */}
             <div className="grid grid-cols-4 gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-white border border-neutral-100 shadow-sm">
+                <div key={i} className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-surface border border-neutral-100 shadow-sm">
                   <div className="w-10 h-10 bg-neutral-100 rounded-xl"></div>
                   <div className="h-3 bg-neutral-100 rounded-lg w-12"></div>
                 </div>
@@ -67,7 +67,7 @@ const ProfileSkeleton = () => {
             {/* Profile Details blocks */}
             <div className="space-y-4">
               {/* Personal Info Card */}
-              <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 space-y-4">
+              <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-4 space-y-4">
                 <div className="flex justify-between items-center mb-2">
                   <div className="h-4 bg-neutral-100 rounded-lg w-32"></div>
                   <div className="w-16 h-7 bg-neutral-100 rounded-xl"></div>
@@ -83,7 +83,7 @@ const ProfileSkeleton = () => {
               </div>
 
               {/* Address Card */}
-              <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-4 space-y-4">
+              <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-4 space-y-4">
                 <div className="flex justify-between items-center mb-2">
                   <div className="h-4 bg-neutral-100 rounded-lg w-24"></div>
                   <div className="w-24 h-7 bg-neutral-100 rounded-xl"></div>

@@ -255,7 +255,7 @@ const ServiceDetailPage = () => {
   // ==================== LOADING STATE ====================
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
+      <div className="min-h-screen bg-surface flex flex-col items-center justify-center">
         <LoadingSpinner />
       </div>
     );
@@ -331,7 +331,7 @@ const ServiceDetailPage = () => {
   };
 
   return (
-    <main className="min-h-screen bg-white font-inter">
+    <main className="min-h-screen bg-surface font-inter">
       <Helmet>
         <title>{`${service.title} | ${companyName}`}</title>
         <meta name="description" content={service.shortDescription || service.description?.slice(0, 160) || `Book expert ${service.title} service from ${companyName}. Verified electricians, transparent pricing, and instant booking.`} />
@@ -382,7 +382,7 @@ const ServiceDetailPage = () => {
 
       {/* Main Content Grid */}
       <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <article aria-labelledby="service-title" className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <article aria-labelledby="service-title" className="bg-surface rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
           <div className="md:grid md:grid-cols-2 gap-10 p-6 lg:p-10">
 
             {/* Left Column: Image Section with Thumbnails */}
@@ -430,10 +430,10 @@ const ServiceDetailPage = () => {
 
                 {allImages.length > 1 && (
                   <div className="hidden md:flex absolute inset-x-3 top-1/2 -translate-y-1/2 justify-between opacity-0 group-hover:opacity-100 transition-opacity z-20">
-                    <button onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Previous image" className="p-1.5 rounded-full bg-white/90 shadow-md text-gray-600 hover:text-primary hover:bg-white transition-all">
+                    <button onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Previous image" className="p-1.5 rounded-full bg-white/90 shadow-md text-gray-600 hover:text-primary hover:bg-surface transition-all">
                       <MdArrowBack size={18} />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Next image" className="p-1.5 rounded-full bg-white/90 shadow-md text-gray-600 hover:text-primary hover:bg-white transition-all">
+                    <button onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Next image" className="p-1.5 rounded-full bg-white/90 shadow-md text-gray-600 hover:text-primary hover:bg-surface transition-all">
                       <MdArrowForward size={18} />
                     </button>
                   </div>
@@ -497,7 +497,7 @@ const ServiceDetailPage = () => {
                   <div className="flex gap-2 w-full sm:w-auto">
                     <button
                       onClick={handleBookNow}
-                      className="flex-1 sm:flex-none text-center bg-accent hover:bg-accent/95 text-white font-extrabold py-3 px-6 rounded-xl shadow-md shadow-accent/10 transition-all active:scale-95 text-xs tracking-wider uppercase whitespace-nowrap"
+                      className="flex-1 sm:flex-none text-center bg-accent hover:bg-accent/95 text-accent-foreground font-extrabold py-3 px-6 rounded-xl shadow-md shadow-accent/10 transition-all active:scale-95 text-xs tracking-wider uppercase whitespace-nowrap"
                     >
                       Book Service Now
                     </button>
@@ -571,7 +571,7 @@ const ServiceDetailPage = () => {
 
         <div className="animate-fade-in min-h-[250px]">
           {activeTab === 'Overview' && (
-            <section aria-labelledby="service-details-heading" className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
+            <section aria-labelledby="service-details-heading" className="bg-surface rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
               <div className="grid md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <h2 id="service-details-heading" className="text-base md:text-lg font-bold text-secondary border-l-4 border-primary pl-3">Service Details</h2>
@@ -643,7 +643,7 @@ const ServiceDetailPage = () => {
           )}
 
           {activeTab === 'Specifications' && (
-            <section aria-labelledby="tech-specs-heading" className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
+            <section aria-labelledby="tech-specs-heading" className="bg-surface rounded-2xl border border-gray-100 p-6 shadow-sm space-y-6">
               <div className="grid md:grid-cols-2 gap-8">
                 {/* Left Column: Tech Specs */}
                 <div className="space-y-4">
@@ -750,7 +750,7 @@ const ServiceDetailPage = () => {
           {activeTab === 'Reviews' && (
             <section aria-labelledby="customer-reviews-heading" className="space-y-6">
               <h2 id="customer-reviews-heading" className="sr-only">Customer Reviews</h2>
-              <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col md:flex-row gap-8">
+              <div className="bg-surface rounded-2xl border border-gray-100 p-6 shadow-sm flex flex-col md:flex-row gap-8">
                 {/* Left Side: Global Score */}
                 <div className="text-center md:text-left min-w-[120px]">
                   <div className="text-4xl md:text-5xl font-extrabold text-secondary mb-1">{service.averageRating?.toFixed(1) || '0.0'}</div>
@@ -799,7 +799,7 @@ const ServiceDetailPage = () => {
                             style={showAllReviews ? { scrollbarWidth: 'thin', scrollbarColor: 'rgba(13, 148, 136, 0.2) transparent' } : {}}
                           >
                             {visibleReviews.map((review, index) => (
-                              <article key={index} className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group text-xs md:text-sm">
+                              <article key={index} className="bg-surface p-4 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group text-xs md:text-sm">
                                 <div className="flex items-center gap-3 mb-3">
                                   <div className="w-8 h-8 bg-primary/10 text-primary rounded-lg flex items-center justify-center font-bold text-xs">
                                     {review.customer?.name?.[0]?.toUpperCase() || 'U'}

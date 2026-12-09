@@ -305,7 +305,7 @@ const AdminProfile = () => {
         ) : admins.length > 0 ? (
           <div className="space-y-3">
             {admins.map((admin) => (
-              <div key={admin._id} className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+              <div key={admin._id} className="bg-surface rounded-lg p-4 shadow-sm border border-gray-200">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between">
                   <div className="flex items-center space-x-3 mb-3 sm:mb-0">
                     <img
@@ -391,7 +391,7 @@ const AdminProfile = () => {
 
       {/* Main Content */}
       <div className="max-w-4xl mx-auto py-4 sm:py-8 px-3 sm:px-6 lg:px-8">
-        <div className="bg-white shadow rounded-lg overflow-hidden">
+        <div className="bg-surface shadow rounded-lg overflow-hidden">
           {/* Header with Register Button */}
           <div className="bg-gradient-to-r from-primary to-teal-700 px-4 sm:px-6 py-6 sm:py-8">
             <div className="flex flex-col sm:flex-row items-center justify-between">
@@ -404,11 +404,11 @@ const AdminProfile = () => {
                     decoding="async"
                     width={64}
                     height={64}
-                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-white bg-white object-cover"
+                    className="w-12 h-12 sm:w-16 sm:h-16 rounded-full border-4 border-white bg-surface object-cover"
                   />
                   <button
                     onClick={() => setIsEditOpen(true)}
-                    className="absolute -bottom-1 -right-1 bg-primary text-white p-1 rounded-full text-xs sm:text-sm"
+                    className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground p-1 rounded-full text-xs sm:text-sm"
                   >
                     <FiEdit size={12} />
                   </button>
@@ -422,7 +422,7 @@ const AdminProfile = () => {
               {/* Register New Admin Button */}
               <button
                 onClick={() => setIsRegisterOpen(true)}
-                className="flex items-center px-3 py-2 sm:px-4 sm:py-2 bg-white text-primary rounded-lg hover:bg-teal-50 transition text-sm sm:text-base"
+                className="flex items-center px-3 py-2 sm:px-4 sm:py-2 bg-surface text-primary rounded-lg hover:bg-teal-50 transition text-sm sm:text-base"
               >
                 <FiPlus className="mr-1 sm:mr-2" />
                 Register New Admin
@@ -501,7 +501,7 @@ const AdminProfile = () => {
                 </h2>
                 <button
                   onClick={toggleAdminList}
-                  className="flex items-center px-3 py-2 sm:px-4 sm:py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition text-sm sm:text-base w-full sm:w-auto justify-center"
+                  className="flex items-center px-3 py-2 sm:px-4 sm:py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition text-sm sm:text-base w-full sm:w-auto justify-center"
                 >
                   <FiUsers className="mr-1 sm:mr-2" />
                   {showAdminList ? 'Hide Admin List' : 'View All Admins'}
@@ -514,7 +514,7 @@ const AdminProfile = () => {
             <div className="mt-6 sm:mt-8 border-t border-gray-200 pt-4 sm:pt-6">
               <button
                 onClick={logoutUser}
-                className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-orange-700 transition w-full sm:w-auto"
+                className="px-4 py-2 bg-accent text-accent-foreground rounded-lg hover:bg-orange-700 transition w-full sm:w-auto"
               >
                 Logout
               </button>
@@ -534,8 +534,8 @@ const AdminProfile = () => {
             ></div>
 
             {/* Modal content */}
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
-              <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div className="inline-block align-bottom bg-surface rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+              <div className="bg-surface px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 {/* Modal header */}
                 <div className="flex justify-between items-start">
                   <div>
@@ -635,7 +635,7 @@ const AdminProfile = () => {
                         Profile Picture (Optional)
                       </label>
                       <div className="flex items-center">
-                        <label className={`flex flex-col items-center px-4 py-2 bg-white text-primary rounded-lg border border-primary cursor-pointer hover:bg-teal-50 ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                        <label className={`flex flex-col items-center px-4 py-2 bg-surface text-primary rounded-lg border border-primary cursor-pointer hover:bg-teal-50 ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}>
                           <FiUpload className="mr-2" />
                           <span>Choose File</span>
                           <input
@@ -669,7 +669,7 @@ const AdminProfile = () => {
                       type="submit"
                       loading={isSubmitting}
                       loadingText="Registering..."
-                      className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition disabled:opacity-50 flex items-center font-semibold text-sm"
+                      className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition disabled:opacity-50 flex items-center font-semibold text-sm"
                     >
                       Register Admin
                     </Processing>
@@ -692,8 +692,8 @@ const AdminProfile = () => {
             ></div>
 
             {/* Modal content */}
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
-              <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <div className="inline-block align-bottom bg-surface rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+              <div className="bg-surface px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 {/* Modal header */}
                 <div className="flex justify-between items-start">
                   <div>
@@ -726,7 +726,7 @@ const AdminProfile = () => {
                           height={96}
                           className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-teal-200"
                         />
-                        <label className={`absolute bottom-0 right-0 bg-primary text-white p-1 rounded-full cursor-pointer ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                        <label className={`absolute bottom-0 right-0 bg-primary text-primary-foreground p-1 rounded-full cursor-pointer ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}>
                           <FiUpload size={12} />
                           <input
                             type="file"
@@ -846,7 +846,7 @@ const AdminProfile = () => {
                       type="submit"
                       loading={isSubmitting}
                       loadingText="Updating..."
-                      className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 transition disabled:opacity-50 flex items-center font-semibold text-sm"
+                      className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 transition disabled:opacity-50 flex items-center font-semibold text-sm"
                     >
                       Update Profile
                     </Processing>

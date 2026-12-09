@@ -344,7 +344,7 @@ const ProviderEarningsDashboard = () => {
               key={opt.value}
               onClick={() => setTimeFilter(opt.value)}
               className={`py-2 text-[10px] sm:text-xs font-bold text-center rounded-lg transition-all ${timeFilter === opt.value
-                ? 'bg-primary text-white shadow-sm'
+                ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-neutral-500 hover:text-neutral-800'
                 }`}
             >
@@ -375,7 +375,7 @@ const ProviderEarningsDashboard = () => {
             <div className="shrink-0">
               <button
                 onClick={() => navigate('/provider/profile', { state: { tab: 'payout' } })}
-                className="w-full sm:w-auto px-5 py-2.5 bg-accent text-white font-bold text-xs rounded-xl hover:bg-accent/90 transition-all shadow-sm flex items-center justify-center gap-1.5 min-w-[140px]"
+                className="w-full sm:w-auto px-5 py-2.5 bg-accent text-accent-foreground font-bold text-xs rounded-xl hover:bg-accent/90 transition-all shadow-sm flex items-center justify-center gap-1.5 min-w-[140px]"
               >
                 <DollarSign className="w-3.5 h-3.5" />
                 <span>Withdraw / Manage Payout</span>
@@ -450,7 +450,7 @@ const ProviderEarningsDashboard = () => {
         {/* Performance Accordion / Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Weekly Performance */}
-          <div className="bg-white rounded-2xl border border-neutral-100 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.01)]">
+          <div className="bg-surface rounded-2xl border border-neutral-100 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.01)]">
             <button
               onClick={() => setExpandedWeekly(!expandedWeekly)}
               className="w-full flex items-center justify-between text-left"
@@ -486,7 +486,7 @@ const ProviderEarningsDashboard = () => {
           </div>
 
           {/* Monthly Performance */}
-          <div className="bg-white rounded-2xl border border-neutral-100 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.01)]">
+          <div className="bg-surface rounded-2xl border border-neutral-100 p-4 shadow-[0_2px_8px_rgba(0,0,0,0.01)]">
             <button
               onClick={() => setExpandedMonthly(!expandedMonthly)}
               className="w-full flex items-center justify-between text-left"
@@ -542,7 +542,7 @@ const ProviderEarningsDashboard = () => {
           {activeTab === 'dashboard' && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 bg-neutral-100/50 p-3 rounded-2xl border border-neutral-200/30 shadow-sm">
-                <div className="bg-white p-4 rounded-xl border border-neutral-100/50 shadow-sm flex-1 flex flex-col justify-between min-h-[105px]">
+                <div className="bg-surface p-4 rounded-xl border border-neutral-100/50 shadow-sm flex-1 flex flex-col justify-between min-h-[105px]">
                   <div>
                     <span className="text-[10px] md:text-xs font-bold text-neutral-500 uppercase tracking-wider">
                       Net Earnings
@@ -556,7 +556,7 @@ const ProviderEarningsDashboard = () => {
                     Net booking revenue from {periodText}
                   </p>
                 </div>
-                <div className="bg-white p-4 rounded-xl border border-neutral-100/50 shadow-sm flex-1 flex flex-col justify-between min-h-[105px]">
+                <div className="bg-surface p-4 rounded-xl border border-neutral-100/50 shadow-sm flex-1 flex flex-col justify-between min-h-[105px]">
                   <div>
                     <span className="text-[10px] md:text-xs font-bold text-neutral-500 uppercase tracking-wider">
                       Total Withdrawn
@@ -570,7 +570,7 @@ const ProviderEarningsDashboard = () => {
               </div>
 
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto bg-white rounded-2xl border border-neutral-100 shadow-sm p-4">
+              <div className="hidden md:block overflow-x-auto bg-surface rounded-2xl border border-neutral-100 shadow-sm p-4">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-neutral-100 text-neutral-500">
@@ -627,7 +627,7 @@ const ProviderEarningsDashboard = () => {
                 {earningsReport.length > 0 ? (
                   <>
                     {earningsReport.map((e, idx) => (
-                      <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-white shadow-sm space-y-2">
+                      <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-surface shadow-sm space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-mono font-bold text-neutral-700">{e.bookingId || `#${e.booking?.slice(-8)}`}</span>
                           <Badge status={e.payoutStatus || e.status} />
@@ -651,7 +651,7 @@ const ProviderEarningsDashboard = () => {
                     />
                   </>
                 ) : (
-                  <div className="py-12 text-center text-neutral-400 text-xs bg-white rounded-xl border border-neutral-100 space-y-2">
+                  <div className="py-12 text-center text-neutral-400 text-xs bg-surface rounded-xl border border-neutral-100 space-y-2">
                     <Activity className="w-8 h-8 mx-auto text-neutral-300" />
                     <p className="font-bold text-neutral-700">No recent bookings found</p>
                   </div>
@@ -664,7 +664,7 @@ const ProviderEarningsDashboard = () => {
           {activeTab === 'earnings' && (
             <div className="space-y-4">
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto bg-white rounded-2xl border border-neutral-100 shadow-sm p-4">
+              <div className="hidden md:block overflow-x-auto bg-surface rounded-2xl border border-neutral-100 shadow-sm p-4">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-neutral-100 text-neutral-500">
@@ -751,7 +751,7 @@ const ProviderEarningsDashboard = () => {
                       const surchargeBonus = e.providerSurgeShare;
 
                       return (
-                        <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-white shadow-sm space-y-2">
+                        <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-surface shadow-sm space-y-2">
                           <div className="flex justify-between items-center">
                             <span className="text-xs font-mono font-bold text-neutral-700">{e.bookingId || `#${e.booking?.slice(-8)}`}</span>
                             <Badge status={e.payoutStatus || e.status} />
@@ -803,7 +803,7 @@ const ProviderEarningsDashboard = () => {
                     />
                   </>
                 ) : (
-                  <div className="py-12 text-center text-neutral-400 text-xs bg-white rounded-xl border border-neutral-100 space-y-2">
+                  <div className="py-12 text-center text-neutral-400 text-xs bg-surface rounded-xl border border-neutral-100 space-y-2">
                     <Wallet className="w-8 h-8 mx-auto text-neutral-300" />
                     <p className="font-bold text-neutral-700">No withdrawable earnings records found</p>
                   </div>
@@ -828,7 +828,7 @@ const ProviderEarningsDashboard = () => {
               <div className="space-y-2.5">
                 {heldEarnings.length > 0 ? (
                   heldEarnings.map((e, idx) => (
-                    <div key={idx} className="p-4 bg-white border border-neutral-100 rounded-xl shadow-sm space-y-2">
+                    <div key={idx} className="p-4 bg-surface border border-neutral-100 rounded-xl shadow-sm space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-mono font-bold text-neutral-700">{e.bookingId || `#${e.booking?.slice(-8)}`}</span>
                         <span className="text-sm font-extrabold text-neutral-800">{formatCurrency(e.netAmount)}</span>
@@ -848,7 +848,7 @@ const ProviderEarningsDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center bg-white rounded-2xl border border-neutral-100 shadow-sm space-y-2">
+                  <div className="p-8 text-center bg-surface rounded-2xl border border-neutral-100 shadow-sm space-y-2">
                     <div className="w-12 h-12 bg-success/10 rounded-full flex items-center justify-center mx-auto text-success">
                       <CheckCircle className="w-6 h-6" />
                     </div>
@@ -864,7 +864,7 @@ const ProviderEarningsDashboard = () => {
           {activeTab === 'withdrawals' && (
             <div className="space-y-4">
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto bg-white rounded-2xl border border-neutral-100 shadow-sm p-4">
+              <div className="hidden md:block overflow-x-auto bg-surface rounded-2xl border border-neutral-100 shadow-sm p-4">
                 <table className="w-full text-left">
                   <thead>
                     <tr className="border-b border-neutral-100 text-neutral-500">
@@ -918,7 +918,7 @@ const ProviderEarningsDashboard = () => {
               <div className="md:hidden space-y-3">
                 {withdrawalReport.length > 0 ? (
                   withdrawalReport.map((r, idx) => (
-                    <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-white shadow-sm space-y-2">
+                    <div key={idx} className="p-3.5 rounded-xl border border-neutral-100 bg-surface shadow-sm space-y-2">
                       <div className="flex justify-between items-center">
                         <span className="text-xs font-mono font-bold text-neutral-700">{r.transactionReference || 'REF_PENDING'}</span>
                         <Badge status={r.status} />
@@ -938,7 +938,7 @@ const ProviderEarningsDashboard = () => {
                     </div>
                   ))
                 ) : (
-                  <div className="py-12 text-center text-neutral-400 text-xs bg-white rounded-xl border border-neutral-100 space-y-2">
+                  <div className="py-12 text-center text-neutral-400 text-xs bg-surface rounded-xl border border-neutral-100 space-y-2">
                     <FileText className="w-8 h-8 mx-auto text-neutral-300" />
                     <p className="font-bold text-neutral-700">No payout history found</p>
                   </div>
@@ -952,7 +952,7 @@ const ProviderEarningsDashboard = () => {
             <div className="space-y-4 py-2">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Date Period Select Card */}
-                <div className="bg-white p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
+                <div className="bg-surface p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
                   <div>
                     <h4 className="text-xs font-bold text-neutral-850 uppercase tracking-wider flex items-center gap-1">
                       <Calendar className="w-4 h-4 text-primary" /> Date Period Select
@@ -982,7 +982,7 @@ const ProviderEarningsDashboard = () => {
                 </div>
 
                 {/* Earnings Sheet Card */}
-                <div className="bg-white p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
+                <div className="bg-surface p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
                   <div>
                     <h4 className="text-xs font-bold text-neutral-800">Earnings Sheet</h4>
                     <p className="text-[10px] text-neutral-400 mt-1">Excel file of booking revenues.</p>
@@ -990,7 +990,7 @@ const ProviderEarningsDashboard = () => {
                   <button
                     onClick={() => downloadReport('earnings')}
                     disabled={!dateFilter.startDate || !dateFilter.endDate || downloading.earnings}
-                    className="w-full py-2 bg-primary text-white rounded-lg text-xs font-bold hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center justify-center gap-1 shadow-sm"
+                    className="w-full py-2 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center justify-center gap-1 shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{downloading.earnings ? 'Generating...' : 'Excel'}</span>
@@ -998,7 +998,7 @@ const ProviderEarningsDashboard = () => {
                 </div>
 
                 {/* Withdrawals logs Card */}
-                <div className="bg-white p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
+                <div className="bg-surface p-4 rounded-xl border border-neutral-100 shadow-sm flex flex-col justify-between gap-3">
                   <div>
                     <h4 className="text-xs font-bold text-neutral-800">Withdrawals logs</h4>
                     <p className="text-[10px] text-neutral-400 mt-1">Spreadsheet of payouts list.</p>
@@ -1006,7 +1006,7 @@ const ProviderEarningsDashboard = () => {
                   <button
                     onClick={() => downloadReport('withdrawals')}
                     disabled={!dateFilter.startDate || !dateFilter.endDate || downloading.withdrawals}
-                    className="w-full py-2 bg-primary text-white rounded-lg text-xs font-bold hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center justify-center gap-1 shadow-sm"
+                    className="w-full py-2 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:bg-primary/95 transition-all disabled:opacity-50 flex items-center justify-center gap-1 shadow-sm"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{downloading.withdrawals ? 'Generating...' : 'Excel'}</span>
@@ -1025,7 +1025,7 @@ const ProviderEarningsDashboard = () => {
       {/* Withdrawal Details Modal */}
       {selectedWithdrawal && (
         <div className="fixed inset-0 bg-black/25 z-[100] flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-neutral-100 animate-scale-up">
+          <div className="bg-surface rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-neutral-100 animate-scale-up">
             <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-bold text-neutral-800">Payout Details</h3>
@@ -1107,7 +1107,7 @@ const ProviderEarningsDashboard = () => {
                     {selectedWithdrawal.adminRemark && (
                       <div className="mt-2 pt-2 border-t border-neutral-100">
                         <span className="text-neutral-400 block font-medium mb-1">Admin Remark</span>
-                        <div className="bg-white p-2 rounded border border-neutral-100 text-neutral-700 font-semibold leading-relaxed">
+                        <div className="bg-surface p-2 rounded border border-neutral-100 text-neutral-700 font-semibold leading-relaxed">
                           {selectedWithdrawal.adminRemark}
                         </div>
                       </div>
@@ -1120,7 +1120,7 @@ const ProviderEarningsDashboard = () => {
             <div className="px-4 py-3 border-t border-neutral-100 bg-neutral-50/50 flex justify-end">
               <button
                 onClick={() => setSelectedWithdrawal(null)}
-                className="px-4 py-2 bg-white border border-neutral-200 text-neutral-600 rounded-lg text-xs font-bold hover:bg-neutral-50"
+                className="px-4 py-2 bg-surface border border-neutral-200 text-neutral-600 rounded-lg text-xs font-bold hover:bg-neutral-50"
               >
                 Close
               </button>

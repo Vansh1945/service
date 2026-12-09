@@ -406,7 +406,7 @@ const AdminQuestions = () => {
     <div className="min-h-screen  p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+        <div className="bg-surface rounded-xl shadow-md p-6 mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-secondary flex items-center gap-3">
@@ -471,7 +471,7 @@ const AdminQuestions = () => {
             </div>
 
             {/* Category Breakdown */}
-            <div className="bg-white rounded-xl shadow-md p-4 border border-gray-100">
+            <div className="bg-surface rounded-xl shadow-md p-4 border border-gray-100">
               <h3 className="text-lg font-semibold text-secondary mb-3 flex items-center gap-2">
                 <BarChart3 className="text-primary" size={20} />
                 Questions by Category
@@ -502,7 +502,7 @@ const AdminQuestions = () => {
           {/* Left Column - Form */}
           <div className="lg:col-span-1 space-y-4">
             {/* Question Form */}
-            <div className="bg-white rounded-xl shadow-md p-5 border border-gray-100">
+            <div className="bg-surface rounded-xl shadow-md p-5 border border-gray-100">
               <h2 className="text-xl font-semibold mb-4 text-secondary flex items-center gap-2">
                 {editingId ? (
                   <>
@@ -615,7 +615,7 @@ const AdminQuestions = () => {
                 <div className="flex flex-wrap gap-2 pt-3">
                   <button
                     type="submit"
-                    className="flex items-center gap-1 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium shadow-sm hover:shadow-md"
+                    className="flex items-center gap-1 px-4 py-2 bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg font-medium shadow-sm hover:shadow-md"
                   >
                     {editingId ? (
                       <>
@@ -641,7 +641,7 @@ const AdminQuestions = () => {
                   <button
                     type="button"
                     onClick={() => setShowBulkUpload(!showBulkUpload)}
-                    className="flex items-center gap-1 px-4 py-2 bg-accent hover:bg-accent-dark text-white rounded-lg font-medium"
+                    className="flex items-center gap-1 px-4 py-2 bg-accent hover:bg-accent-dark text-accent-foreground rounded-lg font-medium"
                   >
                     {showBulkUpload ? (
                       <>
@@ -659,7 +659,7 @@ const AdminQuestions = () => {
 
             {/* Bulk Upload Section */}
             {showBulkUpload && (
-              <div className="bg-white rounded-xl shadow-md p-5 border border-gray-100">
+              <div className="bg-surface rounded-xl shadow-md p-5 border border-gray-100">
                 <h2 className="text-xl font-semibold mb-3 text-secondary flex items-center gap-2">
                   <Upload className="text-primary" size={20} />
                   Bulk Upload Questions
@@ -721,7 +721,7 @@ const AdminQuestions = () => {
                   <div className="flex gap-2">
                     <button
                       onClick={handleBulkUpload}
-                      className="flex items-center gap-1 px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium flex-1"
+                      className="flex items-center gap-1 px-4 py-2 bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg font-medium flex-1"
                     >
                       <Upload size={14} /> Upload
                     </button>
@@ -740,7 +740,7 @@ const AdminQuestions = () => {
           {/* Right Column - Questions List */}
           <div className="lg:col-span-2 space-y-4">
             {/* Filters */}
-            <div className="bg-white rounded-xl shadow-md p-5 border border-gray-100">
+            <div className="bg-surface rounded-xl shadow-md p-5 border border-gray-100">
               <h2 className="text-xl font-semibold mb-3 text-secondary">Filters</h2>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -779,7 +779,7 @@ const AdminQuestions = () => {
               <div className="mt-4 flex justify-end">
                 <button
                   onClick={handleDownloadPDF}
-                  className="flex items-center gap-1 px-4 py-2 bg-accent hover:bg-accent-dark text-white rounded-lg font-medium"
+                  className="flex items-center gap-1 px-4 py-2 bg-accent hover:bg-accent-dark text-accent-foreground rounded-lg font-medium"
                 >
                   <Download size={14} /> Download PDF
                 </button>
@@ -787,7 +787,7 @@ const AdminQuestions = () => {
             </div>
 
             {/* Questions List */}
-            <div className="bg-white rounded-xl shadow-md p-5 border border-gray-100">
+            <div className="bg-surface rounded-xl shadow-md p-5 border border-gray-100">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold text-secondary">Questions List</h2>
                 <div className="bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-full text-sm font-medium">
@@ -888,7 +888,7 @@ const AdminQuestions = () => {
       {/* Edit Dialog */}
       {showEditDialog && currentQuestion && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-5">
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-xl font-semibold text-secondary">Edit Question</h2>
@@ -995,7 +995,7 @@ const AdminQuestions = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium"
+                    className="px-4 py-2 bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg font-medium"
                   >
                     Save Changes
                   </button>

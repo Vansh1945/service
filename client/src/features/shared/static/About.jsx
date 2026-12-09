@@ -17,7 +17,7 @@ const AboutPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-surface">
       <Helmet>
         <title>About Us | Raj Electrical Services | Premium Electricians in North India</title>
         <meta name="description" content="Learn about Raj Electrical Services, the leading provider of professional electrical repair, home electrical maintenance, and residential & commercial support across North India." />
@@ -86,7 +86,7 @@ const AboutPage = () => {
             >
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
+                className="inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
               >
                 Get Free Quote <ArrowRight className="w-4 h-4" />
               </Link>
@@ -174,7 +174,7 @@ const AboutPage = () => {
                   className="w-full h-[420px] object-cover hover:scale-105 transition-transform duration-700"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 bg-white rounded-lg shadow-lg p-4 border border-gray-100">
+              <div className="absolute -bottom-4 -right-4 bg-surface rounded-lg shadow-lg p-4 border border-gray-100">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-primary" />
                   <span className="text-sm font-medium">North India</span>
@@ -203,7 +203,7 @@ const AboutPage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               viewport={{ once: true }}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100"
+              className="bg-surface rounded-2xl p-8 shadow-sm border border-gray-100"
             >
               <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-5">
                 <Zap className="w-6 h-6 text-primary" />
@@ -219,7 +219,7 @@ const AboutPage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               viewport={{ once: true }}
-              className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100"
+              className="bg-surface rounded-2xl p-8 shadow-sm border border-gray-100"
             >
               <div className="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mb-5">
                 <Star className="w-6 h-6 text-teal-600" />
@@ -235,7 +235,7 @@ const AboutPage = () => {
 
 
       {/* Professional Electrical Solutions Section */}
-      <section aria-labelledby="solutions-heading" className="py-16 bg-white border-t border-gray-100">
+      <section aria-labelledby="solutions-heading" className="py-16 bg-surface border-t border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <span className="text-xs uppercase tracking-[0.2em] font-extrabold text-primary bg-primary/10 px-4 py-1.5 rounded-full">
@@ -343,7 +343,7 @@ const AboutPage = () => {
             </p>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 bg-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
+              className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-6 py-3 rounded-lg font-semibold hover:bg-accent/90 transition-colors shadow-lg shadow-accent/20"
             >
               <Phone className="w-4 h-4" />
               Contact Us Today

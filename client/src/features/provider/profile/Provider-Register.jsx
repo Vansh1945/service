@@ -279,7 +279,7 @@ const SelfieCaptureField = ({ value, onChange, onRemove, progress }) => {
           </div>
         </div>
       ) : (
-        <div className="border border-dashed border-gray-300 rounded-xl p-6 bg-white hover:border-primary/50 transition-all text-center">
+        <div className="border border-dashed border-gray-300 rounded-xl p-6 bg-surface hover:border-primary/50 transition-all text-center">
           <div className="w-14 h-14 rounded-full bg-primary/5 flex items-center justify-center mx-auto mb-3">
             <User className="w-7 h-7 text-primary" />
           </div>
@@ -1183,7 +1183,7 @@ const ProviderRegistration = () => {
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {checks.map((c, i) => (
-                            <span key={i} className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border ${c.pass ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                            <span key={i} className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border ${c.pass ? 'bg-success-light text-success border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                               {c.pass ? '✓' : '○'} {c.label}
                             </span>
                           ))}
@@ -1317,7 +1317,7 @@ const ProviderRegistration = () => {
                         setFormData(prev => ({ ...prev, aadhaarFront: null, aadhaarBack: null }));
                       }
                     }}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
+                    className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium appearance-none"
                   >
                     <option value="aadhaar">Aadhaar Card (Front & Back)</option>
                     <option value="pan">PAN Card</option>

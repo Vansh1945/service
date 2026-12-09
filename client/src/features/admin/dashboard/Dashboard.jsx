@@ -236,7 +236,7 @@ const AdminDashboard = () => {
             </div>
             <button
               onClick={() => navigate('/admin/live-map')}
-              className="mt-4 w-full py-2 bg-primary hover:bg-teal-700 text-white text-[10px] font-black rounded-lg transition-all duration-300 shadow-md shadow-primary/30 uppercase tracking-widest relative z-10"
+              className="mt-4 w-full py-2 bg-primary hover:bg-teal-700 text-primary-foreground text-[10px] font-black rounded-lg transition-all duration-300 shadow-md shadow-primary/30 uppercase tracking-widest relative z-10"
             >
               Launch Live Map
             </button>
@@ -369,7 +369,7 @@ const AdminDashboard = () => {
       {/* REBOOK & RETENTION INTELLIGENCE */}
       <div className="grid grid-cols-1 gap-6 mb-6 animate-fade-in">
         {/* Rebook Analytics */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-50">
               <div className="flex items-center">
@@ -424,7 +424,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* SURGE REVENUE BREAKDOWN & INTELLIGENCE */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6 animate-fade-in">
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 mb-6 animate-fade-in">
         <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-50">
           <div className="flex items-center">
             <div className="p-2 bg-indigo-50 rounded-lg mr-3">
@@ -473,12 +473,12 @@ const AdminDashboard = () => {
             <div>
               <p className="text-[10px] font-black text-gray-450 uppercase tracking-wider mb-3">Surcharge Distribution Split</p>
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                <div className="bg-surface p-3 rounded-lg border border-gray-200 shadow-sm">
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Provider Split Share</p>
                   <h4 className="text-lg font-bold text-emerald-600 mt-1">{formatCurrency(analytics?.revenueStats?.surgeSplits?.providerSurgeShare || 0)}</h4>
                   <p className="text-[8px] text-gray-500 mt-0.5">Distributed to technicians</p>
                 </div>
-                <div className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                <div className="bg-surface p-3 rounded-lg border border-gray-200 shadow-sm">
                   <p className="text-[9px] font-bold text-gray-400 uppercase">Platform Split Share</p>
                   <h4 className="text-lg font-bold text-purple-650 mt-1">{formatCurrency(analytics?.revenueStats?.surgeSplits?.companySurgeShare || 0)}</h4>
                   <p className="text-[8px] text-gray-500 mt-0.5">Retained by platform</p>
@@ -495,7 +495,7 @@ const AdminDashboard = () => {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         {/* Revenue Chart */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="lg:col-span-2 bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
               <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -551,7 +551,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Cancellation Reasons */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center mb-6 justify-between">
             <div className="flex items-center">
               <div className="p-2 bg-red-50 rounded-lg mr-3">
@@ -601,7 +601,7 @@ const AdminDashboard = () => {
       </div>
 
       {/* Top Providers */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center">
             <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -627,7 +627,7 @@ const AdminDashboard = () => {
                 const tier = (provider.performanceBadge || provider.performanceScore?.badge || provider.tier || 'bronze').toLowerCase();
                 const badgeStyle = {
                   'platinum': 'bg-indigo-50 text-indigo-700 border-indigo-200/60',
-                  'gold': 'bg-amber-50 text-amber-700 border-amber-200/60',
+                  'gold': 'bg-warning-light text-warning border-amber-200/60',
                   'silver': 'bg-slate-100 text-slate-700 border-slate-250/60',
                   'bronze': 'bg-orange-50 text-orange-700 border-orange-200/60'
                 }[tier] || 'bg-orange-50 text-orange-700 border-orange-200/60';
@@ -679,7 +679,7 @@ const AdminDashboard = () => {
       {/* Recent Activity & Pending Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Activity Feed */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-50 flex items-center justify-between">
             <div className="flex items-center">
               <div className="p-2 bg-primary/10 rounded-lg mr-3">
@@ -729,7 +729,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* Pending Actions */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-gray-100">
           <div className="flex items-center mb-6">
             <div className="p-2 bg-primary/10 rounded-lg mr-3">
               <FiAlertTriangle className="text-primary" />
@@ -739,7 +739,7 @@ const AdminDashboard = () => {
           <div className="grid grid-cols-1 gap-4">
             <div className="p-4 bg-yellow-50 border border-yellow-100 rounded-xl flex items-center justify-between group hover:border-yellow-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiUser className="text-yellow-600" />
                 </div>
                 <div>
@@ -747,14 +747,14 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Awaiting document review</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-yellow-700 bg-white px-3 py-1 rounded-lg border border-yellow-100">
+              <span className="text-lg font-bold text-yellow-700 bg-surface px-3 py-1 rounded-lg border border-yellow-100">
                 {analytics?.pendingActions?.pendingVerifications || 0}
               </span>
             </div>
 
             <div className="p-4 bg-red-50 border border-red-100 rounded-xl flex items-center justify-between group hover:border-red-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiDollarSign className="text-red-600" />
                 </div>
                 <div>
@@ -762,14 +762,14 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Process provider payouts</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-red-700 bg-white px-3 py-1 rounded-lg border border-red-100">
+              <span className="text-lg font-bold text-red-700 bg-surface px-3 py-1 rounded-lg border border-red-100">
                 {analytics?.pendingActions?.pendingWithdrawals || 0}
               </span>
             </div>
 
             <div className="p-4 bg-orange-50 border border-orange-100 rounded-xl flex items-center justify-between group hover:border-orange-300 transition-colors cursor-pointer">
               <div className="flex items-center">
-                <div className="p-2 bg-white rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-surface rounded-lg mr-3 shadow-sm group-hover:scale-110 transition-transform">
                   <FiAlertTriangle className="text-orange-600" />
                 </div>
                 <div>
@@ -777,7 +777,7 @@ const AdminDashboard = () => {
                   <p className="text-xs text-gray-500">Unresolved customer complaints</p>
                 </div>
               </div>
-              <span className="text-lg font-bold text-orange-700 bg-white px-3 py-1 rounded-lg border border-orange-100">
+              <span className="text-lg font-bold text-orange-700 bg-surface px-3 py-1 rounded-lg border border-orange-100">
                 {analytics?.pendingActions?.pendingDisputes || 0}
               </span>
             </div>
@@ -793,7 +793,7 @@ const AdminDashboard = () => {
                 </div>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
                   {analytics.unassignedBookingsByZone.map((zone, idx) => (
-                    <div key={idx} className="flex justify-between items-center bg-white p-2 rounded-lg border border-purple-100/50 text-xs">
+                    <div key={idx} className="flex justify-between items-center bg-surface p-2 rounded-lg border border-purple-100/50 text-xs">
                       <span className="font-semibold text-gray-700">{zone.zoneName}</span>
                       <span className="px-2 py-0.5 bg-purple-100 text-purple-750 font-bold rounded-full text-[10px]">
                         {zone.count} Pending

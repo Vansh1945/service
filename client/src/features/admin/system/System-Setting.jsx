@@ -364,7 +364,7 @@ const SystemSetting = () => {
           <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent font-poppins">System Configuration</h1>
           <p className="text-gray-600 mt-2 font-inter text-xs md:text-sm">Manage SaaS dynamic configurations, system variables, maintenance windows, and settings.</p>
         </div>
-        <button onClick={saveSystemSettings} className="flex items-center gap-2 bg-primary hover:bg-teal-700 text-white font-bold px-6 py-3 rounded-xl shadow-md transition-all">
+        <button onClick={saveSystemSettings} className="flex items-center gap-2 bg-primary hover:bg-teal-700 text-primary-foreground font-bold px-6 py-3 rounded-xl shadow-md transition-all">
           <Save className="w-4 h-4" /> Save Configuration
         </button>
       </div>
@@ -379,7 +379,7 @@ const SystemSetting = () => {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-medium transition-all border ${isActive ? 'bg-primary text-white border-primary shadow-md shadow-primary/10' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+                className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl font-medium transition-all border ${isActive ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/10' : 'bg-surface text-gray-600 border-gray-200 hover:bg-gray-50'}`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-gray-400'}`} />
                 <span className="text-[11px] font-semibold">{tab.name}</span>
@@ -389,7 +389,7 @@ const SystemSetting = () => {
         </div>
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 mb-8 flex items-center gap-4">
+      <div className="bg-surface border border-gray-100 rounded-2xl shadow-sm p-6 mb-8 flex items-center gap-4">
         <div className="p-3 bg-primary/10 rounded-xl text-primary">
           {activeTabDetails && React.createElement(activeTabDetails.icon, { className: "w-5 h-5" })}
         </div>
@@ -399,7 +399,7 @@ const SystemSetting = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-md p-6 md:p-8">
+      <div className="bg-surface rounded-2xl border border-gray-100 shadow-md p-6 md:p-8">
         {activeTab === 'general' && (
           <GeneralTab
             systemSettings={systemSettings}

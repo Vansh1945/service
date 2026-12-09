@@ -172,7 +172,7 @@ const HierarchicalZoneSelector = ({
       </label>
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-secondary cursor-pointer flex justify-between items-center transition-all hover:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+        className="w-full px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-secondary cursor-pointer flex justify-between items-center transition-all hover:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
       >
         <span className="text-secondary truncate font-semibold">
           {(selectedZoneIds || []).length === 0 ? 'Select Zones (Global)' : `${(selectedZoneIds || []).length} Selected`}
@@ -181,7 +181,7 @@ const HierarchicalZoneSelector = ({
       </div>
 
       {isOpen && (
-        <div className="absolute left-0 right-0 z-50 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
+        <div className="absolute left-0 right-0 z-50 mt-1 bg-surface border border-gray-200 rounded-xl shadow-xl p-3 max-h-80 flex flex-col shrink-0">
           <div className="relative mb-2 shrink-0">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400" />
             <input

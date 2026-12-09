@@ -300,7 +300,7 @@ const ServiceListing = () => {
         </nav>
 
         {/* 2. Header Section with Stats */}
-        <div className="bg-white rounded-xl border border-gray-150 px-3 py-2.5 md:px-4 md:py-3 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+        <div className="bg-surface rounded-xl border border-gray-150 px-3 py-2.5 md:px-4 md:py-3 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary border border-primary/20 flex-shrink-0">
               {activeCategoryDoc?.icon ? (
@@ -360,7 +360,7 @@ const ServiceListing = () => {
             <div className="fixed inset-0 bg-black/45 lg:hidden" onClick={() => setShowMobileFilters(false)} />
 
             {/* Drawer Content */}
-            <aside className={`fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl p-5 shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none flex flex-col gap-5 z-10 transition-transform duration-300`}>
+            <aside className={`fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-surface rounded-t-3xl p-5 shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none flex flex-col gap-5 z-10 transition-transform duration-300`}>
               {/* Drawer Header for mobile */}
               <div className="flex flex-col items-center gap-2 lg:hidden mb-1">
                 <div className="w-12 h-1 bg-gray-250 rounded-full" />
@@ -371,7 +371,7 @@ const ServiceListing = () => {
               </div>
 
               {/* Categories Selector */}
-              <div className="lg:bg-white lg:rounded-2xl lg:border lg:border-gray-150 lg:p-5 lg:shadow-sm p-0 bg-transparent border-none shadow-none lg:overflow-hidden">
+              <div className="lg:bg-surface lg:rounded-2xl lg:border lg:border-gray-150 lg:p-5 lg:shadow-sm p-0 bg-transparent border-none shadow-none lg:overflow-hidden">
                 <h3 className="text-sm font-bold text-secondary uppercase tracking-wider mb-4 font-poppins">Categories</h3>
                 <div className="flex flex-col gap-1">
                   {categoriesForFilter.map((cat) => {
@@ -425,7 +425,7 @@ const ServiceListing = () => {
                 <select
                   value={sortBy}
                   onChange={(e) => handleSortChange(e.target.value)}
-                  className="hidden sm:block pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-semibold text-gray-700 cursor-pointer appearance-none shadow-sm min-w-[130px]"
+                  className="hidden sm:block pl-3 pr-8 py-2 bg-surface border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/10 text-xs font-semibold text-gray-700 cursor-pointer appearance-none shadow-sm min-w-[130px]"
                 >
                   <option value="popular">Sort by: Popular</option>
                   <option value="rating">Sort by: Top Rated</option>
@@ -469,7 +469,7 @@ const ServiceListing = () => {
               <div className="mt-8 flex justify-center w-full">
                 <button
                   onClick={() => setVisibleCount(prev => prev + 10)}
-                  className="px-8 py-3 bg-primary text-white rounded-xl text-sm font-bold shadow-md shadow-primary/10 hover:bg-primary/95 transition-all active:scale-95 duration-200"
+                  className="px-8 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-bold shadow-md shadow-primary/10 hover:bg-primary/95 transition-all active:scale-95 duration-200"
                 >
                   View More ({filteredAndSortedServices.length - visibleCount} remaining)
                 </button>
@@ -480,7 +480,7 @@ const ServiceListing = () => {
         </div>
 
         {/* Sticky Bottom Bar for Mobile */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-150 px-3 py-3 shadow-lg flex items-center gap-2 z-40">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-gray-150 px-3 py-3 shadow-lg flex items-center gap-2 z-40">
           {/* Category Select Dropdown */}
           <div className="flex-1 relative">
             <select
@@ -517,7 +517,7 @@ const ServiceListing = () => {
           {/* Filter Button */}
           <button
             onClick={() => setShowMobileFilters(true)}
-            className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
+            className="flex-shrink-0 flex items-center justify-center gap-1.5 px-4 py-2.5 bg-surface border border-gray-200 rounded-xl text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
           >
             <Filter className="w-3.5 h-3.5 text-primary" />
             <span>Filters</span>

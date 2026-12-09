@@ -324,7 +324,7 @@ const AdminChatMonitor = () => {
     <div className="flex flex-col gap-6 font-sans relative">
       {/* 0. REAL-TIME ALERT TOAST */}
       {activeAlert && (
-        <div className="fixed top-6 right-6 z-50 max-w-md bg-white border-l-4 border-indigo-600 rounded-xl shadow-2xl p-4 animate-in fade-in slide-in-from-top-4 duration-300 flex gap-3 items-start border border-gray-150 animate-bounce-short">
+        <div className="fixed top-6 right-6 z-50 max-w-md bg-surface border-l-4 border-indigo-600 rounded-xl shadow-2xl p-4 animate-in fade-in slide-in-from-top-4 duration-300 flex gap-3 items-start border border-gray-150 animate-bounce-short">
           <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600">
             <Megaphone className="w-5 h-5 animate-pulse" />
           </div>
@@ -394,10 +394,10 @@ const AdminChatMonitor = () => {
       </div>
 
       {/* 2. CORE DASHBOARD SPLIT INTERFACE */}
-      <div className="flex flex-col lg:flex-row border border-gray-200 rounded-3xl overflow-hidden bg-white shadow-sm h-[600px]">
+      <div className="flex flex-col lg:flex-row border border-gray-200 rounded-3xl overflow-hidden bg-surface shadow-sm h-[600px]">
         {/* LEFT PANEL: Active chat room list (35% width) */}
         <div className={`w-full lg:w-96 border-r border-gray-200 flex flex-col h-full bg-slate-50/50 ${selectedRoom ? 'hidden lg:flex' : 'flex'}`}>
-          <div className="p-4 bg-white border-b border-gray-200 shrink-0 space-y-3">
+          <div className="p-4 bg-surface border-b border-gray-200 shrink-0 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-black uppercase tracking-wider text-secondary flex items-center gap-2">
                 <Megaphone className="w-4 h-4 text-primary" /> Active Direct Conversations
@@ -432,7 +432,7 @@ const AdminChatMonitor = () => {
                     key={tab.id}
                     onClick={() => setActiveFilter(tab.id)}
                     className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-all border ${isActive
-                      ? 'bg-primary border-primary text-white shadow-sm'
+                      ? 'bg-primary border-primary text-primary-foreground shadow-sm'
                       : 'bg-gray-50 border-gray-150 hover:bg-gray-100 text-gray-500 hover:text-secondary'
                       }`}
                   >
@@ -481,7 +481,7 @@ const AdminChatMonitor = () => {
                       ? 'bg-primary/5 border-primary shadow-sm'
                       : room.unreadAdmin > 0
                         ? 'bg-amber-50/40 border-amber-200 hover:border-amber-300 shadow-sm border-l-4 border-l-amber-500'
-                        : 'bg-white hover:bg-gray-50 border-gray-150 hover:border-gray-200 shadow-sm'
+                        : 'bg-surface hover:bg-gray-50 border-gray-150 hover:border-gray-200 shadow-sm'
                       }`}
                   >
                     <div className="flex items-center justify-between">
@@ -496,7 +496,7 @@ const AdminChatMonitor = () => {
                           {typeLabel}
                         </span>
                         {room.unreadAdmin > 0 && (
-                          <span className="w-5 h-5 flex items-center justify-center bg-accent text-white text-[10px] font-black rounded-full shadow-sm animate-bounce">
+                          <span className="w-5 h-5 flex items-center justify-center bg-accent text-accent-foreground text-[10px] font-black rounded-full shadow-sm animate-bounce">
                             {room.unreadAdmin}
                           </span>
                         )}
@@ -534,7 +534,7 @@ const AdminChatMonitor = () => {
         </div>
 
         {/* CENTER PANEL: Live Chat Thread oversight */}
-        <div className={`flex-1 flex flex-col h-full bg-white ${selectedRoom ? 'flex' : 'hidden lg:flex'}`}>
+        <div className={`flex-1 flex flex-col h-full bg-surface ${selectedRoom ? 'flex' : 'hidden lg:flex'}`}>
           {selectedRoom ? (
             <>
               {/* Thread Header Control Panel */}
@@ -645,7 +645,7 @@ const AdminChatMonitor = () => {
 
                     // Format message label based on role
                     let label = 'User';
-                    let bubbleColor = 'bg-white text-secondary border-gray-150 rounded-bl-none';
+                    let bubbleColor = 'bg-surface text-secondary border-gray-150 rounded-bl-none';
                     let alignClass = 'justify-start';
 
                     if (msg.senderRole === 'customer') {
@@ -707,7 +707,7 @@ const AdminChatMonitor = () => {
               </div>
 
               {/* Message Input Panel (Locked until join for customer-provider chats) */}
-              <div className="p-3 bg-white border-t border-gray-200 shrink-0">
+              <div className="p-3 bg-surface border-t border-gray-200 shrink-0">
                 {isInputLocked ? (
                   <div className="p-3 bg-slate-50 border border-gray-200 text-center rounded-xl text-xs text-gray-400 font-bold uppercase tracking-wider">
                     🔒 Oversight Mode Active. Intervene Chat to participate in conversation.
@@ -721,7 +721,7 @@ const AdminChatMonitor = () => {
                           key={reply}
                           type="button"
                           onClick={() => handleAdminSendMessage(null, reply)}
-                          className="px-3 py-1 bg-white hover:bg-primary/5 text-slate-700 hover:text-primary border border-slate-200 hover:border-primary/50 text-xs font-semibold rounded-full shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
+                          className="px-3 py-1 bg-surface hover:bg-primary/5 text-slate-700 hover:text-primary border border-slate-200 hover:border-primary/50 text-xs font-semibold rounded-full shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
                         >
                           {reply}
                         </button>
@@ -734,7 +734,7 @@ const AdminChatMonitor = () => {
                         value={newMessage}
                         onChange={(e) => setNewMessage(e.target.value)}
                         placeholder="Send message or official administrative note here..."
-                        className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-white rounded-xl text-sm outline-none transition-all placeholder-gray-400 text-secondary"
+                        className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 focus:border-primary focus:bg-surface rounded-xl text-sm outline-none transition-all placeholder-gray-400 text-secondary"
                       />
 
                       <button

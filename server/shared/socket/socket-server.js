@@ -253,7 +253,7 @@ const initSocket = (httpServer) => {
                 return next(new Error('Authentication token missing'));
             }
 
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
             socket.userId = decoded.id?.toString();
             socket.userRole = decoded.role || 'customer';
             socket.userName = decoded.name || 'User';
@@ -262,6 +262,36 @@ const initSocket = (httpServer) => {
                 return next(new Error('Invalid token payload'));
             }
 
+            // Verify account still exists, is active, and has not been suspended/deleted/revoked
+            if (socket.userRole === 'admin') {
+                const Admin = require('../../features/admin/admin-model');
+                const adminAcc = await Admin.findById(socket.userId).select('isAdmin refreshTokens').lean();
+                if (!adminAcc || !adminAcc.isAdmin) {
+                    return next(new Error('Account unauthorized'));
+                }
+                if (adminAcc.refreshTokens?.length > 0 && !adminAcc.refreshTokens.some(t => t.isValid && new Date(t.expiresAt) > new Date())) {
+                    return next(new Error('Session revoked'));
+                }
+            } else if (socket.userRole === 'provider') {
+                const provAcc = await Provider.findById(socket.userId).select('isDeleted deletionRequested isSuspended blockedTill refreshTokens').lean();
+                if (!provAcc || provAcc.isDeleted || provAcc.deletionRequested || provAcc.isSuspended || (provAcc.blockedTill && new Date(provAcc.blockedTill) > new Date())) {
+                    return next(new Error('Account restricted or unavailable'));
+                }
+                if (provAcc.refreshTokens?.length > 0 && !provAcc.refreshTokens.some(t => t.isValid && new Date(t.expiresAt) > new Date())) {
+                    return next(new Error('Session revoked'));
+                }
+            } else {
+                const User = require('../../features/user/user-model');
+                const userAcc = await User.findById(socket.userId).select('isSuspended isDeleted refreshTokens').lean();
+                if (!userAcc || userAcc.isSuspended || userAcc.isDeleted) {
+                    return next(new Error('Account restricted or unavailable'));
+                }
+                if (userAcc.refreshTokens?.length > 0 && !userAcc.refreshTokens.some(t => t.isValid && new Date(t.expiresAt) > new Date())) {
+                    return next(new Error('Session revoked'));
+                }
+            }
+
+            socket.joinedChatRooms = new Set();
             next();
         } catch (err) {
             console.error('Socket auth error:', err.message);
@@ -684,6 +714,7 @@ const initSocket = (httpServer) => {
                 }
 
                 socket.join(roomId.toString());
+                if (socket.joinedChatRooms) socket.joinedChatRooms.add(roomId.toString());
 
                 if (room) {
                     const ns = getRoomNamespace(room);
@@ -855,8 +886,9 @@ const initSocket = (httpServer) => {
         });
 
         // 3. Chat Typing Indicator Broadcast
-        socket.on('chat-typing', ({ roomId, isTyping }) => {
-            if (!roomId) return;
+        socket.on('chat-typing', (payload) => {
+            const { roomId, isTyping } = payload || {};
+            if (!roomId || !socket.rooms.has(roomId.toString())) return;
             socket.to(roomId.toString()).emit('chat:typing', {
                 roomId,
                 userId,
@@ -867,12 +899,18 @@ const initSocket = (httpServer) => {
         });
 
         // 4. Chat Seen Receipt Processing
-        socket.on('chat-seen', async ({ roomId }) => {
+        socket.on('chat-seen', async (payload) => {
+            const { roomId } = payload || {};
             if (!roomId) return;
             try {
                 const ChatRoom = require('../../features/chat/chat-room-model');
                 const room = await ChatRoom.findById(roomId);
                 if (!room) return;
+
+                const isAdmin = socket.userRole === 'admin';
+                const isCustomer = room.customerId && room.customerId.toString() === userId.toString();
+                const isProvider = room.providerId && room.providerId.toString() === userId.toString();
+                if (!isAdmin && !isCustomer && !isProvider) return;
 
                 let updated = false;
                 room.messages.forEach(msg => {
@@ -953,9 +991,11 @@ const initSocket = (httpServer) => {
             console.log(`❌ Socket disconnected: ${userId} — ${reason}`);
             removeUser(socket.id);
 
-            // Only mark offline if user has no other active tabs/sockets
-            if (!isUserOnline(userId)) {
-                socket.broadcast.emit('chat:user-online', { userId, isOnline: false });
+            // Only mark offline if user has no other active tabs/sockets (scoped to joined chat rooms)
+            if (!isUserOnline(userId) && socket.joinedChatRooms) {
+                for (const rid of socket.joinedChatRooms) {
+                    io.to(rid).emit('chat:user-online', { userId, isOnline: false });
+                }
             }
 
             try {

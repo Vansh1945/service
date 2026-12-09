@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useAuth } from '../context/auth';
 
 const inputCls =
-  'w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium placeholder-gray-400 disabled:bg-gray-50 disabled:text-gray-400';
+  'w-full px-3 py-2 bg-surface border border-gray-200 rounded-lg text-sm text-secondary focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-medium placeholder-gray-400 disabled:bg-gray-50 disabled:text-gray-400';
 
 const readOnlyCls =
   'w-full px-3 py-2 bg-gray-50 border border-gray-150 rounded-lg text-sm text-secondary font-semibold cursor-not-allowed select-none';
@@ -259,7 +259,7 @@ export const IfscBankDetails = ({
 
         {/* Success verified badge */}
         {ifscSuccess && displayBank && (
-          <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-lg border border-green-200/50 mt-1">
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-success-light text-success rounded-lg border border-green-200/50 mt-1">
             <ShieldCheck className="w-4 h-4 text-green-600 flex-shrink-0" />
             <span className="text-[10px] font-bold">
               Verified: {displayBank}

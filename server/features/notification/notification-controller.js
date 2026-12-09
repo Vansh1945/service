@@ -1327,8 +1327,8 @@ const unsubscribeMarketing = async (req, res, next) => {
 
         if (token) {
             try {
-                const secret = process.env.JWT_SECRET || 'fallback_unsubscribe_secret';
-                const decoded = jwt.verify(token, secret);
+                const secret = process.env.JWT_SECRET;
+                const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
                 if (decoded.purpose !== 'marketing_unsubscribe') {
                     return res.status(400).json({ success: false, message: 'Invalid unsubscribe token' });
                 }

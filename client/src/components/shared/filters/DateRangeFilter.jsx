@@ -23,7 +23,7 @@ const DateRangeFilter = ({
           value={startDate}
           max={endDate || undefined}
           onChange={(e) => onStartDateChange && onStartDateChange(e.target.value)}
-          className="h-9 px-2.5 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+          className="h-9 px-2.5 bg-surface border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
       <div className="flex flex-col min-w-[130px]">
@@ -35,7 +35,7 @@ const DateRangeFilter = ({
           value={endDate}
           min={startDate || undefined}
           onChange={(e) => onEndDateChange && onEndDateChange(e.target.value)}
-          className="h-9 px-2.5 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+          className="h-9 px-2.5 bg-surface border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
         />
       </div>
     </div>

@@ -50,7 +50,7 @@ const FilterBar = ({ fields = [], filters = {}, onChange, className = '', childr
               value={filters[field.key] ?? ''}
               onChange={(e) => onChange(field.key, e.target.value)}
               placeholder={field.placeholder || ''}
-              className="h-9 px-2.5 bg-white border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+              className="h-9 px-2.5 bg-surface border border-neutral-200 rounded-lg text-xs font-semibold text-secondary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
             />
           </div>
         );

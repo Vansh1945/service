@@ -98,7 +98,7 @@ const PrivacyPolicy = () => {
   const currentDate = new Date().toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 
   return (
-    <div className="min-h-screen bg-white font-inter">
+    <div className="min-h-screen bg-surface font-inter">
       <Helmet>
         <title>Privacy Policy | {companyName}</title>
         <meta name="description" content={`Understand how ${companyName} collects, protects, and utilizes your user data for booking electrical services.`} />
@@ -160,7 +160,7 @@ const PrivacyPolicy = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
               viewport={{ once: true, margin: '-50px' }}
-              className="bg-white rounded-2xl p-6 md:p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300"
+              className="bg-surface rounded-2xl p-6 md:p-8 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300"
             >
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-primary/5">
@@ -196,7 +196,7 @@ const PrivacyPolicy = () => {
               </p>
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <Mail className="w-4 h-4" />
                 Contact Support

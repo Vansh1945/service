@@ -15,7 +15,7 @@ const sharedAuthMiddleware = (req, res, next) => {
 
   try {
     const jwtToken = token.replace('Bearer ', '').trim();
-    const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET);
+    const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
     if (decoded.role === 'admin') {
       return adminAuthMiddleware(req, res, next);

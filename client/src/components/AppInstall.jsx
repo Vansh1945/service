@@ -381,7 +381,7 @@ const AppInstall = () => {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in">
-      <div className="w-full max-w-lg bg-white border border-slate-100 rounded-3xl shadow-2xl overflow-hidden relative animate-scale-up">
+      <div className="w-full max-w-lg bg-surface border border-slate-100 rounded-3xl shadow-2xl overflow-hidden relative animate-scale-up">
         {/* Close Button */}
         <button
           onClick={() => setIsOpen(false)}

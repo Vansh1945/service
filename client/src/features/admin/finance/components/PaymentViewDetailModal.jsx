@@ -27,7 +27,7 @@ const InfoRow = ({ label, value, mono = false, badge }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', children }) => (
-  <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
+  <div className="bg-surface rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
     <div className="px-4 py-3 border-b border-neutral-100 flex items-center gap-2 bg-neutral-50/60">
       {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
       <h3 className="text-xs font-bold text-neutral-700 uppercase tracking-wider">{title}</h3>
@@ -38,10 +38,10 @@ const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', children 
 
 const StatusChip = ({ label, type = 'default' }) => {
   const types = {
-    success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
-    danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
-    info: 'bg-blue-50 text-blue-700 border-blue-200/80',
+    success: 'bg-success-light text-success border-emerald-200/80',
+    warning: 'bg-warning-light text-warning border-amber-200/80',
+    danger: 'bg-danger-light text-danger border-rose-200/80',
+    info: 'bg-info-light text-info border-blue-200/80',
     purple: 'bg-purple-50 text-purple-700 border-purple-200/80',
     default: 'bg-neutral-100 text-neutral-600 border-neutral-200/80',
   };
@@ -219,7 +219,7 @@ const PaymentViewDetailModal = ({ isOpen, onClose, initialData, entityData }) =>
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onClick={onClose}>
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
         
         {/* Light Header */}
         <div className="bg-neutral-50 px-5 py-3.5 flex items-center justify-between border-b border-neutral-200 shrink-0">
@@ -239,13 +239,13 @@ const PaymentViewDetailModal = ({ isOpen, onClose, initialData, entityData }) =>
               </div>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
+          <button onClick={onClose} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
             <FiX className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tabs Bar */}
-        <div className="bg-white border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="bg-surface border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
           {tabs.map(tab => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -277,7 +277,7 @@ const PaymentViewDetailModal = ({ isOpen, onClose, initialData, entityData }) =>
             <div className="flex flex-col items-center justify-center py-12 text-neutral-400">
               <FiAlertCircle className="w-8 h-8 mb-2 text-rose-400" />
               <p className="text-xs font-semibold text-rose-600">{detailsError}</p>
-              <button onClick={() => loadDetails(typeof rawData === 'string' ? rawData : rawData._id)} className="mt-3 px-3 py-1.5 bg-rose-50 text-rose-700 rounded-lg text-xs font-bold cursor-pointer">
+              <button onClick={() => loadDetails(typeof rawData === 'string' ? rawData : rawData._id)} className="mt-3 px-3 py-1.5 bg-danger-light text-danger rounded-lg text-xs font-bold cursor-pointer">
                 Retry Loading
               </button>
             </div>
@@ -289,19 +289,19 @@ const PaymentViewDetailModal = ({ isOpen, onClose, initialData, entityData }) =>
               {activeTab === 'overview' && (
                 <div className="space-y-5">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-                    <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                    <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                       <p className="text-[10px] font-bold text-neutral-400 uppercase">Gross Amount</p>
                       <p className="text-base font-black text-neutral-900 mt-0.5"><PriceDisplay amount={payoutAmt} /></p>
                     </div>
-                    <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                    <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                       <p className="text-[10px] font-bold text-neutral-400 uppercase">Platform Fee</p>
                       <p className="text-base font-bold text-teal-600 mt-0.5"><PriceDisplay amount={isWithdrawal ? 0 : (d.commissionRule?.platformFee || d.gatewayFee || 0)} /></p>
                     </div>
-                    <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                    <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                       <p className="text-[10px] font-bold text-neutral-400 uppercase">Provider Net</p>
                       <p className="text-base font-bold text-emerald-600 mt-0.5"><PriceDisplay amount={isWithdrawal ? payoutAmt : (d.providerEarnings || 0)} /></p>
                     </div>
-                    <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                    <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                       <p className="text-[10px] font-bold text-neutral-400 uppercase">Payment Status</p>
                       <div className="mt-1"><StatusChip label={payStatus.toUpperCase()} type={['success', 'completed', 'paid'].includes(payStatus) ? 'success' : 'warning'} /></div>
                     </div>
@@ -474,7 +474,7 @@ const PaymentViewDetailModal = ({ isOpen, onClose, initialData, entityData }) =>
         </div>
 
         {/* Footer */}
-        <div className="bg-white border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500 shrink-0">
+        <div className="bg-surface border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500 shrink-0">
           <span>Payment ID: <span className="font-mono text-neutral-700">{txnId}</span></span>
           <button onClick={onClose} className="px-4 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold cursor-pointer">
             Close

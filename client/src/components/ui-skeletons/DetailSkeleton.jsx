@@ -2,7 +2,7 @@ import React from 'react';
 
 const DetailSkeleton = ({ className = '' }) => {
   return (
-    <div className={`bg-white p-6 rounded-2xl border border-neutral-100 shadow-sm space-y-6 animate-pulse ${className}`}>
+    <div className={`bg-surface p-6 rounded-2xl border border-neutral-100 shadow-sm space-y-6 animate-pulse ${className}`}>
       <div className="flex items-center gap-4">
         <div className="w-16 h-16 bg-neutral-200 rounded-full shrink-0" />
         <div className="space-y-2 flex-1">

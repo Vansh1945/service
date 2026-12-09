@@ -53,7 +53,7 @@ const CouponsOffers = ({ coupons, setCoupons, couponsLoading, setCouponsLoading,
                     {[1, 2].map(i => <div key={i} className="h-24 bg-neutral-100 rounded-xl animate-pulse" />)}
                 </div>
             ) : coupons.length === 0 ? (
-                <div className="text-center py-10 bg-white rounded-2xl border border-neutral-100 p-8 shadow-sm">
+                <div className="text-center py-10 bg-surface rounded-2xl border border-neutral-100 p-8 shadow-sm">
                     <Gift className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
                     <p className="text-xs font-bold text-neutral-400">No coupons available</p>
                 </div>
@@ -68,7 +68,7 @@ const CouponsOffers = ({ coupons, setCoupons, couponsLoading, setCouponsLoading,
                         const isUsed = hasRedeemed || (coupon.isFirstBooking && profile.firstBookingUsed);
 
                         return (
-                            <div key={coupon._id} className="bg-white border border-neutral-100 rounded-xl p-4 shadow-sm flex flex-col justify-between text-left hover:border-primary/20 transition-all">
+                            <div key={coupon._id} className="bg-surface border border-neutral-100 rounded-xl p-4 shadow-sm flex flex-col justify-between text-left hover:border-primary/20 transition-all">
                                 <div>
                                     <div className="flex items-center gap-1.5 mb-2">
                                         <span className="text-[9px] font-black uppercase bg-primary/10 text-primary px-2 py-0.5 rounded">

@@ -77,7 +77,7 @@ const AuditLogsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-indigo-50 text-indigo-600 rounded-xl mr-3">
@@ -98,7 +98,7 @@ const AuditLogsPage = () => {
       </div>
 
       {/* Exact 13-Column Audit Log Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1500px]">
@@ -215,7 +215,7 @@ const AuditLogsPage = () => {
 
                       {/* 10. Status */}
                       <td className="p-3">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${status === 'Success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${status === 'Success' ? 'bg-success-light text-success' : 'bg-danger-light text-danger'
                           }`}>
                           <FiCheckCircle className="mr-1" /> {status}
                         </span>

@@ -46,9 +46,9 @@ const RelatedServices = ({ services, categoryName, categoryId }) => {
           {services.length >= 4 && (
             <div
               onClick={() => navigate(`/customer/services-list?category=${categoryId}`)}
-              className="flex-shrink-0 w-[120px] snap-start bg-gray-50/50 rounded-xl border border-dashed border-gray-200 flex flex-col items-center justify-center gap-2 hover:bg-white hover:border-primary/30 transition-all cursor-pointer group/more"
+              className="flex-shrink-0 w-[120px] snap-start bg-gray-50/50 rounded-xl border border-dashed border-gray-200 flex flex-col items-center justify-center gap-2 hover:bg-surface hover:border-primary/30 transition-all cursor-pointer group/more"
             >
-              <div className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-primary group-hover/more:scale-110 transition-transform">
+              <div className="w-8 h-8 rounded-full bg-surface shadow-sm flex items-center justify-center text-primary group-hover/more:scale-110 transition-transform">
                 <ChevronRight className="w-4 h-4" />
               </div>
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">See All</span>

@@ -19,20 +19,20 @@ import ErrorState from '../../../components/ui/Error';
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TXN_TYPE_CONFIG = {
-  payment: { label: 'Customer Payment', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  wallet_topup: { label: 'Wallet Payment', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
+  payment: { label: 'Customer Payment', bg: 'bg-success-light text-success border-emerald-200' },
+  wallet_topup: { label: 'Wallet Payment', bg: 'bg-warning-light text-warning border-amber-200' },
   cash: { label: 'Cash Collection', bg: 'bg-lime-50 text-lime-700 border-lime-200' },
   mixed: { label: 'Mixed Payment', bg: 'bg-primary/10 text-primary border-primary/20' },
-  refund: { label: 'Refund', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
+  refund: { label: 'Refund', bg: 'bg-danger-light text-danger border-rose-200' },
   refundrecovery: { label: 'Wallet Refund', bg: 'bg-pink-50 text-pink-700 border-pink-200' },
   commissiondeduction: { label: 'Commission', bg: 'bg-orange-50 text-orange-700 border-orange-200' },
   settlement: { label: 'Settlement', bg: 'bg-sky-50 text-sky-700 border-sky-200' },
   withdrawal: { label: 'Withdrawal', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  withdrawalrejection: { label: 'Withdrawal Rejected', bg: 'bg-red-50 text-red-700 border-red-200' },
-  penalty: { label: 'Penalty', bg: 'bg-red-50 text-red-700 border-red-200' },
+  withdrawalrejection: { label: 'Withdrawal Rejected', bg: 'bg-danger-light text-danger border-red-200' },
+  penalty: { label: 'Penalty', bg: 'bg-danger-light text-danger border-red-200' },
   adjustment: { label: 'Adjustment', bg: 'bg-gray-50 text-gray-700 border-gray-200' },
   referralreward: { label: 'Referral Reward', bg: 'bg-primary/10 text-primary border-primary/20' },
-  cashback: { label: 'Coupon / Cashback', bg: 'bg-teal-50 text-teal-700 border-teal-200' },
+  cashback: { label: 'Coupon / Cashback', bg: 'bg-primary/10 text-primary border-teal-200' },
   escrow_hold: { label: 'Escrow Hold', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
   escrow_release: { label: 'Escrow Release', bg: 'bg-cyan-50 text-cyan-800 border-cyan-300' },
 };
@@ -229,7 +229,7 @@ const AdminTransactions = () => {
     <div className="space-y-5">
 
       {/* ── Page Header ───────────────────────────────────────────────────── */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+      <div className="bg-surface p-5 rounded-2xl border border-gray-100 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -294,7 +294,7 @@ const AdminTransactions = () => {
             onClick={() => handleTabChange(tab.id)}
             className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${activeLedger === tab.id
               ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-              : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 hover:border-gray-300'
+              : 'bg-surface text-gray-600 border-gray-200 hover:bg-gray-50 hover:border-gray-300'
               }`}
           >
             {tab.label}
@@ -303,7 +303,7 @@ const AdminTransactions = () => {
       </div>
 
       {/* ── Ledger Table ──────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden">
 
         {loading ? (
           <TableSkeleton rows={8} columns={11} standalone />
@@ -371,7 +371,7 @@ const AdminTransactions = () => {
                   return (
                     <tr
                       key={txn._id}
-                      className={`hover:bg-indigo-50/40 transition-colors group ${isEven ? 'bg-white' : 'bg-gray-50/30'}`}
+                      className={`hover:bg-indigo-50/40 transition-colors group ${isEven ? 'bg-surface' : 'bg-gray-50/30'}`}
                     >
                       {/* 1. Transaction ID */}
                       <td className="p-3">
@@ -443,12 +443,12 @@ const AdminTransactions = () => {
                       {/* 7. Entry (CREDIT / DEBIT) */}
                       <td className="p-3 text-center">
                         {isCredit ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-success-light text-success border border-emerald-200 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
                             <ArrowUpRight className="w-3 h-3" />
                             Credit
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-danger-light text-danger border border-rose-200 rounded-full text-[10px] font-extrabold uppercase tracking-wider">
                             <ArrowDownLeft className="w-3 h-3" />
                             Debit
                           </span>

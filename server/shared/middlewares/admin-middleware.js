@@ -20,7 +20,7 @@ const adminAuthMiddleware = async (req, res, next) => {
 
     try {
         // Verify token
-        const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET);
+        const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
         // Find admin in database
         const admin = await Admin.findById(decoded.id).select('-password');

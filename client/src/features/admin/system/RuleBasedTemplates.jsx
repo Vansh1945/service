@@ -383,7 +383,7 @@ const RuleBasedTemplates = () => {
                 <button
                     type="button"
                     onClick={() => openTemplateModal()}
-                    className="bg-primary hover:bg-teal-700 text-white font-semibold py-2.5 px-4 rounded-xl flex items-center gap-2 transition-all shadow-sm"
+                    className="bg-primary hover:bg-teal-700 text-primary-foreground font-semibold py-2.5 px-4 rounded-xl flex items-center gap-2 transition-all shadow-sm"
                 >
                     + Create Event Template
                 </button>
@@ -409,7 +409,7 @@ const RuleBasedTemplates = () => {
                                 className={`text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition-all flex items-center gap-1.5 ${
                                     isPlayingSound
                                         ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse'
-                                        : 'bg-primary hover:bg-teal-700 text-white'
+                                        : 'bg-primary hover:bg-teal-700 text-primary-foreground'
                                 }`}
                             >
                                 {isPlayingSound ? (
@@ -428,7 +428,7 @@ const RuleBasedTemplates = () => {
                             No Alert Sound Configured
                         </span>
                     )}
-                    <label className={`text-xs font-bold px-3 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 cursor-pointer shadow-sm hover:bg-gray-50 flex items-center gap-1.5 transition-all ${uploadingRingtone ? 'opacity-70 pointer-events-none' : ''}`}>
+                    <label className={`text-xs font-bold px-3 py-2 rounded-lg bg-surface border border-gray-300 text-gray-700 cursor-pointer shadow-sm hover:bg-gray-50 flex items-center gap-1.5 transition-all ${uploadingRingtone ? 'opacity-70 pointer-events-none' : ''}`}>
                         {uploadingRingtone ? 'Uploading...' : 'Change Audio'}
                         <input type="file" onChange={handleRingtoneUpload} accept="audio/*" className="hidden" />
                     </label>
@@ -442,13 +442,13 @@ const RuleBasedTemplates = () => {
                     <span className="text-sm">Loading event templates...</span>
                 </div>
             ) : templates.length === 0 ? (
-                <div className="py-12 flex flex-col items-center justify-center text-gray-450 bg-white rounded-2xl border border-dashed border-gray-200">
+                <div className="py-12 flex flex-col items-center justify-center text-gray-450 bg-surface rounded-2xl border border-dashed border-gray-200">
                     <FiBell className="mb-2 opacity-30" size={24} />
                     <span className="text-sm font-semibold">No Event Templates Found</span>
                     <button
                         type="button"
                         onClick={() => openTemplateModal()}
-                        className="mt-3 text-xs bg-primary text-white px-4 py-2 rounded-xl font-bold shadow-sm"
+                        className="mt-3 text-xs bg-primary text-primary-foreground px-4 py-2 rounded-xl font-bold shadow-sm"
                     >
                         Configure First Template
                     </button>
@@ -458,13 +458,13 @@ const RuleBasedTemplates = () => {
                     {templates.map(tmpl => {
                         const targetAud = tmpl.targetAudience || {};
                         return (
-                            <div key={tmpl._id} className="border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-all bg-white flex flex-col justify-between">
+                            <div key={tmpl._id} className="border border-gray-200 rounded-2xl p-5 hover:shadow-md transition-all bg-surface flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center gap-2 mb-3 flex-wrap">
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-blue-50 text-blue-700 border-blue-200 font-mono">
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase border bg-info-light text-info border-blue-200 font-mono">
                                             {tmpl.eventId}
                                         </span>
-                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${tmpl.priority === 'high' ? 'bg-red-50 text-red-700 border-red-200' :
+                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${tmpl.priority === 'high' ? 'bg-danger-light text-danger border-red-200' :
                                             tmpl.priority === 'medium' ? 'bg-orange-50 text-orange-700 border-orange-200' :
                                                 'bg-gray-50 text-gray-700 border-gray-200'
                                             }`}>
@@ -474,7 +474,7 @@ const RuleBasedTemplates = () => {
                                             type="button"
                                             onClick={() => handleToggleTemplateStatus(tmpl)}
                                             className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase border transition-all ${tmpl.isActive
-                                                ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100'
+                                                ? 'bg-success-light text-success border-green-200 hover:bg-green-100'
                                                 : 'bg-gray-150 text-gray-500 border-gray-250 hover:bg-gray-200'
                                                 }`}
                                         >
@@ -562,7 +562,7 @@ const RuleBasedTemplates = () => {
                                     setTemplateForm(prev => ({ ...prev, eventId: selectedEventId }));
                                 }
                             }}
-                            className="w-full px-3 py-2 border rounded-xl text-sm font-semibold bg-white"
+                            className="w-full px-3 py-2 border rounded-xl text-sm font-semibold bg-surface"
                             required
                         >
                             <option value="">-- Select Event ID --</option>
@@ -633,7 +633,7 @@ const RuleBasedTemplates = () => {
                             <select
                                 value={templateForm.priority}
                                 onChange={(e) => setTemplateForm(prev => ({ ...prev, priority: e.target.value }))}
-                                className="w-full px-3 py-1.5 border rounded-xl text-xs bg-white"
+                                className="w-full px-3 py-1.5 border rounded-xl text-xs bg-surface"
                             >
                                 <option value="low">Low</option>
                                 <option value="medium">Medium</option>
@@ -659,7 +659,7 @@ const RuleBasedTemplates = () => {
                                 </button>
                             </div>
                             {showIconEmojiPicker && (
-                                <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-white">
+                                <div className="absolute z-50 mt-1 right-0 shadow-2xl rounded-xl border border-gray-100 bg-surface">
                                     <Suspense fallback={<div className="p-4 text-xs text-gray-500">Loading emoji picker...</div>}>
                                         <EmojiPicker 
                                             onEmojiClick={(emojiObj) => {
@@ -707,7 +707,7 @@ const RuleBasedTemplates = () => {
                                 ...prev,
                                 targetAudience: { ...prev.targetAudience, role: e.target.value }
                             }))}
-                            className="w-full px-3 py-1.5 border rounded-xl text-xs bg-white"
+                            className="w-full px-3 py-1.5 border rounded-xl text-xs bg-surface"
                         >
                             <option value="all">All Roles</option>
                             <option value="customer">Customers</option>
@@ -730,7 +730,7 @@ const RuleBasedTemplates = () => {
                     </div>
 
                     <div className="pt-4 border-t flex gap-2">
-                        <button type="submit" className="flex-1 bg-primary text-white py-2 rounded-xl font-bold hover:bg-teal-700 transition-all text-xs">
+                        <button type="submit" className="flex-1 bg-primary text-primary-foreground py-2 rounded-xl font-bold hover:bg-teal-700 transition-all text-xs">
                             Save Template
                         </button>
                         <button

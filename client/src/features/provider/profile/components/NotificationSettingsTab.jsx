@@ -21,7 +21,7 @@ const NotificationSettingsTab = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
         <h3 className="text-xs font-black text-neutral-400 uppercase tracking-widest mb-4">Notification Preferences</h3>
         
         <div className="space-y-4 divide-y divide-neutral-100">
@@ -88,7 +88,7 @@ const NotificationSettingsTab = ({
             onClick={handleSave}
             loading={isSaving}
             loadingText="Updating..."
-            className="w-full py-2.5 bg-primary text-white rounded-xl text-xs font-bold"
+            className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-bold"
           >
             Save Notification Preferences
           </Processing>

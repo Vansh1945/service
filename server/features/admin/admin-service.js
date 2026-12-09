@@ -322,7 +322,7 @@ class AdminService {
         try {
             const { name, email, password, signupSecret } = req.body || {};
 
-            // Validate secret
+            // Validate secret using constant-time comparison
             if (!process.env.ADMIN_REGISTRATION_SECRET) {
                 return res.status(500).json({
                     success: false,
@@ -330,7 +330,10 @@ class AdminService {
                 });
             }
 
-            if (signupSecret !== process.env.ADMIN_REGISTRATION_SECRET) {
+            const crypto = require('crypto');
+            const providedBuf = Buffer.from(String(signupSecret || ''), 'utf8');
+            const expectedBuf = Buffer.from(String(process.env.ADMIN_REGISTRATION_SECRET), 'utf8');
+            if (providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
                 return res.status(403).json({
                     success: false,
                     message: 'Forbidden. Invalid admin registration secret.'

@@ -387,7 +387,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect }) => {
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col h-[90vh] max-h-[780px]">
+      <div className="bg-surface rounded-xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col h-[90vh] max-h-[780px]">
         <div className="flex items-center justify-between p-4 border-b border-gray-100">
           <h3 className="font-bold text-secondary flex items-center gap-2">
             <MapPin className="w-5 h-5 text-primary" /> Select Your Location
@@ -398,7 +398,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect }) => {
         </div>
 
         {/* India-Only Address Search Autocomplete Input */}
-        <div className="relative p-3 border-b border-gray-100 bg-white z-[1005]">
+        <div className="relative p-3 border-b border-gray-100 bg-surface z-[1005]">
           <div className="relative">
             <input
               type="text"
@@ -432,7 +432,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect }) => {
 
           {/* Search Dropdown Overlay */}
           {showDropdown && searchResults.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-1 mx-3 bg-white border border-gray-200 rounded-lg shadow-xl max-h-[220px] overflow-y-auto z-[1010] divide-y divide-gray-50">
+            <div className="absolute top-full left-0 right-0 mt-1 mx-3 bg-surface border border-gray-200 rounded-lg shadow-xl max-h-[220px] overflow-y-auto z-[1010] divide-y divide-gray-50">
               {searchResults.map((result, idx) => {
                 const props = result.properties || {};
                 const name = props.name || '';
@@ -499,7 +499,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect }) => {
           </div>
         </div>
 
-        <div className="p-4 border-t border-gray-100 bg-white space-y-3">
+        <div className="p-4 border-t border-gray-100 bg-surface space-y-3">
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1">House / Flat No.</label>
             <input
@@ -567,7 +567,7 @@ const LocationPickerModal = ({ isOpen, onClose, onLocationSelect }) => {
           <button
             onClick={handleConfirm}
             disabled={loading || !structuredAddress}
-            className="w-full py-3 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 disabled:opacity-50 transition-colors shadow-sm"
+            className="w-full py-3 bg-primary text-primary-foreground rounded-lg text-sm font-bold hover:bg-primary/90 disabled:opacity-50 transition-colors shadow-sm"
           >
             Confirm Location
           </button>

@@ -30,7 +30,7 @@ const AssetUploadCard = ({
       <span className="text-[9px] text-gray-400 mb-2">{subtext}</span>
       {value ? (
         <div className="space-y-3 w-full px-2 animate-in zoom-in-95 duration-200">
-          <div className="h-16 w-full bg-white rounded-xl border border-gray-100 flex items-center justify-center p-2 shadow-sm">
+          <div className="h-16 w-full bg-surface rounded-xl border border-gray-100 flex items-center justify-center p-2 shadow-sm">
             <img src={value} alt={label} className="max-h-full max-w-full object-contain rounded-lg" />
           </div>
           <button
@@ -365,7 +365,7 @@ const Branding = () => {
     <div className="max-w-7xl mx-auto space-y-6 font-inter text-gray-800 pb-12">
 
       {/* Header section - Clean design aligned with tailwind.config.js */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white p-6 rounded-2xl border border-gray-100 shadow-sm gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-surface p-6 rounded-2xl border border-gray-100 shadow-sm gap-4">
         <div>
           <h1 className="text-2xl font-bold font-poppins text-gray-900 flex items-center gap-2">
             <FiLayout className="text-teal-600 w-7 h-7" /> Branding & Update Management
@@ -376,7 +376,7 @@ const Branding = () => {
         </div>
         <button
           onClick={() => handlePreviewManifest(activeTab)}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-200 hover:border-teal-500 text-gray-600 hover:text-teal-600 font-semibold text-xs rounded-xl transition-all bg-white shadow-sm hover:shadow-md"
+          className="flex items-center gap-2 px-4 py-2 border border-gray-200 hover:border-teal-500 text-gray-600 hover:text-teal-600 font-semibold text-xs rounded-xl transition-all bg-surface shadow-sm hover:shadow-md"
         >
           <FiEye className="w-4 h-4" /> View Dynamic PWA Manifest
         </button>
@@ -389,7 +389,7 @@ const Branding = () => {
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`flex-1 py-2.5 text-center text-xs font-bold capitalize rounded-xl transition-all duration-300 ${activeTab === tab
-              ? 'bg-white text-teal-600 shadow-md font-extrabold transform scale-[1.02]'
+              ? 'bg-surface text-teal-600 shadow-md font-extrabold transform scale-[1.02]'
               : 'text-gray-500 hover:text-gray-900'
               }`}
           >
@@ -409,19 +409,19 @@ const Branding = () => {
           const count = formData[role]?.installedUsersCount || 0;
           const colorMap = {
             teal: {
-              border: isActive ? 'border-2 border-teal-400 bg-gradient-to-br from-teal-50 to-teal-100/60' : 'border border-slate-105 bg-white',
+              border: isActive ? 'border-2 border-teal-400 bg-gradient-to-br from-teal-50 to-teal-100/60' : 'border border-slate-105 bg-surface',
               iconBg: 'bg-teal-50',
               iconColor: 'text-teal-600',
               subtext: 'Installed Customer App'
             },
             emerald: {
-              border: isActive ? 'border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-emerald-100/60' : 'border border-slate-105 bg-white',
+              border: isActive ? 'border-2 border-emerald-400 bg-gradient-to-br from-emerald-50 to-emerald-100/60' : 'border border-slate-105 bg-surface',
               iconBg: 'bg-emerald-50',
               iconColor: 'text-emerald-600',
               subtext: 'Installed Provider App'
             },
             indigo: {
-              border: isActive ? 'border-2 border-indigo-400 bg-gradient-to-br from-indigo-50 to-indigo-100/60' : 'border border-slate-105 bg-white',
+              border: isActive ? 'border-2 border-indigo-400 bg-gradient-to-br from-indigo-50 to-indigo-100/60' : 'border border-slate-105 bg-surface',
               iconBg: 'bg-indigo-50',
               iconColor: 'text-indigo-600',
               subtext: 'Installed Admin Panel'
@@ -447,7 +447,7 @@ const Branding = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
         {/* Settings Form Column */}
-        <div className="lg:col-span-7 bg-white border border-gray-100 shadow-sm rounded-2xl p-6 space-y-6">
+        <div className="lg:col-span-7 bg-surface border border-gray-100 shadow-sm rounded-2xl p-6 space-y-6">
 
           {/* Identity Section */}
           <div className="space-y-4">
@@ -590,7 +590,7 @@ const Branding = () => {
             <button
               type="button"
               onClick={() => handleReset(activeTab)}
-              className="px-5 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 rounded-xl font-bold text-xs transition-all shadow-sm bg-white"
+              className="px-5 py-2.5 border border-gray-200 hover:bg-gray-50 text-gray-600 rounded-xl font-bold text-xs transition-all shadow-sm bg-surface"
               disabled={loading}
             >
               Reset Inputs
@@ -652,7 +652,7 @@ const Branding = () => {
           </div>
 
           {/* Update Management Console (Broadcasting App Updates) */}
-          <div className="bg-white border border-gray-100 shadow-md rounded-2xl p-6 space-y-4">
+          <div className="bg-surface border border-gray-100 shadow-md rounded-2xl p-6 space-y-4">
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">
               <FiSend className="text-indigo-600 w-4 h-4" /> Update Management Console
             </h3>
@@ -685,7 +685,7 @@ const Branding = () => {
                     onChange={(e) => setForceRefresh(e.target.checked)}
                     className="sr-only peer"
                   />
-                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
                 </label>
               </div>
 
@@ -702,7 +702,7 @@ const Branding = () => {
           </div>
 
           {/* Live Preview Panel */}
-          <div className="bg-white border border-gray-100 shadow-sm rounded-2xl p-6 space-y-6">
+          <div className="bg-surface border border-gray-100 shadow-sm rounded-2xl p-6 space-y-6">
             <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">
               <FiEye className="text-teal-600 w-4 h-4" /> Responsive Live Previews
             </h3>
@@ -715,7 +715,7 @@ const Branding = () => {
               <div className="bg-gray-100/70 border border-gray-200 rounded-xl p-2.5 pt-3 space-y-1">
                 {/* Simulated browser navigation tab */}
                 <div className="flex items-end gap-1 px-2 border-b border-gray-200/50 pb-2">
-                  <div className="bg-white text-gray-700 px-3 py-1.5 rounded-t-lg border-t border-x border-gray-200 flex items-center gap-2 max-w-[190px] shadow-sm transform translate-y-[9px] relative z-10">
+                  <div className="bg-surface text-gray-700 px-3 py-1.5 rounded-t-lg border-t border-x border-gray-200 flex items-center gap-2 max-w-[190px] shadow-sm transform translate-y-[9px] relative z-10">
                     <div className="w-3.5 h-3.5 bg-gray-50 flex items-center justify-center overflow-hidden rounded-sm flex-shrink-0">
                       {currentBranding.favicon ? (
                         <img src={currentBranding.favicon} alt="Fav" className="w-full h-full object-contain" />
@@ -734,7 +734,7 @@ const Branding = () => {
                   </div>
                   <div className="text-[18px] text-gray-400 px-2 py-1 select-none font-light leading-none">+</div>
                 </div>
-                <div className="bg-white h-7 rounded-b-lg border border-gray-200/60 shadow-inner flex items-center px-3 gap-2">
+                <div className="bg-surface h-7 rounded-b-lg border border-gray-200/60 shadow-inner flex items-center px-3 gap-2">
                   <div className="flex gap-1.5">
                     <span className="w-1.5 h-1.5 bg-gray-300 rounded-full" />
                     <span className="w-1.5 h-1.5 bg-gray-300 rounded-full" />
@@ -755,7 +755,7 @@ const Branding = () => {
                 </span>
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3.5">
                   <div className="flex gap-3">
-                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-white border border-gray-150 overflow-hidden shadow-sm">
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-surface border border-gray-150 overflow-hidden shadow-sm">
                       {currentBranding.icon ? (
                         <img src={currentBranding.icon} alt="App Icon" className="w-full h-full object-cover" />
                       ) : (
@@ -794,7 +794,7 @@ const Branding = () => {
                   <FiLayers className="w-3.5 h-3.5" /> Smartphone Launcher Mockup
                 </span>
                 <div className="bg-slate-100 rounded-2xl p-4 py-6 flex flex-col items-center justify-center gap-1 border border-gray-200/50">
-                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-white border border-gray-200/80 overflow-hidden shadow-md transform hover:scale-105 transition-all">
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center bg-surface border border-gray-200/80 overflow-hidden shadow-md transform hover:scale-105 transition-all">
                     {currentBranding.icon ? (
                       <img src={currentBranding.icon} alt="App Icon" className="w-full h-full object-cover" />
                     ) : (
@@ -833,7 +833,7 @@ const Branding = () => {
       {/* Manifest Preview Modal */}
       {showManifestModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-gray-150 w-full max-w-xl rounded-2xl overflow-hidden flex flex-col shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-surface border border-gray-150 w-full max-w-xl rounded-2xl overflow-hidden flex flex-col shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
               <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
                 <FiLayout className="text-teal-600" /> Manifest JSON Structure ({activeTab})

@@ -119,7 +119,7 @@ const Services = ({ limit }) => {
           {/* Left Arrow Button */}
           <button
             onClick={() => scrollSlider('left')}
-            className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white border border-gray-150 rounded-full flex items-center justify-center shadow-lg text-secondary hover:text-primary active:scale-90 transition-all opacity-0 group-hover/section:opacity-100 disabled:opacity-0"
+            className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-surface border border-gray-150 rounded-full flex items-center justify-center shadow-lg text-secondary hover:text-primary active:scale-90 transition-all opacity-0 group-hover/section:opacity-100 disabled:opacity-0"
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -128,7 +128,7 @@ const Services = ({ limit }) => {
           {/* Right Arrow Button */}
           <button
             onClick={() => scrollSlider('right')}
-            className="absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white border border-gray-150 rounded-full flex items-center justify-center shadow-lg text-secondary hover:text-primary active:scale-90 transition-all opacity-0 group-hover/section:opacity-100 disabled:opacity-0"
+            className="absolute -right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-surface border border-gray-150 rounded-full flex items-center justify-center shadow-lg text-secondary hover:text-primary active:scale-90 transition-all opacity-0 group-hover/section:opacity-100 disabled:opacity-0"
             aria-label="Scroll right"
           >
             <ChevronRight className="w-5 h-5" />
@@ -164,7 +164,7 @@ const Services = ({ limit }) => {
         </div>
 
         {services.length === 0 && !loading && (
-          <div className="text-center py-20 bg-white rounded-2xl border border-gray-100">
+          <div className="text-center py-20 bg-surface rounded-2xl border border-gray-100">
             <Search className="w-12 h-12 text-gray-200 mx-auto mb-4" />
             <h3 className="text-xl font-bold text-secondary mb-2">No Services Found</h3>
             <p className="text-gray-500 mb-6">We're working hard to bring more services to you.</p>

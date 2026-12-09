@@ -28,7 +28,7 @@ const InfoRow = ({ label, value, mono = false, badge, onClick }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-primary', children, rightElement }) => (
-  <div className="bg-white rounded-2xl border border-neutral-200 shadow-xs overflow-hidden">
+  <div className="bg-surface rounded-2xl border border-neutral-200 shadow-xs overflow-hidden">
     <div className="px-5 py-3 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
       <div className="flex items-center gap-2">
         {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
@@ -117,7 +117,7 @@ const RazorpayPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) 
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-neutral-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-fade-in" onClick={onClose}>
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
 
         {/* Minimal Clean Header */}
         <div className="bg-neutral-900 text-white px-6 py-4 flex items-center justify-between shrink-0 border-b border-neutral-800">
@@ -154,7 +154,7 @@ const RazorpayPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) 
         </div>
 
         {/* Minimal Tabs Navigation */}
-        <div className="bg-white border-b border-neutral-200 px-6 flex items-center gap-1 overflow-x-auto shrink-0 scrollbar-hide">
+        <div className="bg-surface border-b border-neutral-200 px-6 flex items-center gap-1 overflow-x-auto shrink-0 scrollbar-hide">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -181,7 +181,7 @@ const RazorpayPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) 
           {/* TAB 1: SUMMARY */}
           {activeTab === 'summary' && (
             <div className="space-y-5">
-              <div className="p-5 bg-white rounded-2xl border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
+              <div className="p-5 bg-surface rounded-2xl border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs">
                 <div>
                   <p className="text-xs font-bold text-neutral-500 uppercase tracking-wider">Gateway Payment Amount</p>
                   <p className="text-2xl font-black text-neutral-900 mt-0.5">
@@ -235,7 +235,7 @@ const RazorpayPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) 
           {/* TAB 2: GATEWAY RESPONSE */}
           {activeTab === 'gateway' && (
             <div className="space-y-5">
-              <div className="flex items-center justify-between bg-white px-5 py-3 rounded-2xl border border-neutral-200 shadow-xs">
+              <div className="flex items-center justify-between bg-surface px-5 py-3 rounded-2xl border border-neutral-200 shadow-xs">
                 <span className="text-xs font-bold text-neutral-700">Structured Gateway View</span>
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-primary">
                   <input
@@ -405,13 +405,13 @@ const RazorpayPaymentDetailModal = ({ isOpen, onClose, entityData, paymentId }) 
         </div>
 
         {/* Minimal Footer */}
-        <div className="bg-white border-t border-neutral-200 px-6 py-3.5 flex items-center justify-between shrink-0">
+        <div className="bg-surface border-t border-neutral-200 px-6 py-3.5 flex items-center justify-between shrink-0">
           <div className="text-xs text-neutral-400 font-medium">
             Razorpay Live Console &bull; Synchronized via Official Gateway SDK
           </div>
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             Close Details
           </button>

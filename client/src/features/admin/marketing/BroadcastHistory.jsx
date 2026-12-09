@@ -303,7 +303,7 @@ const BroadcastHistory = () => {
             />
 
             {loadingHistory ? (
-                <div className="py-8 bg-white border border-neutral-100 rounded-2xl">
+                <div className="py-8 bg-surface border border-neutral-100 rounded-2xl">
                     <Loader text="Loading history..." />
                 </div>
             ) : history.length === 0 ? (
@@ -314,7 +314,7 @@ const BroadcastHistory = () => {
                     className="py-12"
                 />
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+                <div className="bg-surface rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200 text-left text-xs font-semibold text-gray-700">
                             <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider text-[10px]">
@@ -436,19 +436,19 @@ const BroadcastHistory = () => {
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
-                            <div className="border p-3.5 rounded-xl bg-white">
+                            <div className="border p-3.5 rounded-xl bg-surface">
                                 <div className="text-[10px] text-gray-400 uppercase">Target Audience</div>
                                 <div className="text-sm font-bold capitalize mt-0.5">{detailModal.item.audience || 'all'}</div>
                             </div>
-                            <div className="border p-3.5 rounded-xl bg-white">
+                            <div className="border p-3.5 rounded-xl bg-surface">
                                 <div className="text-[10px] text-gray-400 uppercase">Priority</div>
                                 <div className="text-sm font-bold capitalize mt-0.5">{detailModal.item.priority || 'normal'}</div>
                             </div>
-                            <div className="border p-3.5 rounded-xl bg-white">
+                            <div className="border p-3.5 rounded-xl bg-surface">
                                 <div className="text-[10px] text-gray-400 uppercase">CTA URL Route</div>
                                 <div className="text-sm font-mono truncate mt-0.5" title={detailModal.item.url}>{detailModal.item.url || '/'}</div>
                             </div>
-                            <div className="border p-3.5 rounded-xl bg-white">
+                            <div className="border p-3.5 rounded-xl bg-surface">
                                 <div className="text-[10px] text-gray-400 uppercase">Status</div>
                                 <div className="text-sm font-bold capitalize mt-0.5">{detailModal.item.status || 'sent'}</div>
                             </div>

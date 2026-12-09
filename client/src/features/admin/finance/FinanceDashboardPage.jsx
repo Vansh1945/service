@@ -51,8 +51,8 @@ const CardHoverPopover = ({ title, items = [], onViewAll, badgeColor = 'bg-prima
   const positionClass = align === 'right' ? 'right-0' : 'left-0';
 
   return (
-    <div className={`absolute ${positionClass} top-full mt-2 w-80 sm:w-84 bg-white text-neutral-900 p-4 rounded-2xl shadow-2xl z-[100] border border-neutral-200 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto max-h-84 overflow-y-auto ring-1 ring-neutral-900/10`}>
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 mb-3 bg-white">
+    <div className={`absolute ${positionClass} top-full mt-2 w-80 sm:w-84 bg-surface text-neutral-900 p-4 rounded-2xl shadow-2xl z-[100] border border-neutral-200 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto max-h-84 overflow-y-auto ring-1 ring-neutral-900/10`}>
+      <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 mb-3 bg-surface">
         <span className="font-bold text-xs text-neutral-900 tracking-wide">{title}</span>
         <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${badgeColor}`}>
           Top {items.length}
@@ -60,16 +60,16 @@ const CardHoverPopover = ({ title, items = [], onViewAll, badgeColor = 'bg-prima
       </div>
       <div className="space-y-2">
         {items.map((item, idx) => (
-          <div key={item.id || idx} className="text-xs bg-neutral-50 p-3 rounded-xl border border-neutral-200 space-y-1.5 hover:border-neutral-300 hover:bg-white transition-all shadow-2xs">
+          <div key={item.id || idx} className="text-xs bg-neutral-50 p-3 rounded-xl border border-neutral-200 space-y-1.5 hover:border-neutral-300 hover:bg-surface transition-all shadow-2xs">
             <div className="flex items-center justify-between font-mono font-bold">
               <span className="text-sm font-extrabold text-emerald-600 font-mono tracking-tight">₹{Number(item.amount || 0).toLocaleString('en-IN')}</span>
-              <span className="text-xs font-sans font-bold px-2 py-0.5 bg-white text-neutral-700 rounded-md border border-neutral-200 shadow-2xs capitalize">
+              <span className="text-xs font-sans font-bold px-2 py-0.5 bg-surface text-neutral-700 rounded-md border border-neutral-200 shadow-2xs capitalize">
                 {item.status && item.status !== 'none' ? item.status : 'Completed'}
               </span>
             </div>
             <div className="flex items-center justify-between text-neutral-800 text-xs">
               <span className="truncate max-w-[140px] font-bold text-neutral-900">{item.customer}</span>
-              <span className="font-mono text-xs text-neutral-700 font-semibold bg-white px-2 py-0.5 rounded-md border border-neutral-200 shadow-2xs">{item.bookingId}</span>
+              <span className="font-mono text-xs text-neutral-700 font-semibold bg-surface px-2 py-0.5 rounded-md border border-neutral-200 shadow-2xs">{item.bookingId}</span>
             </div>
             {item.provider && item.provider !== 'Provider' && (
               <div className="text-xs text-neutral-600 truncate font-medium">
@@ -296,7 +296,7 @@ const FinanceDashboardPage = () => {
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white text-neutral-900 p-3 rounded-xl shadow-xl text-xs space-y-1.5 border border-neutral-200 z-50 ring-1 ring-neutral-900/10 min-w-[170px]">
+        <div className="bg-surface text-neutral-900 p-3 rounded-xl shadow-xl text-xs space-y-1.5 border border-neutral-200 z-50 ring-1 ring-neutral-900/10 min-w-[170px]">
           <p className="font-bold text-neutral-900 border-b border-neutral-100 pb-1 text-xs">{label}</p>
           {payload.map((entry, index) => {
             const isCount = entry.dataKey === 'bookings' || String(entry.name || '').toLowerCase().includes('count');
@@ -332,7 +332,7 @@ const FinanceDashboardPage = () => {
       />
 
       {/* Top Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
             <span className="px-2.5 py-0.5 bg-primary/10 text-primary font-bold text-xs uppercase tracking-wider rounded-md border border-primary/20">
@@ -372,7 +372,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 1: Gross Booking Value / GMV */}
             <div
               onClick={() => navigate('/admin/bookings')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -406,7 +406,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 2: Total Collections */}
             <div
               onClick={() => navigate('/admin/payments')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -440,7 +440,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 3: Net Collections */}
             <div
               onClick={() => navigate('/admin/payments')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -474,7 +474,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 4: Completed Refunds */}
             <div
               onClick={() => handleRefundCardClick('completed')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -517,7 +517,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 5: Online Collection */}
             <div
               onClick={() => handleRevenueCardClick('/admin/payments', { methodFilter: 'ONLINE' })}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -551,7 +551,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 6: Cash Collection */}
             <div
               onClick={() => navigate('/admin/cash-payments')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -585,7 +585,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 7: Wallet Collection */}
             <div
               onClick={() => navigate('/admin/customer-wallets')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -619,7 +619,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 8: Mixed Payment Collection */}
             <div
               onClick={() => handleRevenueCardClick('/admin/payments', { methodFilter: 'MIXED' })}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -662,7 +662,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 9: Platform Commission */}
             <div
               onClick={() => navigate('/admin/commission')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -696,7 +696,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 10: Provider Earnings */}
             <div
               onClick={() => navigate('/admin/provider-earnings')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -730,7 +730,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 11: Provider Payable / Pending Payout */}
             <div
               onClick={() => navigate('/admin/payout?status=pending')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -764,7 +764,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 12: Provider Paid */}
             <div
               onClick={() => navigate('/admin/payout?status=completed')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -807,7 +807,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 13: Settled Amount */}
             <div
               onClick={() => navigate('/admin/settlements?status=completed')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -841,7 +841,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 14: Pending Settlement */}
             <div
               onClick={() => navigate('/admin/settlements?status=pending')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -875,7 +875,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 15: Pending Refund */}
             <div
               onClick={() => handleRefundCardClick('pending')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -909,7 +909,7 @@ const FinanceDashboardPage = () => {
             {/* CARD 16: Failed & Disputed Payments */}
             <div
               onClick={() => navigate('/admin/failed-payments')}
-              className="relative group hover:z-[100] bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
+              className="relative group hover:z-[100] bg-surface p-3.5 sm:p-5 rounded-2xl border border-neutral-200 shadow-xs hover:shadow-md hover:border-neutral-300 transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -967,7 +967,7 @@ const FinanceDashboardPage = () => {
           <>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
               {/* CHART 1: REVENUE TREND (8 Cols) */}
-              <div className="lg:col-span-8 bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+              <div className="lg:col-span-8 bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -1012,7 +1012,7 @@ const FinanceDashboardPage = () => {
               </div>
 
               {/* CHART 2: PAYMENT METHOD SPLIT (4 Cols) */}
-              <div className="lg:col-span-4 bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+              <div className="lg:col-span-4 bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -1071,7 +1071,7 @@ const FinanceDashboardPage = () => {
             {/* Row 2: Charts 3, 4, 5 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {/* CHART 3: REFUND TREND */}
-              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+              <div className="bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -1102,7 +1102,7 @@ const FinanceDashboardPage = () => {
               </div>
 
               {/* CHART 4: BOOKING VS REVENUE */}
-              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+              <div className="bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -1134,7 +1134,7 @@ const FinanceDashboardPage = () => {
               </div>
 
               {/* CHART 5: SETTLEMENT STATUS */}
-              <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+              <div className="bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-bold text-neutral-900 flex items-center gap-2">
@@ -1171,7 +1171,7 @@ const FinanceDashboardPage = () => {
       </div>
 
       {/* SECTION 3: RECENT SETTLEMENTS & GATEWAY CYCLE */}
-      <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
+      <div className="bg-surface p-6 rounded-2xl border border-neutral-200 shadow-xs space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
           <div>
             <h2 className="text-sm font-bold text-neutral-900">
@@ -1224,10 +1224,10 @@ const FinanceDashboardPage = () => {
                     </td>
                     <td className="py-3.5 px-2">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${['SETTLED', 'SUCCESS', 'COMPLETED', 'CAPTURED'].includes(row.status)
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          ? 'bg-success-light text-success border-emerald-200'
                           : (['FAILED', 'REJECTED', 'DECLINED', 'CANCELLED'].includes(row.status)
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-amber-50 text-amber-700 border-amber-200')
+                            ? 'bg-danger-light text-danger border-rose-200'
+                            : 'bg-warning-light text-warning border-amber-200')
                         }`}>
                         {row.status}
                       </span>

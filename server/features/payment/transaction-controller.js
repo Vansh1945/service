@@ -508,14 +508,18 @@ const verifyPayment = async (req, res, next) => {
       });
     }
 
-    // 7. SECURITY: Verify Razorpay Signature
+    // 7. SECURITY: Verify Razorpay Signature (constant-time comparison)
     const generatedSignature = crypto
       .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
       .update(`${razorpay_order_id}|${razorpay_payment_id}`)
       .digest('hex');
 
-    if (generatedSignature !== razorpay_signature) {
-      global.logger.warn(`[Payment Security Alert] Invalid signature for order: ${razorpay_order_id}, payment: ${razorpay_payment_id}. Generated: ${generatedSignature}, Received: ${razorpay_signature}`);
+    const genBuf = Buffer.from(generatedSignature, 'utf8');
+    const sigBuf = Buffer.from(String(razorpay_signature || ''), 'utf8');
+    const isSignatureValid = genBuf.length === sigBuf.length && crypto.timingSafeEqual(genBuf, sigBuf);
+
+    if (!isSignatureValid) {
+      global.logger.warn(`[Payment Security Alert] Invalid signature for order: ${razorpay_order_id}, payment: ${razorpay_payment_id}`);
       transaction.paymentStatus = 'failed';
       await rollbackWalletDeduction(transaction, session);
       await transaction.save({ session });

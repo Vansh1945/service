@@ -302,11 +302,11 @@ const AdminFeedback = () => {
             header: 'Status',
             key: 'status',
             render: (fb) => fb.serviceFeedback?.isApproved ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-success-light text-success border border-green-200">
                 <CheckCircle size={10} /> Approved
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-yellow-50 text-yellow-700 border border-yellow-200">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning-light text-warning border border-yellow-200">
                 <Slash size={10} /> Pending
               </span>
             ),
@@ -331,8 +331,8 @@ const AdminFeedback = () => {
       {/* ── Details Modal ── */}
       {showModal && selectedFeedback && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
+          <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-surface z-10">
               <h3 className="text-lg font-semibold text-secondary">Feedback Details</h3>
               <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                 <X className="w-5 h-5 text-gray-400" />
@@ -380,7 +380,7 @@ const AdminFeedback = () => {
                   </div>
                   <div>
                     <span className="text-gray-500">Comment</span>
-                    <p className="mt-1 p-3 bg-white rounded border border-gray-100 text-secondary text-sm">
+                    <p className="mt-1 p-3 bg-surface rounded border border-gray-100 text-secondary text-sm">
                       {selectedFeedback.providerFeedback?.comment || 'No comment provided'}
                     </p>
                   </div>
@@ -406,7 +406,7 @@ const AdminFeedback = () => {
                   </div>
                   <div>
                     <span className="text-gray-500">Comment</span>
-                    <p className="mt-1 p-3 bg-white rounded border border-gray-100 text-secondary text-sm">
+                    <p className="mt-1 p-3 bg-surface rounded border border-gray-100 text-secondary text-sm">
                       {selectedFeedback.serviceFeedback?.comment || 'No comment provided'}
                     </p>
                   </div>

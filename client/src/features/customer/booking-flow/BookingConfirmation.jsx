@@ -590,7 +590,7 @@ const BookingConfirmation = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="z-20 bg-white border-b border-gray-100 shadow-sm">
+      <div className="z-20 bg-surface border-b border-gray-100 shadow-sm">
         <div className="max-w-[98%] mx-auto px-4">
           <div className="flex items-center gap-4 py-3">
             <button onClick={handleBackToBookService} className="p-2 hover:bg-gray-100 rounded-full transition-colors" title="Back / Edit Booking">
@@ -612,7 +612,7 @@ const BookingConfirmation = () => {
           {/* Left Column */}
           <div className="lg:col-span-2 space-y-5">
             {/* Service Card */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-5">
               <div className="flex gap-5">
                 <div className="flex-shrink-0 w-28 h-28 rounded-xl overflow-hidden bg-gray-100 relative">
                   <img
@@ -699,7 +699,7 @@ const BookingConfirmation = () => {
             </div>
 
             {/* Booking Details */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-secondary flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-primary" />
@@ -746,7 +746,7 @@ const BookingConfirmation = () => {
             </div>
 
             {/* Status Card */}
-            <div className={`bg-white rounded-xl shadow-sm border p-5 ${statusInfo.color === 'text-accent' ? 'border-accent/20' : 'border-gray-100'}`}>
+            <div className={`bg-surface rounded-xl shadow-sm border p-5 ${statusInfo.color === 'text-accent' ? 'border-accent/20' : 'border-gray-100'}`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500">Booking Status</p>
@@ -759,7 +759,7 @@ const BookingConfirmation = () => {
 
             {/* Provider Card */}
             {bookingDetails.provider && (
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+              <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-5">
                 <h3 className="text-base font-bold text-secondary mb-3 flex items-center gap-2">
                   <Wrench className="w-4 h-4 text-primary" />
                   Service Provider
@@ -774,7 +774,7 @@ const BookingConfirmation = () => {
                   </div>
                 </div>
                 {bookingDetails.provider.phone && (
-                  <a href={`tel:${bookingDetails.provider.phone}`} className="flex items-center justify-center gap-2 w-full py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
+                  <a href={`tel:${bookingDetails.provider.phone}`} className="flex items-center justify-center gap-2 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors">
                     <Phone className="w-3.5 h-3.5" />
                     Call Provider
                   </a>
@@ -787,7 +787,7 @@ const BookingConfirmation = () => {
           <div className="lg:col-span-1">
             <div className="space-y-4">
               {/* Price Card */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+              <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-5">
                 <h3 className="font-bold text-secondary text-sm mb-3 flex items-center gap-2">
                   <IndianRupee className="w-3.5 h-3.5 text-primary" />
                   Price Details
@@ -860,7 +860,7 @@ const BookingConfirmation = () => {
 
               {/* Payment Actions */}
               {statusInfo.canPay && (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+                <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-5">
                   <h3 className="font-bold text-secondary text-sm mb-3 flex items-center gap-2">
                     <CreditCard className="w-3.5 h-3.5 text-primary" />
                     Complete Payment
@@ -1041,7 +1041,7 @@ const BookingConfirmation = () => {
                       }}
                       loading={isProcessingPayment}
                       loadingText={paymentProgressMessage || 'Processing...'}
-                      className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary hover:bg-primary/95 text-white rounded-xl text-xs font-extrabold shadow-md shadow-primary/10 transition-all active:scale-95 uppercase tracking-wider disabled:bg-gray-300 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 py-3.5 bg-primary hover:bg-primary/95 text-primary-foreground rounded-xl text-xs font-extrabold shadow-md shadow-primary/10 transition-all active:scale-95 uppercase tracking-wider disabled:bg-gray-300 disabled:cursor-not-allowed"
                     >
                       {paymentMethod === 'cash' ? (
                         <Wallet className="w-4 h-4" />
@@ -1067,7 +1067,7 @@ const BookingConfirmation = () => {
               )}
 
               {/* Help Card */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 text-center">
+              <div className="bg-surface rounded-xl shadow-sm border border-gray-100 p-4 text-center">
                 <p className="text-xs text-gray-500 mb-2 font-bold uppercase tracking-widest opacity-60">Need help?</p>
                 <div className="flex justify-center gap-6 text-primary text-xs font-bold">
                   <Link to="/contact" className="flex items-center gap-1.5 hover:text-primary/70 transition-colors">
@@ -1087,7 +1087,7 @@ const BookingConfirmation = () => {
       {showCashModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/25" onClick={() => setShowCashModal(false)}></div>
-          <div className="relative bg-white w-full max-w-sm rounded-2xl overflow-hidden shadow-xl">
+          <div className="relative bg-surface w-full max-w-sm rounded-2xl overflow-hidden shadow-xl">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-accent/10 rounded-lg">
@@ -1136,7 +1136,7 @@ const BookingConfirmation = () => {
                 </button>
                 <button
                   onClick={handleCashPayment}
-                  className="flex-1 py-3 bg-primary text-white rounded-xl text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
+                  className="flex-1 py-3 bg-primary text-primary-foreground rounded-xl text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all"
                 >
                   Confirm Booking
                 </button>

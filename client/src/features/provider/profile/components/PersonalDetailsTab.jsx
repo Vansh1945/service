@@ -23,7 +23,7 @@ const PersonalDetailsTab = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Basic Personal Details Card */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-black text-neutral-400 uppercase tracking-widest">Personal Information</h3>
           <button
@@ -75,7 +75,7 @@ const PersonalDetailsTab = ({
               type="submit"
               loading={isSaving}
               loadingText="Saving..."
-              className="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold"
+              className="w-full py-2 bg-primary text-primary-foreground rounded-xl text-xs font-bold"
             >
               Save Personal Info
             </Processing>
@@ -103,7 +103,7 @@ const PersonalDetailsTab = ({
       </div>
 
       {/* Professional Information Card */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-black text-neutral-400 uppercase tracking-widest">Professional Information</h3>
           <button
@@ -174,7 +174,7 @@ const PersonalDetailsTab = ({
               type="submit"
               loading={isSaving}
               loadingText="Saving..."
-              className="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold"
+              className="w-full py-2 bg-primary text-primary-foreground rounded-xl text-xs font-bold"
             >
               Save Professional Info
             </Processing>
@@ -198,7 +198,7 @@ const PersonalDetailsTab = ({
       </div>
 
       {/* Saved Address Card */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-6 text-left">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xs font-black text-neutral-400 uppercase tracking-widest">Saved Address</h3>
           <button
@@ -344,7 +344,7 @@ const PersonalDetailsTab = ({
               type="submit"
               loading={isSaving}
               loadingText="Saving..."
-              className="w-full py-2 bg-primary text-white rounded-xl text-xs font-bold"
+              className="w-full py-2 bg-primary text-primary-foreground rounded-xl text-xs font-bold"
             >
               Save Address Info
             </Processing>

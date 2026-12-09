@@ -517,7 +517,7 @@ const LiveTrackingPage = () => {
             href={`https://www.google.com/maps/dir/?api=1&destination=${targetLat},${targetLng}&travelmode=driving`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2.5 bg-primary text-white font-bold rounded-2xl text-xs hover:bg-primary/95 shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 bg-primary text-primary-foreground font-bold rounded-2xl text-xs hover:bg-primary/95 shadow-md transition-all flex items-center justify-center gap-2"
           >
             <Navigation className="w-4 h-4 animate-bounce" /> Open Google Maps Navigation
           </a>
@@ -536,7 +536,7 @@ const LiveTrackingPage = () => {
           {!isProvider && (
             <button
               onClick={() => navigate('/customer/bookings')}
-              className="flex items-center justify-center gap-1.5 py-2.5 bg-primary hover:bg-primary/95 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-md"
+              className="flex items-center justify-center gap-1.5 py-2.5 bg-primary hover:bg-primary/95 active:scale-95 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-md"
             >
               <MessageSquare className="w-3.5 h-3.5" /> Bookings
             </button>

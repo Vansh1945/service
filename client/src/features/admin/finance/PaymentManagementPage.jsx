@@ -157,11 +157,11 @@ const PaymentManagementPage = () => {
     const method = (txn.paymentMethod || '').toLowerCase();
     const configs = {
       mixed: { cls: 'bg-primary/10 text-primary border-primary/20', label: 'Mixed' },
-      wallet: { cls: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Wallet' },
-      cash: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Cash' },
-      cod: { cls: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Cash' },
+      wallet: { cls: 'bg-warning-light text-warning border-amber-200', label: 'Wallet' },
+      cash: { cls: 'bg-success-light text-success border-emerald-200', label: 'Cash' },
+      cod: { cls: 'bg-success-light text-success border-emerald-200', label: 'Cash' },
     };
-    const cfg = configs[method] || { cls: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Online' };
+    const cfg = configs[method] || { cls: 'bg-info-light text-info border-blue-200', label: 'Online' };
     return (
       <span className={`px-2.5 py-0.5 ${cfg.cls} border rounded-md text-[10px] font-extrabold uppercase tracking-wider`}>
         {cfg.label}
@@ -251,10 +251,10 @@ const PaymentManagementPage = () => {
   return (
     <div className="space-y-5">
       {/* ── Header Banner ──────────────────────────────────────────────── */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase tracking-wider rounded-md border border-emerald-200">
+            <span className="px-2.5 py-0.5 bg-success-light text-success font-bold text-[10px] uppercase tracking-wider rounded-md border border-emerald-200">
               Master Ledger
             </span>
             <span className="text-xs text-gray-400 font-medium">Customer Payment Tracking Console</span>
@@ -292,7 +292,7 @@ const PaymentManagementPage = () => {
           </div>
           <button
             onClick={handleClearUrlFilters}
-            className="flex items-center space-x-1 text-xs text-neutral-500 hover:text-neutral-900 font-bold px-2 py-1 bg-white border border-neutral-200 rounded-lg shadow-xs hover:bg-neutral-50 cursor-pointer"
+            className="flex items-center space-x-1 text-xs text-neutral-500 hover:text-neutral-900 font-bold px-2 py-1 bg-surface border border-neutral-200 rounded-lg shadow-xs hover:bg-neutral-50 cursor-pointer"
           >
             <FiX className="w-3.5 h-3.5" /><span>Clear</span>
           </button>
@@ -300,14 +300,14 @@ const PaymentManagementPage = () => {
       )}
 
       {/* ── Payment Records Table ───────────────────────────────────────── */}
-      <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-xl border border-gray-100 shadow-sm overflow-hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={12} standalone />
         ) : error ? (
           <div className="p-10 text-center">
             <FiAlertCircle className="w-10 h-10 text-rose-400 mx-auto mb-3" />
             <p className="text-rose-600 font-semibold text-sm">{error}</p>
-            <button onClick={fetchPayments} className="mt-3 px-4 py-2 bg-rose-50 text-rose-700 rounded-lg text-xs font-bold cursor-pointer hover:bg-rose-100">Retry</button>
+            <button onClick={fetchPayments} className="mt-3 px-4 py-2 bg-danger-light text-danger rounded-lg text-xs font-bold cursor-pointer hover:bg-rose-100">Retry</button>
           </div>
         ) : payments.length === 0 ? (
           <EmptyState

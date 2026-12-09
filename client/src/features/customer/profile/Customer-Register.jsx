@@ -494,7 +494,7 @@ const CustomerRegistration = () => {
                         </div>
                         <div className="flex flex-wrap gap-1.5 pt-1">
                           {checks.map((c, i) => (
-                            <span key={i} className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border ${c.pass ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                            <span key={i} className={`text-[9px] font-semibold px-2 py-0.5 rounded-md border ${c.pass ? 'bg-success-light text-success border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                               {c.pass ? '✓' : '○'} {c.label}
                             </span>
                           ))}

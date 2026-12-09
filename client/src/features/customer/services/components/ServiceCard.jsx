@@ -18,7 +18,7 @@ const ServiceCard = ({ service, categoryMap, onBook, getMergedPrice }) => {
 
   // Grid View Card
   return (
-    <article className="group bg-white rounded-2xl border border-gray-150 hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col justify-between h-full">
+    <article className="group bg-surface rounded-2xl border border-gray-150 hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col justify-between h-full">
       <div>
         {/* Image Container */}
         <div className="relative h-32 overflow-hidden bg-gray-50">
@@ -109,7 +109,7 @@ const ServiceCard = ({ service, categoryMap, onBook, getMergedPrice }) => {
             onClick={() => onBook(service._id, isAvailable)}
             disabled={!isAvailable}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold tracking-wide transition-all active:scale-95 whitespace-nowrap ${isAvailable
-              ? 'bg-primary text-white hover:bg-primary/95 shadow-sm shadow-primary/10'
+              ? 'bg-primary text-primary-foreground hover:bg-primary/95 shadow-sm shadow-primary/10'
               : 'bg-gray-150 text-gray-400 cursor-not-allowed'
               }`}
           >

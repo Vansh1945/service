@@ -24,7 +24,7 @@ const InfoRow = ({ label, value, mono = false, badge, onClick }) => (
 );
 
 const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', rightElement, children }) => (
-  <div className="bg-white rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
+  <div className="bg-surface rounded-2xl border border-neutral-200 shadow-2xs overflow-hidden">
     <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/60">
       <div className="flex items-center gap-2">
         {Icon && <Icon className={`w-4 h-4 ${iconColor}`} />}
@@ -38,10 +38,10 @@ const SectionCard = ({ title, icon: Icon, iconColor = 'text-teal-600', rightElem
 
 const StatusChip = ({ label, type = 'default' }) => {
   const types = {
-    success: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200/80',
-    danger: 'bg-rose-50 text-rose-700 border-rose-200/80',
-    info: 'bg-blue-50 text-blue-700 border-blue-200/80',
+    success: 'bg-success-light text-success border-emerald-200/80',
+    warning: 'bg-warning-light text-warning border-amber-200/80',
+    danger: 'bg-danger-light text-danger border-rose-200/80',
+    info: 'bg-info-light text-info border-blue-200/80',
     default: 'bg-neutral-100 text-neutral-600 border-neutral-200/80',
   };
   return (
@@ -181,7 +181,7 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" onClick={onClose}>
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface w-full max-w-4xl rounded-2xl shadow-xl border border-neutral-200 overflow-hidden flex flex-col max-h-[88vh]" onClick={e => e.stopPropagation()}>
         
         {/* Header */}
         <div className="bg-neutral-50 px-5 py-3.5 flex items-center justify-between border-b border-neutral-200">
@@ -202,17 +202,17 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <button onClick={fetchDetail} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Refresh">
+            <button onClick={fetchDetail} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Refresh">
               <FiRefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button onClick={onClose} className="p-1.5 bg-white hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
+            <button onClick={onClose} className="p-1.5 bg-surface hover:bg-neutral-100 rounded-lg text-neutral-600 border border-neutral-200 cursor-pointer" title="Close">
               <FiX className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* Tabs Bar */}
-        <div className="bg-white border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="bg-surface border-b border-neutral-200 px-5 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
           {tabs.map(t => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -238,29 +238,29 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
           {activeTab === 'overview' && (
             <div className="space-y-5">
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Wallet Balance</p>
                   <p className="text-base font-black text-teal-700 mt-0.5"><PriceDisplay amount={walletSummary.walletBalance} /></p>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Total Credits</p>
                   <p className="text-base font-bold text-emerald-600 mt-0.5"><PriceDisplay amount={walletSummary.lifetimeCredits} /></p>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Total Debits</p>
                   <p className="text-base font-bold text-rose-600 mt-0.5"><PriceDisplay amount={walletSummary.lifetimeDebits} /></p>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Total Refunds</p>
                   <p className="text-base font-bold text-blue-600 mt-0.5"><PriceDisplay amount={walletSummary.refundCredits} /></p>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Last Txn</p>
                   <p className="text-base font-bold text-neutral-800 mt-0.5">
                     {unifiedTransactions[0] ? <PriceDisplay amount={unifiedTransactions[0].credit || unifiedTransactions[0].debit || 0} /> : '₹0.00'}
                   </p>
                 </div>
-                <div className="p-3 bg-white rounded-xl border border-neutral-200">
+                <div className="p-3 bg-surface rounded-xl border border-neutral-200">
                   <p className="text-[10px] font-bold text-neutral-400 uppercase">Status</p>
                   <div className="mt-1"><StatusChip label={(walletSummary.status || 'Active').toUpperCase()} type={walletSummary.status === 'blocked' ? 'danger' : 'success'} /></div>
                 </div>
@@ -320,12 +320,12 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
                     placeholder="Search..."
                     value={txnSearch}
                     onChange={e => { setTxnSearch(e.target.value); setTxnPage(1); }}
-                    className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs w-32 focus:outline-none"
+                    className="px-2.5 py-1 bg-surface border border-neutral-200 rounded-lg text-xs w-32 focus:outline-none"
                   />
                   <select
                     value={txnTypeFilter}
                     onChange={e => { setTxnTypeFilter(e.target.value); setTxnPage(1); }}
-                    className="py-1 px-2 bg-white border border-neutral-200 rounded-lg text-xs focus:outline-none cursor-pointer"
+                    className="py-1 px-2 bg-surface border border-neutral-200 rounded-lg text-xs focus:outline-none cursor-pointer"
                   >
                     <option value="all">All</option>
                     <option value="credit">Credits</option>
@@ -373,8 +373,8 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-100">
                       <span className="text-neutral-400">Page {txnPage} of {totalTxnPages}</span>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => setTxnPage(p => Math.max(1, p - 1))} disabled={txnPage === 1} className="px-2 py-0.5 bg-white border border-neutral-200 rounded disabled:opacity-40 cursor-pointer">Prev</button>
-                        <button onClick={() => setTxnPage(p => Math.min(totalTxnPages, p + 1))} disabled={txnPage === totalTxnPages} className="px-2 py-0.5 bg-white border border-neutral-200 rounded disabled:opacity-40 cursor-pointer">Next</button>
+                        <button onClick={() => setTxnPage(p => Math.max(1, p - 1))} disabled={txnPage === 1} className="px-2 py-0.5 bg-surface border border-neutral-200 rounded disabled:opacity-40 cursor-pointer">Prev</button>
+                        <button onClick={() => setTxnPage(p => Math.min(totalTxnPages, p + 1))} disabled={txnPage === totalTxnPages} className="px-2 py-0.5 bg-surface border border-neutral-200 rounded disabled:opacity-40 cursor-pointer">Next</button>
                       </div>
                     </div>
                   )}
@@ -469,7 +469,7 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
                   placeholder="Search audit..."
                   value={auditSearch}
                   onChange={e => setAuditSearch(e.target.value)}
-                  className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs w-36 focus:outline-none"
+                  className="px-2.5 py-1 bg-surface border border-neutral-200 rounded-lg text-xs w-36 focus:outline-none"
                 />
               }
             >
@@ -505,7 +505,7 @@ const CustomerWalletDetailModal = ({ isOpen, onClose, entityData, userId }) => {
         </div>
 
         {/* Footer */}
-        <div className="bg-white border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500">
+        <div className="bg-surface border-t border-neutral-200 px-5 py-3 flex items-center justify-between text-xs text-neutral-500">
           <span>Customer Wallet Management • Production Audit Enabled</span>
           <button onClick={onClose} className="px-4 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xl font-bold cursor-pointer">
             Close Details

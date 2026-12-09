@@ -332,7 +332,7 @@ const interpolateCampaignText = (text = '', vars = {}) => {
 };
 
 const createUnsubscribeToken = (userId, role, channel = 'email') => {
-    const secret = process.env.JWT_SECRET || 'fallback_unsubscribe_secret';
+    const secret = process.env.JWT_SECRET;
     return jwt.sign({ userId: String(userId), role, channel, purpose: 'marketing_unsubscribe' }, secret, { expiresIn: '90d' });
 };
 

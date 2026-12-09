@@ -79,7 +79,7 @@ const RazorpayManagementPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-blue-50 text-blue-600 rounded-xl mr-3">
@@ -109,7 +109,7 @@ const RazorpayManagementPage = () => {
       </div>
 
       {/* 14-Column Razorpay Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1300px]">
@@ -226,14 +226,14 @@ const RazorpayManagementPage = () => {
 
                       {/* 10. Settlement Status */}
                       <td className="p-3 font-bold text-emerald-600">
-                        <span className="inline-flex items-center px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-extrabold uppercase">
+                        <span className="inline-flex items-center px-2 py-0.5 bg-success-light text-success rounded-full text-[10px] font-extrabold uppercase">
                           {settlementStatus}
                         </span>
                       </td>
 
                       {/* 11. Gateway Status */}
                       <td className="p-3 font-bold text-blue-600">
-                        <span className="inline-flex items-center px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-[10px] font-extrabold uppercase">
+                        <span className="inline-flex items-center px-2 py-0.5 bg-info-light text-info rounded-full text-[10px] font-extrabold uppercase">
                           {gatewayStatus}
                         </span>
                       </td>
@@ -241,11 +241,11 @@ const RazorpayManagementPage = () => {
                       {/* 12. Payment Status */}
                       <td className="p-3">
                         {['success', 'completed'].includes(txn.paymentStatus) ? (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-extrabold uppercase">
+                          <span className="inline-flex items-center px-2 py-0.5 bg-success-light text-success rounded-full text-[10px] font-extrabold uppercase">
                             <FiCheckCircle className="mr-1" /> SUCCESS
                           </span>
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-extrabold uppercase">
+                          <span className="inline-flex items-center px-2 py-0.5 bg-warning-light text-warning rounded-full text-[10px] font-extrabold uppercase">
                             <FiClock className="mr-1" /> PENDING
                           </span>
                         )}
@@ -260,7 +260,7 @@ const RazorpayManagementPage = () => {
                       <td className="p-3 text-right whitespace-nowrap">
                         <button
                           onClick={() => setSelectedRazorpay(txn)}
-                          className="inline-flex items-center px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-700 hover:text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                          className="inline-flex items-center px-3 py-1.5 bg-info-light text-info hover:bg-blue-700 hover:text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
                         >
                           <FiEye className="mr-1.5" /> View Details
                         </button>

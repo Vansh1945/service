@@ -116,7 +116,7 @@ const getBookingTypeBadge = (bookingType) => {
     let label = '';
     switch (type.toLowerCase()) {
         case 'scheduled':
-            colorClass = 'bg-blue-50 text-blue-700 border-blue-200';
+            colorClass = 'bg-info-light text-info border-blue-200';
             label = '📅 Scheduled';
             break;
         case 'instant':
@@ -128,7 +128,7 @@ const getBookingTypeBadge = (bookingType) => {
             label = '🚨 Emergency';
             break;
         default:
-            colorClass = 'bg-blue-50 text-blue-700 border-blue-200';
+            colorClass = 'bg-info-light text-info border-blue-200';
             label = '📅 Scheduled';
     }
     return (
@@ -186,12 +186,12 @@ const BookingRow = React.memo(({ booking, onDetails, onReschedule, onAssign, onD
                             🔄 Rebook
                         </span>
                     ) : (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded w-max">
+                        <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider bg-info-light text-info border border-blue-200 px-1.5 py-0.5 rounded w-max">
                             🆕 New
                         </span>
                     )}
                     {booking.isFavoriteProviderBooking && (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 rounded w-max">
+                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider bg-danger-light text-danger border border-rose-200 px-1.5 py-0.5 rounded w-max">
                             ❤️ Preferred
                         </span>
                     )}
@@ -251,7 +251,7 @@ const BookingRow = React.memo(({ booking, onDetails, onReschedule, onAssign, onD
                     <div className="mt-1">
                         <span className={`inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded border animate-pulse ${
                             overdue.type === 'unaccepted'
-                                ? 'bg-red-50 text-red-700 border-red-300'
+                                ? 'bg-danger-light text-danger border-red-300'
                                 : 'bg-amber-50 text-amber-800 border-amber-300'
                         }`}>
                             ⚠️ {overdue.label}
@@ -390,7 +390,7 @@ const AdminLiveTrackingMap = ({ bookingId, address, provider, booking }) => {
     );
 
     return (
-        <div className="w-full bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+        <div className="w-full bg-surface rounded-xl border border-gray-200 overflow-hidden shadow-sm">
             <div className="bg-slate-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
                 <div className="flex items-center space-x-2">
                     <span className="w-2 h-2 rounded-full bg-green-500 animate-ping" />
@@ -554,7 +554,7 @@ const CancelBookingModal = ({ isOpen, onClose, booking, complaints, onConfirm, a
 
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-150">
+            <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-150">
                 <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                     <h3 className="text-base font-bold text-secondary">Cancel Booking</h3>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
@@ -614,7 +614,7 @@ const CancelBookingModal = ({ isOpen, onClose, booking, complaints, onConfirm, a
                                         onClick={() => setRefundDestination('wallet')}
                                         className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${refundDestination === 'wallet'
                                                 ? 'border-emerald-600 bg-emerald-50 text-emerald-800 font-bold ring-1 ring-emerald-600'
-                                                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                                                : 'border-gray-200 bg-surface text-gray-700 hover:bg-gray-50'
                                             }`}
                                     >
                                         <CreditCard className="w-4 h-4 text-emerald-600" />
@@ -625,7 +625,7 @@ const CancelBookingModal = ({ isOpen, onClose, booking, complaints, onConfirm, a
                                         onClick={() => setRefundDestination('original_payment')}
                                         className={`p-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${refundDestination === 'original_payment'
                                                 ? 'border-indigo-600 bg-indigo-50 text-indigo-800 font-bold ring-1 ring-indigo-600'
-                                                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                                                : 'border-gray-200 bg-surface text-gray-700 hover:bg-gray-50'
                                             }`}
                                     >
                                         <CreditCard className="w-4 h-4 text-indigo-600" />
@@ -1564,7 +1564,7 @@ const AdminBookingsView = () => {
             </div>
 
             {/* Bookings Table */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-surface rounded-lg shadow-sm border border-gray-100 overflow-hidden">
                 {/* Queue Categories Tab Bar */}
                 <div className="flex border-b border-gray-250 bg-gray-50/50 overflow-x-auto shrink-0 scrollbar-thin">
                     {[
@@ -1580,7 +1580,7 @@ const AdminBookingsView = () => {
                             key={tab.id}
                             onClick={() => setSelectedQueue(tab.id)}
                             className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition-colors flex items-center gap-1.5 ${selectedQueue === tab.id
-                                ? 'border-primary text-primary bg-white'
+                                ? 'border-primary text-primary bg-surface'
                                 : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100/50'
                                 }`}
                         >
@@ -1631,7 +1631,7 @@ const AdminBookingsView = () => {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="bg-white divide-y divide-gray-200">
+                        <tbody className="bg-surface divide-y divide-gray-200">
                             {renderTableContent()}
                         </tbody>
                     </table>
@@ -1658,7 +1658,7 @@ const AdminBookingsView = () => {
                 const prov = selectedBooking.provider || bk.provider;
                 return (
                     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-3">
-                        <div className="bg-white rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col animate-scale-up">
+                        <div className="bg-surface rounded-xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col animate-scale-up">
                             {/* Modal Header */}
                             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100 shrink-0">
                                 <div className="flex items-center gap-3">
@@ -1670,12 +1670,12 @@ const AdminBookingsView = () => {
                                             🔄 Rebook
                                         </span>
                                     ) : (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-info-light text-info border border-blue-200 px-2 py-0.5 rounded-full">
                                             🆕 New
                                         </span>
                                     )}
                                     {bk.isFavoriteProviderBooking && (
-                                        <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
+                                        <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-danger-light text-danger border border-rose-200 px-2 py-0.5 rounded-full">
                                             ❤️ Preferred Provider Selected
                                         </span>
                                     )}
@@ -1719,7 +1719,7 @@ const AdminBookingsView = () => {
                                                 )}
                                                 <button
                                                     onClick={() => { handleCloseModal(); handleOnReschedule(bk); }}
-                                                    className="px-2.5 py-1 bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 rounded font-medium transition-colors text-xs"
+                                                    className="px-2.5 py-1 bg-surface hover:bg-gray-100 text-gray-800 border border-gray-300 rounded font-medium transition-colors text-xs"
                                                 >
                                                     Reschedule
                                                 </button>
@@ -1742,7 +1742,7 @@ const AdminBookingsView = () => {
                                         </InfoRow>
                                         <InfoRow label="Service Zone">
                                             {bk.zoneId?.name ? (
-                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-250 font-sans">
+                                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-success-light text-success border border-emerald-250 font-sans">
                                                     {bk.zoneId.name} ({bk.zoneId.zoneLevel || 'city'})
                                                 </span>
                                             ) : (
@@ -1858,7 +1858,7 @@ const AdminBookingsView = () => {
                                                 {bk.assignmentSource && (
                                                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
                                                         <span className="text-[10px] text-gray-400">Assigned From</span>
-                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700">
+                                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">
                                                             {bk.assignmentSource}
                                                         </span>
                                                     </div>
@@ -1934,7 +1934,7 @@ const AdminBookingsView = () => {
                                                     { label: 'Arrival PIN', pin: getStartPin(bk), verified: !!bk.serviceStartedAt, ts: bk.serviceStartedAt },
                                                     { label: 'Completion PIN', pin: getCompletionPin(bk), verified: !!bk.serviceCompletedAt, ts: bk.serviceCompletedAt },
                                                 ].map(({ label, pin, verified, ts }) => (
-                                                    <div key={label} className="bg-white border border-gray-200 rounded-lg p-2.5">
+                                                    <div key={label} className="bg-surface border border-gray-200 rounded-lg p-2.5">
                                                         <div className="flex justify-between items-center mb-1">
                                                             <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{label}</span>
                                                             <PinBadge verified={verified} />
@@ -1980,7 +1980,7 @@ const AdminBookingsView = () => {
                                                     { label: 'Before', images: bk.providerWorkProof?.beforeImages, loc: bk.providerWorkProof?.startLocation, ts: bk.serviceStartedAt, color: 'primary', hoverBorder: 'hover:border-primary', overlay: 'bg-black/40', overlayIcon: Eye },
                                                     { label: 'After', images: bk.providerWorkProof?.afterImages, loc: bk.providerWorkProof?.completionLocation, ts: bk.serviceCompletedAt, color: 'emerald', hoverBorder: 'hover:border-emerald-500', overlay: 'bg-emerald-500/40', overlayIcon: CheckSquare },
                                                 ].map(({ label, images, loc, ts, color, hoverBorder, overlay, overlayIcon: OverlayIcon }) => (
-                                                    <div key={label} className="bg-white border border-gray-200 rounded-lg p-2">
+                                                    <div key={label} className="bg-surface border border-gray-200 rounded-lg p-2">
                                                         <div className="flex justify-between items-center mb-1.5">
                                                             <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{label}</p>
                                                             {loc && (
@@ -2213,7 +2213,7 @@ const AdminBookingsView = () => {
                                                     </p>
                                                     <div className="space-y-1.5 max-h-36 overflow-y-auto">
                                                         {bk.rescheduleHistory.map((item, idx) => (
-                                                            <div key={idx} className="bg-white p-2 rounded border border-blue-100 text-[11px] space-y-0.5">
+                                                            <div key={idx} className="bg-surface p-2 rounded border border-blue-100 text-[11px] space-y-0.5">
                                                                 <div className="flex justify-between font-semibold text-gray-700">
                                                                     <span>#{idx + 1} {formatDate(item.oldDate)} {item.oldTime} &rarr; {formatDate(item.newDate)} {item.newTime}</span>
                                                                     <span className="capitalize px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 text-[9px]">{item.changedByRole || item.changedBy || 'Customer'}</span>
@@ -2347,7 +2347,7 @@ const AdminBookingsView = () => {
             {/* Assign Provider Modal */}
             {showAssignProviderModal && selectedBooking && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-xl max-w-md w-full shadow-xl overflow-hidden">
+                    <div className="bg-surface rounded-xl max-w-md w-full shadow-xl overflow-hidden">
                         <div className="p-5">
                             <div className="flex justify-between items-center mb-3">
                                 <div>
@@ -2386,7 +2386,7 @@ const AdminBookingsView = () => {
                                     <select
                                         value={selectedAssignProviderId}
                                         onChange={(e) => setSelectedAssignProviderId(e.target.value)}
-                                        className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none bg-white"
+                                        className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary outline-none bg-surface"
                                     >
                                         <option value="">-- Choose Provider --</option>
                                         {getFilteredProviders(selectedBooking).map(p => {
@@ -2427,7 +2427,7 @@ const AdminBookingsView = () => {
                                             }
                                         }}
                                         disabled={actionLoading || !selectedAssignProviderId}
-                                        className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-teal-700 disabled:opacity-50 text-xs font-medium"
+                                        className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-teal-700 disabled:opacity-50 text-xs font-medium"
                                     >
                                         {actionLoading ? 'Assigning...' : 'Assign Provider'}
                                     </button>

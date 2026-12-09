@@ -47,12 +47,12 @@ import StatCard from '../../../components/ui/StatCard';
 const CHARGE_TYPES = [
   { value: 'visiting', label: 'Visiting Charge', icon: MapPin, color: 'bg-violet-50 text-violet-700 border-violet-200' },
   { value: 'rain', label: 'Rain Charge', icon: CloudRain, color: 'bg-sky-50 text-sky-700 border-sky-200' },
-  { value: 'traffic', label: 'Traffic Charge', icon: Car, color: 'bg-amber-50 text-amber-700 border-amber-200' },
+  { value: 'traffic', label: 'Traffic Charge', icon: Car, color: 'bg-warning-light text-warning border-amber-200' },
   { value: 'night', label: 'Night Charge', icon: Moon, color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  { value: 'demand', label: 'Demand Surge', icon: Flame, color: 'bg-rose-50 text-rose-700 border-rose-200' },
+  { value: 'demand', label: 'Demand Surge', icon: Flame, color: 'bg-danger-light text-danger border-rose-200' },
   { value: 'festival', label: 'Festival Surge', icon: Flame, color: 'bg-purple-50 text-purple-700 border-purple-200' },
   { value: 'custom', label: 'Custom Charge', icon: Wrench, color: 'bg-orange-50 text-orange-700 border-orange-200' },
-  { value: 'platform', label: 'Platform Fee', icon: Coins, color: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+  { value: 'platform', label: 'Platform Fee', icon: Coins, color: 'bg-success-light text-success border-emerald-200' }
 ];
 
 const getChargeTypeConfig = (val) => CHARGE_TYPES.find(t => t.value === val) || { value: val, label: val.charAt(0).toUpperCase() + val.slice(1) + ' Charge', icon: AlertCircle, color: 'bg-slate-50 text-slate-700 border-slate-200' };
@@ -365,12 +365,12 @@ const SurgeManagement = () => {
     const todayStr = `${year}-${month}-${day}`;
 
     if (rule.effectiveFrom && todayStr < rule.effectiveFrom) {
-      return { label: 'Scheduled', badgeClass: 'bg-blue-50 text-blue-700 border border-blue-200' };
+      return { label: 'Scheduled', badgeClass: 'bg-info-light text-info border border-blue-200' };
     }
     if (rule.effectiveUntil && todayStr > rule.effectiveUntil) {
-      return { label: 'Expired', badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200' };
+      return { label: 'Expired', badgeClass: 'bg-warning-light text-warning border border-amber-200' };
     }
-    return { label: 'Active Now', badgeClass: 'bg-green-50 text-green-700 border border-green-200' };
+    return { label: 'Active Now', badgeClass: 'bg-success-light text-success border border-green-200' };
   };
 
   // ----- CRUD -----
@@ -620,7 +620,7 @@ const SurgeManagement = () => {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm mb-6">
+        <div className="bg-surface rounded-xl shadow-sm mb-6">
           <div className="overflow-x-auto">
             <div className="flex border-b border-gray-100 px-4 min-w-max">
               <button
@@ -658,11 +658,11 @@ const SurgeManagement = () => {
 
         {/* Rules Table */}
         {loading ? (
-          <div className="bg-white rounded-xl shadow-sm p-12 text-center">
+          <div className="bg-surface rounded-xl shadow-sm p-12 text-center">
             <Loader text="Loading surge rules..." />
           </div>
         ) : (
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm overflow-hidden">
             {currentRules.length === 0 ? (
               <EmptyState
                 title="No surge rules found"
@@ -701,7 +701,7 @@ const SurgeManagement = () => {
                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
+                    <tbody className="bg-surface divide-y divide-gray-100">
                       {currentRules.map((rule) => {
                         const ctConfig = getChargeTypeConfig(rule.chargeType);
                         const TypeIcon = ctConfig.icon;
@@ -714,7 +714,7 @@ const SurgeManagement = () => {
                               </span>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize ${rule.scope === 'global' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>
+                              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize ${rule.scope === 'global' ? 'bg-info-light text-info' : 'bg-warning-light text-warning'}`}>
                                 {rule.scope === 'global' ? '🌐 Global' : '📍 Zone'}
                               </span>
                             </td>
@@ -810,7 +810,7 @@ const SurgeManagement = () => {
 
         {/* Customizable Splits */}
         {systemSettings && (
-          <div className="bg-white rounded-xl shadow-sm p-6 mt-8 border border-gray-150">
+          <div className="bg-surface rounded-xl shadow-sm p-6 mt-8 border border-gray-150">
             <div className="border-b border-gray-100 pb-4 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <h3 className="text-lg font-bold text-secondary font-poppins flex items-center gap-2">
@@ -844,7 +844,7 @@ const SurgeManagement = () => {
                     value={systemSettings.bookingSettings?.emergencySurgeCharge ?? 0}
                     onChange={(e) => handleEmergencySurgeChargeChange(e.target.value)}
                     min="0"
-                    className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary bg-white"
+                    className="w-full pl-7 pr-3 py-2 border border-gray-200 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary bg-surface"
                   />
                 </div>
               </div>
@@ -852,7 +852,7 @@ const SurgeManagement = () => {
               {/* Charge Visiting Fee toggle */}
               <div>
                 <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Visiting on Emergency</label>
-                <label htmlFor="chargeVisitingOnEmergency" className="flex items-center gap-2.5 w-full px-3 py-2 border border-gray-200 rounded-lg bg-white cursor-pointer select-none" style={{minHeight:'38px'}}>
+                <label htmlFor="chargeVisitingOnEmergency" className="flex items-center gap-2.5 w-full px-3 py-2 border border-gray-200 rounded-lg bg-surface cursor-pointer select-none" style={{minHeight:'38px'}}>
                   <input
                     type="checkbox"
                     id="chargeVisitingOnEmergency"
@@ -1015,7 +1015,7 @@ const ZoneCascadeSelector = ({
           <label className="block text-xs font-semibold text-gray-500 mb-1">State</label>
           <div
             onClick={() => { setStateOpenFn(!stateOpen); setCityOpenFn(false); setMicroOpenFn(false); }}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-white cursor-pointer flex justify-between items-center text-sm"
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-surface cursor-pointer flex justify-between items-center text-sm"
           >
             <span className="text-gray-700 truncate">
               {(() => {
@@ -1026,7 +1026,7 @@ const ZoneCascadeSelector = ({
             {stateOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
           </div>
           {stateOpen && (
-            <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
+            <div className="absolute z-20 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
               <input type="text" placeholder="Search state..." value={stateSearch} onChange={(e) => setStateSearchFn(e.target.value)} onClick={(e) => e.stopPropagation()} className="w-full px-2 py-1 text-xs border border-gray-200 rounded mb-2 focus:outline-none focus:ring-1 focus:ring-primary" />
               <div className="space-y-0.5">
                 {zones.filter(z => z.zoneLevel === 'state' && z.name.toLowerCase().includes(stateSearch.toLowerCase())).map(s => (
@@ -1045,7 +1045,7 @@ const ZoneCascadeSelector = ({
           <label className="block text-xs font-semibold text-gray-500 mb-1">City</label>
           <div
             onClick={() => { setCityOpenFn(!cityOpen); setStateOpenFn(false); setMicroOpenFn(false); }}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-white cursor-pointer flex justify-between items-center text-sm"
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-surface cursor-pointer flex justify-between items-center text-sm"
           >
             <span className="text-gray-700 truncate">
               {(() => {
@@ -1056,7 +1056,7 @@ const ZoneCascadeSelector = ({
             {cityOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
           </div>
           {cityOpen && (
-            <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
+            <div className="absolute z-20 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
               <input type="text" placeholder="Search city..." value={citySearch} onChange={(e) => setCitySearchFn(e.target.value)} onClick={(e) => e.stopPropagation()} className="w-full px-2 py-1 text-xs border border-gray-200 rounded mb-2 focus:outline-none focus:ring-1 focus:ring-primary" />
               <div className="space-y-0.5">
                 {(() => {
@@ -1083,7 +1083,7 @@ const ZoneCascadeSelector = ({
           <label className="block text-xs font-semibold text-gray-500 mb-1">Micro Zone</label>
           <div
             onClick={() => { setMicroOpenFn(!microOpen); setStateOpenFn(false); setCityOpenFn(false); }}
-            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-white cursor-pointer flex justify-between items-center text-sm"
+            className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-surface cursor-pointer flex justify-between items-center text-sm"
           >
             <span className="text-gray-700 truncate">
               {(() => {
@@ -1094,7 +1094,7 @@ const ZoneCascadeSelector = ({
             {microOpen ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
           </div>
           {microOpen && (
-            <div className="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
+            <div className="absolute z-20 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-xl max-h-40 overflow-y-auto p-2">
               <input type="text" placeholder="Search micro zone..." value={microSearch} onChange={(e) => setMicroSearchFn(e.target.value)} onClick={(e) => e.stopPropagation()} className="w-full px-2 py-1 text-xs border border-gray-200 rounded mb-2 focus:outline-none focus:ring-1 focus:ring-primary" />
               <div className="space-y-0.5">
                 {(() => {
@@ -1188,7 +1188,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
                 onClick={() => setForm(prev => ({ ...prev, chargeType: ct.value }))}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 transition-all duration-200 text-sm font-semibold ${isActive
                   ? 'border-primary bg-primary/5 text-primary ring-2 ring-primary/20 shadow-sm'
-                  : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50'
+                  : 'border-gray-200 bg-surface text-gray-600 hover:border-gray-300 hover:bg-gray-50'
                   }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-gray-400'}`} />
@@ -1210,7 +1210,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
               const val = e.target.value;
               setForm(prev => ({ ...prev, scope: val, zoneId: '', zoneIds: [] }));
             }}
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm bg-white font-medium"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm bg-surface font-medium"
           >
             <option value="global">🌐 Global (All Zones)</option>
             <option value="zone">📍 Zone Specific</option>
@@ -1263,7 +1263,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
             value={form.mode}
             onChange={handleChange}
             required
-            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm bg-white font-medium"
+            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm bg-surface font-medium"
           >
             <option value="flat">💵 Flat Amount (₹)</option>
             <option value="percentage">📊 Percentage (%)</option>
@@ -1303,7 +1303,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
               name="effectiveFrom"
               value={form.effectiveFrom || ''}
               onChange={handleChange}
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div>
@@ -1313,7 +1313,7 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
               name="effectiveUntil"
               value={form.effectiveUntil || ''}
               onChange={handleChange}
-              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
@@ -1345,8 +1345,8 @@ const SurgeForm = ({ form, setForm, onSubmit, isCreate, onCancel, zones, existin
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     isSelected
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'bg-surface border border-gray-200 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
                   {day.label}

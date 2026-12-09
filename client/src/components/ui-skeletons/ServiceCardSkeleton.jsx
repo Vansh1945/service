@@ -2,7 +2,7 @@ import React from 'react';
 
 const ServiceCardSkeleton = () => {
   return (
-    <div className="animate-pulse bg-white rounded-xl border border-gray-100 overflow-hidden flex flex-col h-full ring-1 ring-gray-100">
+    <div className="animate-pulse bg-surface rounded-xl border border-gray-100 overflow-hidden flex flex-col h-full ring-1 ring-gray-100">
       {/* Image Area */}
       <div className="relative h-36 md:h-44 bg-gray-200">
         <div className="absolute top-2 left-2 w-16 h-5 bg-gray-300 rounded-lg"></div>

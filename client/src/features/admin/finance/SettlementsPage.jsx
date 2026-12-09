@@ -79,7 +79,7 @@ const SettlementsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-emerald-50 text-emerald-600 rounded-xl mr-3">
@@ -102,13 +102,13 @@ const SettlementsPage = () => {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Gross Booking Collections</p>
           <h2 className="text-2xl font-black text-slate-900 mt-1">
             <PriceDisplay amount={data.summary?.bookingSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Provider Share Payable</p>
           <p className="text-xs font-bold text-emerald-600 mt-1.5 flex items-center gap-1">
             ✓ Transferred: <PriceDisplay amount={data.summary?.totalProviderPaid || 0} />
@@ -117,13 +117,13 @@ const SettlementsPage = () => {
             <PriceDisplay amount={data.summary?.providerSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Platform Net Commission</p>
           <h2 className="text-2xl font-black text-emerald-600 mt-1">
             <PriceDisplay amount={data.summary?.commissionSettlement || 0} />
           </h2>
         </div>
-        <div className="p-5 bg-white rounded-2xl border border-slate-100 shadow-xs">
+        <div className="p-5 bg-surface rounded-2xl border border-slate-100 shadow-xs">
           <p className="text-xs font-semibold text-neutral-500">Reconciliation Status</p>
           <h2 className="text-2xl font-black mt-1 flex items-center gap-1.5">
             {data.summary?.settlementDifference != null ? (
@@ -144,7 +144,7 @@ const SettlementsPage = () => {
       </div>
 
       {/* Exact 13-Column Settlement Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1300px]">
@@ -241,7 +241,7 @@ const SettlementsPage = () => {
                       <td className="p-3.5 font-bold text-slate-900 whitespace-nowrap">
                         <a
                           href={bId.startsWith('WDL-') ? getEntityRoute('payout', bId) : getEntityRoute('booking', s.booking?._id || s.booking)}
-                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-xs font-semibold ${bId.startsWith('WDL-') ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-blue-50 text-blue-700 hover:bg-blue-100'} hover:underline`}
+                          className={`inline-block px-2 py-0.5 rounded-md font-mono text-xs font-semibold ${bId.startsWith('WDL-') ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' : 'bg-info-light text-info hover:bg-blue-100'} hover:underline`}
                         >
                           {bId || 'N/A'}
                         </a>
@@ -317,15 +317,15 @@ const SettlementsPage = () => {
                       {/* 11. Settlement Status */}
                       <td className="p-3.5">
                         {isSettled ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold uppercase">
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-success-light text-success rounded-full text-xs font-bold uppercase">
                             <FiCheckCircle aria-hidden="true" className="mr-1" /> SETTLED
                           </span>
                         ) : isPending ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 bg-amber-50 text-amber-700 rounded-full text-xs font-bold uppercase">
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-warning-light text-warning rounded-full text-xs font-bold uppercase">
                             <FiClock aria-hidden="true" className="mr-1" /> PENDING
                           </span>
                         ) : isFailed ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 bg-rose-50 text-rose-700 rounded-full text-xs font-bold uppercase">
+                          <span className="inline-flex items-center px-2.5 py-0.5 bg-danger-light text-danger rounded-full text-xs font-bold uppercase">
                             <FiXCircle aria-hidden="true" className="mr-1" /> FAILED
                           </span>
                         ) : (

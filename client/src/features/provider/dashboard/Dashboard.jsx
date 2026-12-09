@@ -287,7 +287,7 @@ const Dashboard = () => {
         <PageHeader
           title={`Welcome back, ${profile?.name || 'Provider'}!`}
           subtitle="Here's what's happening today."
-          className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-sm mb-0"
+          className="bg-surface rounded-2xl p-4 sm:p-5 border border-neutral-200/80 shadow-sm mb-0"
           badge={
             profile?.providerId && (
               <span className="text-xs font-bold px-2.5 py-1 bg-neutral-100 text-neutral-600 rounded-full border border-neutral-200 shrink-0">
@@ -311,7 +311,7 @@ const Dashboard = () => {
 
         {/* Account Warning/Restriction/Suspended/Blocked Alert Banner */}
         {user?.blockedTill && new Date(user.blockedTill) > new Date() && (
-          <div className="bg-danger border border-danger/25 p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md text-white animate-pulse">
+          <div className="bg-danger border border-danger/25 p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md text-danger-foreground animate-pulse">
             <div className="flex items-start gap-3">
               <FiAlertTriangle className="w-8 h-8 text-white shrink-0 mt-0.5" />
               <div>
@@ -324,7 +324,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={() => logoutUser()}
-              className="px-4 py-2 bg-white text-danger font-bold text-xs rounded-xl hover:bg-slate-100 transition-all self-start sm:self-center"
+              className="px-4 py-2 bg-surface text-danger font-bold text-xs rounded-xl hover:bg-slate-100 transition-all self-start sm:self-center"
             >
               Logout
             </button>
@@ -332,7 +332,7 @@ const Dashboard = () => {
         )}
 
         {user?.isSuspended && (
-          <div className="bg-danger border border-danger/25 p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md text-white">
+          <div className="bg-danger border border-danger/25 p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md text-danger-foreground">
             <div className="flex items-start gap-3">
               <FiAlertTriangle className="w-8 h-8 text-white shrink-0 mt-0.5" />
               <div>
@@ -345,7 +345,7 @@ const Dashboard = () => {
             </div>
             <button
               onClick={() => logoutUser()}
-              className="px-4 py-2 bg-white text-danger font-bold text-xs rounded-xl hover:bg-slate-100 transition-all self-start sm:self-center"
+              className="px-4 py-2 bg-surface text-danger font-bold text-xs rounded-xl hover:bg-slate-100 transition-all self-start sm:self-center"
             >
               Logout
             </button>
@@ -377,7 +377,7 @@ const Dashboard = () => {
         {profile && (() => {
           const payoutState = getProviderPayoutState(profile.bankDetails);
           return (
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shrink-0 ${payoutState.statusColor === 'emerald'
                     ? 'bg-emerald-600'
@@ -391,10 +391,10 @@ const Dashboard = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Payout Readiness Status</span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${payoutState.statusColor === 'emerald'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        ? 'bg-success-light text-success border-emerald-200'
                         : payoutState.statusColor === 'rose'
-                          ? 'bg-rose-50 text-rose-700 border-rose-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                          ? 'bg-danger-light text-danger border-rose-200'
+                          : 'bg-warning-light text-warning border-amber-200'
                       }`}>
                       {payoutState.statusLabel}
                     </span>
@@ -492,7 +492,7 @@ const Dashboard = () => {
         </div>
 
         {/* Provider Performance Card */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300">
+        <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-warning/5 flex items-center justify-center text-warning">
@@ -539,7 +539,7 @@ const Dashboard = () => {
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           {/* Earnings Area Chart */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 min-h-[320px] flex flex-col justify-between">
+          <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 min-h-[320px] flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-neutral-800 text-sm sm:text-base flex items-center gap-2">
                 <FiTrendingUp className="text-success w-5 h-5" />
@@ -589,7 +589,7 @@ const Dashboard = () => {
           </div>
 
           {/* Bookings Breakdown Donut Chart */}
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 min-h-[320px] flex flex-col justify-between">
+          <div className="bg-surface rounded-2xl p-4 sm:p-5 border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 min-h-[320px] flex flex-col justify-between">
             <h3 className="font-bold text-neutral-800 text-sm sm:text-base flex items-center gap-2">
               <FiPieChart className="text-primary w-5 h-5" />
               Bookings Breakdown
@@ -654,7 +654,7 @@ const Dashboard = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Quick Action Navigation Links */}
           <div className="grid grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4">
-            <Link to="/provider/booking-requests" className="bg-white rounded-2xl p-4 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
+            <Link to="/provider/booking-requests" className="bg-surface rounded-2xl p-4 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
               <div className="flex lg:flex-row flex-col justify-between lg:items-center gap-1.5">
                 <div>
                   <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider truncate">Pending Requests</p>
@@ -666,7 +666,7 @@ const Dashboard = () => {
               </div>
             </Link>
 
-            <Link to="/provider/active-jobs" className="bg-white rounded-2xl p-4 border border-neutral-150 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
+            <Link to="/provider/active-jobs" className="bg-surface rounded-2xl p-4 border border-neutral-150 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
               <div className="flex lg:flex-row flex-col justify-between lg:items-center gap-1.5">
                 <div>
                   <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider truncate">Active Jobs</p>
@@ -678,7 +678,7 @@ const Dashboard = () => {
               </div>
             </Link>
 
-            <Link to="/provider/earnings" className="bg-white rounded-2xl p-4 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
+            <Link to="/provider/earnings" className="bg-surface rounded-2xl p-4 border border-neutral-100 shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 block min-w-0">
               <div className="flex lg:flex-row flex-col justify-between lg:items-center gap-1.5">
                 <div>
                   <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider truncate">Available</p>
@@ -692,7 +692,7 @@ const Dashboard = () => {
           </div>
 
           {/* Recent Bookings List Card */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-surface rounded-2xl border border-neutral-100 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-300 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between p-4 sm:p-5 border-b border-neutral-100">
                 <h2 className="font-bold text-neutral-800 text-sm sm:text-base flex items-center gap-2">

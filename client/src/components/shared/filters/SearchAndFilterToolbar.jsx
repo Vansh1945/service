@@ -57,7 +57,7 @@ const SearchAndFilterToolbar = ({
 
   return (
     <div
-      className={`bg-white border border-neutral-200/80 rounded-xl p-4 mb-5 shadow-sm ${className}`}
+      className={`bg-surface border border-neutral-200/80 rounded-xl p-4 mb-5 shadow-sm ${className}`}
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 min-w-0">
@@ -100,7 +100,7 @@ const SearchAndFilterToolbar = ({
                 className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold border transition-colors ${
                   showAdvanced
                     ? 'bg-primary/10 text-primary border-primary/30'
-                    : 'bg-white text-secondary border-neutral-200 hover:bg-neutral-50'
+                    : 'bg-surface text-secondary border-neutral-200 hover:bg-neutral-50'
                 }`}
               >
                 {showAdvanced ? (

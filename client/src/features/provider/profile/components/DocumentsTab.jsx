@@ -11,9 +11,9 @@ const DocumentsTab = ({
 }) => {
   const badge = kycBadge || (() => {
     switch (profileData?.kycStatus) {
-      case 'approved': return { label: 'Verified', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: 'text-emerald-700' };
-      case 'rejected': return { label: 'Rejected', bg: 'bg-rose-50 text-rose-700 border-rose-200', text: 'text-rose-700' };
-      case 'pending': return { label: 'Under Review', bg: 'bg-amber-50 text-amber-700 border-amber-200', text: 'text-amber-700' };
+      case 'approved': return { label: 'Verified', bg: 'bg-success-light text-success border-emerald-200', text: 'text-emerald-700' };
+      case 'rejected': return { label: 'Rejected', bg: 'bg-danger-light text-danger border-rose-200', text: 'text-rose-700' };
+      case 'pending': return { label: 'Under Review', bg: 'bg-warning-light text-warning border-amber-200', text: 'text-amber-700' };
       default: return { label: 'Not Submitted', bg: 'bg-neutral-100 text-neutral-600 border-neutral-200', text: 'text-neutral-600' };
     }
   })();
@@ -53,7 +53,7 @@ const DocumentsTab = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Verification Summary Banner */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest block mb-1">Document Status</span>
           <div className="flex items-center gap-2">
@@ -84,7 +84,7 @@ const DocumentsTab = ({
           const canUpload = !isSystemDoc && !isKycApproved;
 
           return (
-            <div key={doc.key} className="bg-white rounded-xl border border-neutral-100 shadow-xs p-3 space-y-2 text-left">
+            <div key={doc.key} className="bg-surface rounded-xl border border-neutral-100 shadow-xs p-3 space-y-2 text-left">
               {/* Card Header & Status */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">

@@ -52,7 +52,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in" onClick={onClose}>
-      <div className="bg-white rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-surface rounded-3xl w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
         
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-secondary via-neutral-800 to-secondary text-white flex items-center justify-between border-b border-neutral-700/50">
@@ -107,7 +107,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
           </div>
 
           {/* Provider Info */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+          <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center justify-between">
               <span className="flex items-center gap-2"><FiUser className="text-primary" /> Service Provider Information</span>
               {data.provider && (
@@ -137,7 +137,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
           </div>
 
           {/* Bank Account Details */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+          <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center gap-2">
               <FiCreditCard className="text-primary" /> {data.paymentMethod === 'upi' ? 'Beneficiary UPI Account' : 'Beneficiary Bank Account'}
             </h3>
@@ -224,7 +224,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
 
           {/* RazorpayX Advanced Diagnostics (Future Mode Only) */}
           {isRazorpayX ? (
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
+            <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-4">
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center gap-2">
                 <FiSend className="text-primary" /> RazorpayX Payout Engine Status & Diagnostics
               </h3>
@@ -256,7 +256,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+            <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
               <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center gap-2">
                 <FiFileText className="text-primary" /> Manual Processing Log
               </h3>
@@ -278,7 +278,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
           )}
 
           {/* Linked Entities Drawers Quick Links */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
+          <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-2xs space-y-3">
             <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center gap-2">
               <FiLink className="text-primary" /> Linked Audit Entities
             </h3>
@@ -287,7 +287,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
                 <button
                   type="button"
                   onClick={() => handleEntityClick('booking', data.booking._id || data.booking)}
-                  className="px-3 py-1.5 bg-teal-50 text-teal-700 hover:bg-teal-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-teal-200 cursor-pointer"
+                  className="px-3 py-1.5 bg-primary/10 text-primary hover:bg-teal-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-teal-200 cursor-pointer"
                 >
                   Booking #{data.booking.bookingId || String(data.booking._id || data.booking).slice(-6)}
                 </button>
@@ -296,7 +296,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
                 <button
                   type="button"
                   onClick={() => handleEntityClick('payment', data.payment._id || data.payment)}
-                  className="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-blue-200 cursor-pointer"
+                  className="px-3 py-1.5 bg-info-light text-info hover:bg-blue-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-blue-200 cursor-pointer"
                 >
                   Payment #{String(data.payment._id || data.payment).slice(-6)}
                 </button>
@@ -323,7 +323,7 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
                 <button
                   type="button"
                   onClick={() => handleEntityClick('complaint', data.complaint._id || data.complaint)}
-                  className="px-3 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-rose-200 cursor-pointer"
+                  className="px-3 py-1.5 bg-danger-light text-danger hover:bg-rose-700 hover:text-white rounded-lg text-xs font-bold transition-all border border-rose-200 cursor-pointer"
                 >
                   Complaint Ticket
                 </button>
@@ -343,10 +343,10 @@ const PayoutViewDetailModal = ({ isOpen, onClose, entityData, payoutMode = 'manu
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-white border-t border-slate-100 flex justify-end">
+        <div className="px-6 py-4 bg-surface border-t border-slate-100 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-6 py-2.5 bg-primary hover:bg-teal-700 text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
           >
             Close
           </button>

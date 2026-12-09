@@ -113,7 +113,7 @@ const QuestionNavigation = React.memo(({
             key={question.questionId}
             onClick={() => onQuestionSelect(index)}
             className={`relative w-10 h-10 rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-110 ${isCurrent
-              ? 'bg-primary text-white shadow-lg scale-105 ring-2 ring-primary/30'
+              ? 'bg-primary text-primary-foreground shadow-lg scale-105 ring-2 ring-primary/30'
               : isAnswered
                 ? 'bg-green-100 text-green-700 hover:bg-green-200'
                 : 'bg-gray-100/70 text-secondary/70 hover:bg-gray-200/80'
@@ -209,7 +209,7 @@ const MultiCategorySelect = React.memo(({ selectedCategories, onToggleCategory, 
       </label>
 
       <div
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg cursor-pointer bg-white flex items-center justify-between"
+        className="w-full px-4 py-3 border border-gray-300 rounded-lg cursor-pointer bg-surface flex items-center justify-between"
         onClick={() => setIsOpen(!isOpen)}
       >
         <span className={`text-sm ${selectedCategories.length > 0 ? 'text-secondary' : 'text-gray-400'}`}>
@@ -219,7 +219,7 @@ const MultiCategorySelect = React.memo(({ selectedCategories, onToggleCategory, 
       </div>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-1 bg-surface border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
           {categories.map(category => (
             <label
               key={category._id}
@@ -530,7 +530,7 @@ const ProviderTestPage = () => {
                   onClick={() => !tab.disabled && setActiveTab(tab.id)}
                   disabled={tab.disabled}
                   className={`flex-1 py-4 px-6 font-medium text-sm transition-all duration-200 relative ${activeTab === tab.id
-                    ? 'bg-primary text-white shadow-lg'
+                    ? 'bg-primary text-primary-foreground shadow-lg'
                     : tab.disabled
                       ? 'text-secondary/40 cursor-not-allowed bg-gray-50/50'
                       : 'text-secondary/80 hover:text-primary hover:bg-primary/10'
@@ -600,7 +600,7 @@ const ProviderTestPage = () => {
                 loadingText="Starting..."
                 className={`flex-1 sm:flex-none px-8 py-4 rounded-lg font-semibold transition-all duration-200 flex items-center justify-center space-x-2 transform hover:scale-105 ${testAttemptsLeft <= 0 || selectedCategories.length === 0 || cooldown?.isCooldown
                   ? 'bg-red-500 text-white cursor-not-allowed opacity-75'
-                  : 'bg-primary text-white hover:bg-primary/90 hover:shadow-lg'
+                  : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg'
                   }`}
               >
                 {cooldown?.isCooldown ? (
@@ -770,7 +770,7 @@ const ProviderTestPage = () => {
                   {currentQuestionIndex < currentTest.questions.length - 1 ? (
                     <button
                       onClick={() => setCurrentQuestionIndex(currentQuestionIndex + 1)}
-                      className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200 flex items-center space-x-2 transform hover:scale-105"
+                      className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all duration-200 flex items-center space-x-2 transform hover:scale-105"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-4 h-4" />
@@ -790,7 +790,7 @@ const ProviderTestPage = () => {
 
             {showConfirmSubmit && (
               <div className="fixed inset-0 bg-black/25 flex items-center justify-center p-4 z-50">
-                <div className="bg-white rounded-xl p-6 max-w-md w-full border border-gray-100 shadow-2xl">
+                <div className="bg-surface rounded-xl p-6 max-w-md w-full border border-gray-100 shadow-2xl">
                   <h3 className="text-lg font-semibold text-secondary mb-4">Submit Test?</h3>
                   <p className="text-secondary/80 mb-6">
                     Are you sure you want to submit your test? You have answered {Object.keys(answers).length} out of {currentTest.questions.length} questions.
@@ -806,7 +806,7 @@ const ProviderTestPage = () => {
                       onClick={handleSubmitTest}
                       loading={submitting}
                       loadingText="Submitting..."
-                      className="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200 transform hover:scale-105"
+                      className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all duration-200 transform hover:scale-105"
                     >
                       Submit
                     </Processing>
@@ -895,7 +895,7 @@ const ProviderTestPage = () => {
                   disabled={testAttemptsLeft <= 0}
                   className={`px-8 py-3 rounded-lg font-semibold transition-all duration-200 transform hover:scale-105 ${testAttemptsLeft <= 0
                     ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-primary text-white hover:bg-primary/90 hover:shadow-lg'
+                    : 'bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg'
                     }`}
                 >
                   {testAttemptsLeft <= 0 ? 'No Attempts Remaining' : 'Take Another Test'}
@@ -939,7 +939,7 @@ const ProviderTestPage = () => {
                 <p className="text-secondary/80 mb-6">Take your first test to see your results here</p>
                 <button
                   onClick={() => setActiveTab('start')}
-                  className="px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all duration-200 transform hover:scale-105"
+                  className="px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all duration-200 transform hover:scale-105"
                 >
                   Start Your First Test
                 </button>

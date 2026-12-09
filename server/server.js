@@ -184,7 +184,7 @@ app.use(parseFraudHeaders);
 
 // CSRF Defense-in-Depth Origin Validation Middleware for Cookie Auth Endpoints
 app.use((req, res, next) => {
-  const isAuthMutation = req.path.includes('/auth/refresh-token') || req.path.includes('/auth/logout');
+  const isAuthMutation = req.path === '/api/auth/refresh-token' || req.path === '/api/auth/logout';
   if (isAuthMutation && req.method === 'POST') {
     const origin = req.headers.origin || req.headers.referer;
     if (origin) {
@@ -320,9 +320,9 @@ app.use(async (req, res, next) => {
 
     // Always allow admin routes
     if (
-      req.originalUrl.includes('/api/admin') ||
-      req.originalUrl.includes('/admin/login') ||
-      req.originalUrl.includes('/api/system-setting')
+      req.path.startsWith('/api/admin') ||
+      req.path === '/admin/login' ||
+      req.path.startsWith('/api/system-setting')
     ) {
       return next();
     }
@@ -334,7 +334,7 @@ app.use(async (req, res, next) => {
 
     if (token) {
       try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
         role = decoded.role;
       } catch (err) { }
     }
@@ -540,6 +540,24 @@ const startServer = async () => {
     server.listen(PORT, () => {
       global.logger.info(`Server is running on port ${PORT}`);
     });
+
+    // Graceful shutdown handler
+    const gracefulShutdown = (signal) => {
+      global.logger.info(`[Server] Received ${signal}. Shutting down gracefully...`);
+      server.close(async () => {
+        try {
+          const mongoose = require('mongoose');
+          await mongoose.connection.close(false);
+          global.logger.info('[Server] MongoDB connection closed.');
+        } catch (err) {
+          global.logger.error('[Server] Error closing MongoDB connection: ' + err.message, err);
+        }
+        process.exit(0);
+      });
+      setTimeout(() => process.exit(1), 10000).unref();
+    };
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
   } catch (error) {
     global.logger.error("MongoDB connection failed: " + error.message, error);
     process.exit(1);

@@ -49,7 +49,7 @@ const WalletTab = ({ systemSettings, handleNestedChange }) => {
             <select
               value={systemSettings.payoutSettings?.mode || 'manual'}
               onChange={(e) => handleNestedChange('payoutSettings', 'mode', e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="manual">Manual Mode (Default - Admin Approval & Bulk Export)</option>
               <option value="razorpayx">RazorpayX Mode (Direct Automated Transfers)</option>
@@ -63,7 +63,7 @@ const WalletTab = ({ systemSettings, handleNestedChange }) => {
             <select
               value={systemSettings.payoutSettings?.autoWithdrawalFrequency || 'daily'}
               onChange={(e) => handleNestedChange('payoutSettings', 'autoWithdrawalFrequency', e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="realtime">Realtime (Instant Execution)</option>
               <option value="daily">Daily (Batched Once Per Day)</option>
@@ -196,7 +196,7 @@ const WalletTab = ({ systemSettings, handleNestedChange }) => {
             <select
               value={refundSettings.allowedDestinations || 'both'}
               onChange={(e) => handleNestedChange('refundSettings', 'allowedDestinations', e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="both">Allow Both (Customer Choice Enabled)</option>
               <option value="wallet_only">Wallet Only (Instant Credit Only)</option>
@@ -211,7 +211,7 @@ const WalletTab = ({ systemSettings, handleNestedChange }) => {
             <select
               value={refundSettings.defaultDestination || 'customer_choice'}
               onChange={(e) => handleNestedChange('refundSettings', 'defaultDestination', e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="w-full px-3 py-2 bg-surface border border-gray-200 rounded-xl text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="customer_choice">Customer Selectable Choice (Recommended)</option>
               <option value="original_payment">Original Payment Method (Razorpay Gateway)</option>

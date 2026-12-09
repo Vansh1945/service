@@ -18,7 +18,7 @@ const providerAuthMiddleware = async (req, res, next) => {
         }
 
         const jwtToken = token.replace("Bearer ", "").trim();
-        const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET);
+        const decoded = jwt.verify(jwtToken, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
         // Basic provider query without populating first
         let provider = await Provider.findById(decoded.id).select('-password');

@@ -798,7 +798,7 @@ const AdminCustomersDashboard = () => {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-dark text-sm font-semibold transition-colors shadow-sm"
+                                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-dark text-sm font-semibold transition-colors shadow-sm"
                                 >
                                     Save Changes
                                 </button>
@@ -858,7 +858,7 @@ const AdminCustomersDashboard = () => {
 
                             {/* Stats Cards */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-surface p-4 rounded-xl border border-gray-200 shadow-sm">
                                     <div className="flex items-center mb-2">
                                         <BookOpen className="w-5 h-5 text-gray-600 mr-2" />
                                         <span className="text-sm font-medium text-gray-700">Total Bookings</span>
@@ -868,7 +868,7 @@ const AdminCustomersDashboard = () => {
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-surface p-4 rounded-xl border border-gray-200 shadow-sm">
                                     <div className="flex items-center mb-2">
                                         <Award className="w-5 h-5 text-gray-600 mr-2" />
                                         <span className="text-sm font-medium text-gray-700">Custom Discount</span>
@@ -878,7 +878,7 @@ const AdminCustomersDashboard = () => {
                                     </p>
                                 </div>
 
-                                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                                <div className="bg-surface p-4 rounded-xl border border-gray-200 shadow-sm">
                                     <div className="flex items-center mb-2">
                                         <Calendar className="w-5 h-5 text-gray-600 mr-2" />
                                         <span className="text-sm font-medium text-gray-700">Days as Member</span>
@@ -900,7 +900,7 @@ const AdminCustomersDashboard = () => {
                             </div>
 
                             {/* Contact Information */}
-                            <div className="bg-white p-5 rounded-xl border border-gray-200">
+                            <div className="bg-surface p-5 rounded-xl border border-gray-200">
                                 <h4 className="text-lg font-semibold text-secondary mb-4">Contact Information</h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="flex items-center">
@@ -970,7 +970,7 @@ const AdminCustomersDashboard = () => {
                             </div>
 
                             {/* Account Information */}
-                            <div className="bg-white p-5 rounded-xl border border-gray-200 font-sans text-slate-800">
+                            <div className="bg-surface p-5 rounded-xl border border-gray-200 font-sans text-slate-800">
                                 <h4 className="text-lg font-semibold text-secondary mb-4">Account Information</h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>

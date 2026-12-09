@@ -2,7 +2,7 @@ import React from 'react';
 
 const ChartSkeleton = ({ className = '' }) => {
   return (
-    <div className={`bg-white p-6 rounded-2xl border border-neutral-100 shadow-sm animate-pulse ${className}`}>
+    <div className={`bg-surface p-6 rounded-2xl border border-neutral-100 shadow-sm animate-pulse ${className}`}>
       <div className="flex items-center justify-between mb-6">
         <div className="w-36 h-4 bg-neutral-200 rounded" />
         <div className="w-24 h-4 bg-neutral-100 rounded" />

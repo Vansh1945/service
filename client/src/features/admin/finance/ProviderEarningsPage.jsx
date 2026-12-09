@@ -61,7 +61,7 @@ const ProviderEarningsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-neutral-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-neutral-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-secondary tracking-tight flex items-center">
             <span className="p-2 bg-primary/10 text-primary rounded-xl mr-3">
@@ -75,14 +75,14 @@ const ProviderEarningsPage = () => {
         </div>
         <button
           onClick={fetchEarnings}
-          className="text-xs bg-primary text-white px-4 py-2.5 rounded-xl hover:bg-primary/90 font-bold shadow-sm transition-all flex items-center gap-1.5 self-start md:self-auto"
+          className="text-xs bg-primary text-primary-foreground px-4 py-2.5 rounded-xl hover:bg-primary/90 font-bold shadow-sm transition-all flex items-center gap-1.5 self-start md:self-auto"
         >
           <FiShield className="w-4 h-4" /> Refresh Earnings
         </button>
       </div>
 
       {/* Exact 9-Column Provider Earnings Table */}
-      <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={9} standalone />
         ) : error ? (
@@ -193,7 +193,7 @@ const ProviderEarningsPage = () => {
                   <td className="p-3.5 text-right whitespace-nowrap">
                     <button
                       onClick={() => setSelectedEarning(txn)}
-                      className="inline-flex items-center px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
+                      className="inline-flex items-center px-3 py-1.5 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer"
                     >
                       <FiEye className="mr-1.5" /> View Details
                     </button>

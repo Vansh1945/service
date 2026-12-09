@@ -2,7 +2,7 @@ import React from 'react';
 
 const FormSkeleton = ({ fields = 4, className = '' }) => {
   return (
-    <div className={`bg-white p-6 rounded-2xl border border-neutral-100 shadow-sm space-y-5 animate-pulse ${className}`}>
+    <div className={`bg-surface p-6 rounded-2xl border border-neutral-100 shadow-sm space-y-5 animate-pulse ${className}`}>
       {Array.from({ length: fields }).map((_, idx) => (
         <div key={idx} className="space-y-2">
           <div className="w-24 h-3 bg-neutral-200 rounded" />

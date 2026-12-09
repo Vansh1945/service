@@ -63,7 +63,7 @@ const WalletActivity = ({ profile, onBack }) => {
             {renderBackHeader('Wallet & Activity')}
             
             {/* Wallet Card */}
-            <div className="bg-white rounded-2xl border border-neutral-100 p-4 shadow-sm flex flex-row items-center justify-between gap-2 text-left w-full">
+            <div className="bg-surface rounded-2xl border border-neutral-100 p-4 shadow-sm flex flex-row items-center justify-between gap-2 text-left w-full">
                 <div>
                     <p className="text-neutral-400 text-[10px] font-black uppercase tracking-wider">Available Balance</p>
                     <h3 className="text-2xl sm:text-3xl font-black text-secondary tracking-tight mt-1">
@@ -85,7 +85,7 @@ const WalletActivity = ({ profile, onBack }) => {
             </div>
 
             {/* Transaction History (Google Pay Style) */}
-            <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm overflow-hidden">
                 <div className="px-4 py-3 bg-neutral-50/50 flex items-center justify-between border-b border-neutral-100">
                     <h3 className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Transaction History</h3>
                     <span className="text-[9px] font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full">

@@ -6,7 +6,7 @@ const adminAuthMiddleware = require('../../shared/middlewares/admin-middleware')
 const { roleMiddleware } = require('../../shared/middlewares/role-middleware');
 const { validateBody, validateParams, idParamSchema, bookingIdParamSchema } = require('../../shared/validation/common-validation');
 const { createOrderSchema, verifyPaymentSchema } = require('./transaction-validation');
-const { paymentLimiter, adminActionLimiter } = require('../../shared/middlewares/rate-limit');
+const { paymentLimiter, webhookLimiter, adminActionLimiter } = require('../../shared/middlewares/rate-limit');
 
 const adminRoleCheck = roleMiddleware(['admin']);
 
@@ -27,7 +27,7 @@ router.post('/verify', userAuthMiddleware, paymentLimiter, preventDuplicateSubmi
 // @desc    Razorpay webhook handler
 // @route   POST /api/transaction/webhook
 // @access  Public
-router.post('/webhook', express.raw({ type: 'application/json' }), paymentController.handleWebhook);
+router.post('/webhook', webhookLimiter, express.raw({ type: 'application/json' }), paymentController.handleWebhook);
 
 // @desc    Get customer transaction history
 // @route   GET /api/transaction/customer/all

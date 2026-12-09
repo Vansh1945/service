@@ -74,7 +74,7 @@ const FailedPaymentsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-rose-50 text-rose-600 rounded-xl mr-3">
@@ -95,7 +95,7 @@ const FailedPaymentsPage = () => {
       </div>
 
       {/* 18-Column Main Failed Payments Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <div className="overflow-x-auto p-6">
             <table className="w-full text-left text-xs text-slate-600 min-w-[1500px]">
@@ -230,7 +230,7 @@ const FailedPaymentsPage = () => {
 
                       {/* 15. Status */}
                       <td className="p-3">
-                        <span className="inline-flex items-center px-2 py-0.5 bg-rose-50 text-rose-700 rounded-full text-[10px] font-extrabold uppercase">
+                        <span className="inline-flex items-center px-2 py-0.5 bg-danger-light text-danger rounded-full text-[10px] font-extrabold uppercase">
                           FAILED
                         </span>
                       </td>
@@ -247,14 +247,14 @@ const FailedPaymentsPage = () => {
                           <button
                             onClick={() => handleRetryVerify(txn._id)}
                             disabled={retryingId === txn._id}
-                            className="inline-flex items-center px-2.5 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-700 hover:text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center px-2.5 py-1.5 bg-info-light text-info hover:bg-blue-700 hover:text-white rounded-xl text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
                           >
                             <FiRefreshCw className={`mr-1 ${retryingId === txn._id ? 'animate-spin' : ''}`} />
                             {retryingId === txn._id ? 'Verifying...' : 'Retry Verify'}
                           </button>
                           <button
                             onClick={() => setSelectedFailedPayment(txn)}
-                            className="inline-flex items-center px-2.5 py-1.5 bg-rose-50 text-rose-700 hover:bg-rose-700 hover:text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                            className="inline-flex items-center px-2.5 py-1.5 bg-danger-light text-danger hover:bg-rose-700 hover:text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer"
                           >
                             <FiEye className="mr-1" /> View Details
                           </button>

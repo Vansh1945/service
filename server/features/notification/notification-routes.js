@@ -1,29 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const notificationController = require('./notification-controller');
-const jwt = require('jsonwebtoken');
+const { sharedAuthMiddleware } = require('../../shared/middlewares/shared-auth-middleware');
 
-// Flexible auth that works for customer, provider, and admin
+// Unified DB-backed auth that works for customer, provider, and admin
 const flexAuth = (req, res, next) => {
-    const token = req.header('Authorization');
-    if (!token || !token.startsWith('Bearer ')) {
-        return res.status(401).json({ success: false, message: 'Unauthorized' });
-    }
-    try {
-        const decoded = jwt.verify(token.replace('Bearer ', '').trim(), process.env.JWT_SECRET);
-        req.userID = decoded.id;
-        req.role = decoded.role || 'customer';
+    return sharedAuthMiddleware(req, res, (err) => {
+        if (err) return next(err);
+        req.userID = req.userID || req.providerId || req.adminID;
         next();
-    } catch (err) {
-        if (err.name === 'TokenExpiredError') {
-            return res.status(401).json({
-                success: false,
-                tokenExpired: true,
-                message: 'Access token expired. Please refresh your session.'
-            });
-        }
-        return res.status(401).json({ success: false, message: 'Invalid token' });
-    }
+    });
 };
 
 // Admin-only guard (must come after flexAuth)

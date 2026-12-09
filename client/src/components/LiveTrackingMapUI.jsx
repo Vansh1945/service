@@ -21,7 +21,7 @@ L.Marker.prototype.options.icon = DefaultIcon;
 // Custom stylized customer icon
 const customerIconHtml = renderToStaticMarkup(
   <div className="w-[42px] h-[42px] flex items-center justify-center bg-transparent">
-    <div className="bg-danger text-white border-[3px] border-white rounded-full w-[36px] h-[36px] md:w-[42px] md:h-[42px] flex items-center justify-center shadow-lg transition-all duration-300">
+    <div className="bg-danger text-danger-foreground border-[3px] border-white rounded-full w-[36px] h-[36px] md:w-[42px] md:h-[42px] flex items-center justify-center shadow-lg transition-all duration-300">
       <MdHome className="w-5 h-5 md:w-6 md:h-6 text-white" />
     </div>
   </div>
@@ -40,7 +40,7 @@ const createProviderIcon = (bearing) => {
   const providerIconHtml = renderToStaticMarkup(
     <div className="w-[42px] h-[42px] flex items-center justify-center bg-transparent">
       <div 
-        className="bg-primary text-white border-[3px] border-white rounded-full w-[36px] h-[36px] md:w-[42px] md:h-[42px] flex items-center justify-center shadow-lg transition-transform duration-300 animate-pulse"
+        className="bg-primary text-primary-foreground border-[3px] border-white rounded-full w-[36px] h-[36px] md:w-[42px] md:h-[42px] flex items-center justify-center shadow-lg transition-transform duration-300 animate-pulse"
         style={{ transform: `rotate(${bearing}deg)` }}
       >
         <BsLightningChargeFill className="w-4.5 h-4.5 md:w-5.5 md:h-5.5 text-white" />
@@ -182,7 +182,7 @@ const LiveTrackingMapUI = ({ targetLat, targetLng, providerLoc, routeCoords = []
             key={style.id}
             onClick={() => setMapStyle(style.id)}
             className={`px-3 py-1.5 rounded-xl text-[10px] font-black tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 select-none ${mapStyle === style.id
-              ? 'bg-primary text-white shadow-md shadow-primary/20 scale-[1.02]'
+              ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]'
               : 'text-secondary/70 hover:bg-gray-100 hover:text-secondary active:scale-95'
               }`}
           >

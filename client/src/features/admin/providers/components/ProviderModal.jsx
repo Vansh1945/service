@@ -34,7 +34,7 @@ const InfoRow = ({ label, value, mono = false }) => (
   </div>
 );
 
-const SectionCard = ({ title, icon: Icon, iconColor = 'text-primary', bgColor = 'bg-white', children }) => (
+const SectionCard = ({ title, icon: Icon, iconColor = 'text-primary', bgColor = 'bg-surface', children }) => (
   <div className={`${bgColor} rounded-xl border border-neutral-200/80 shadow-2xs overflow-hidden transition-all`}>
     <div className="flex items-center gap-2 px-4 py-3 bg-neutral-50/60 border-b border-neutral-100">
       {Icon && <Icon className={`w-4 h-4 ${iconColor}`} size={16} />}
@@ -45,7 +45,7 @@ const SectionCard = ({ title, icon: Icon, iconColor = 'text-primary', bgColor = 
 );
 
 const StatPill = ({ label, value }) => (
-  <div className="flex flex-col items-center justify-center rounded-xl p-3.5 bg-white border border-neutral-200/80 shadow-2xs transition-all">
+  <div className="flex flex-col items-center justify-center rounded-xl p-3.5 bg-surface border border-neutral-200/80 shadow-2xs transition-all">
     <span className="text-xl font-bold text-neutral-800 leading-tight">{value}</span>
     <span className="text-[10px] font-medium text-neutral-400 uppercase tracking-wider mt-1 text-center">{label}</span>
   </div>
@@ -199,7 +199,7 @@ const ProviderModal = ({
       />
 
       {/* Modal Panel */}
-      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-neutral-200/80 animate-scale-up">
+      <div className="relative bg-surface rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-neutral-200/80 animate-scale-up">
         {/* Header */}
         <div className="bg-neutral-50/80 p-5 sm:p-6 relative border-b border-neutral-200/70">
           <button
@@ -217,7 +217,7 @@ const ProviderModal = ({
                   src={provider.profilePicUrl || '/default-avatar.png'}
                   alt={provider.name || "Provider profile photo"}
                   onError={(e) => { e.target.src = '/default-avatar.png'; }}
-                  className="w-14 h-14 rounded-full object-cover border border-neutral-200 bg-white shadow-2xs shrink-0"
+                  className="w-14 h-14 rounded-full object-cover border border-neutral-200 bg-surface shadow-2xs shrink-0"
                 />
               </div>
               <div>
@@ -383,9 +383,9 @@ const ProviderModal = ({
               <InfoRow label="Service Area" value={provider.serviceArea} />
               <div>
                 <span className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider block mb-1.5">KYC Status</span>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${provider.kycStatus === 'approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                  provider.kycStatus === 'pending' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-                    'bg-rose-50 text-rose-700 border border-rose-200'
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${provider.kycStatus === 'approved' ? 'bg-success-light text-success border border-emerald-200' :
+                  provider.kycStatus === 'pending' ? 'bg-warning-light text-warning border border-amber-200' :
+                    'bg-danger-light text-danger border border-rose-200'
                   }`}>
                   {provider.kycStatus?.charAt(0).toUpperCase() + provider.kycStatus?.slice(1) || 'N/A'}
                 </span>
@@ -395,7 +395,7 @@ const ProviderModal = ({
               </div>
               <div>
                 <span className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider block mb-1.5">Test Status</span>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${provider.testPassed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${provider.testPassed ? 'bg-success-light text-success border border-emerald-200' : 'bg-neutral-100 text-neutral-600 border border-neutral-200'
                   }`}>
                   {provider.testPassed ? '✓ Passed' : 'Not Passed'}
                 </span>
@@ -470,7 +470,7 @@ const ProviderModal = ({
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
                           <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            doc.url ? 'bg-teal-50 text-teal-700 border border-teal-200/60' : 'bg-neutral-100 text-neutral-400'
+                            doc.url ? 'bg-primary/10 text-primary border border-teal-200/60' : 'bg-neutral-100 text-neutral-400'
                           }`}>
                             <doc.icon size={14} />
                           </div>
@@ -482,7 +482,7 @@ const ProviderModal = ({
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                             doc.url
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              ? 'bg-success-light text-success border border-emerald-200'
                               : 'bg-neutral-100 text-neutral-500 border border-neutral-200'
                           }`}
                         >
@@ -501,7 +501,7 @@ const ProviderModal = ({
                             <button
                               type="button"
                               onClick={() => setPreviewDoc(doc)}
-                              className="px-2.5 py-1.5 bg-white text-neutral-800 text-xs font-semibold rounded-lg shadow hover:bg-neutral-100 transition-colors flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 bg-surface text-neutral-800 text-xs font-semibold rounded-lg shadow hover:bg-neutral-100 transition-colors flex items-center gap-1 cursor-pointer"
                             >
                               <Eye size={12} />
                               Preview
@@ -549,10 +549,10 @@ const ProviderModal = ({
                 <div className="sm:col-span-2 flex items-center justify-between pt-2 border-t border-neutral-100">
                   <span className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">Verification Status</span>
                   <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${bd.bankVerificationStatus === 'verified'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      ? 'bg-success-light text-success border border-emerald-200'
                       : bd.bankVerificationStatus === 'rejected'
-                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-danger-light text-danger border border-rose-200'
+                        : 'bg-warning-light text-warning border border-amber-200'
                     }`}>
                     {bd.bankVerificationStatus === 'verified'
                       ? '✓ Verified & Active'
@@ -616,7 +616,7 @@ const ProviderModal = ({
                       <button
                         type="button"
                         onClick={() => setPreviewDoc({ title: 'Bank Passbook / Cheque Document', url: bd.passbookImage })}
-                        className="px-2.5 py-1.5 bg-white text-neutral-800 text-xs font-semibold rounded-lg shadow hover:bg-neutral-100 transition-colors flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 bg-surface text-neutral-800 text-xs font-semibold rounded-lg shadow hover:bg-neutral-100 transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <Eye size={12} />
                         Preview
@@ -703,7 +703,7 @@ const ProviderModal = ({
                 {provider.digitalSignature?.signatureUrl && (
                   <div className="flex items-center gap-2">
                     <span>Signature:</span>
-                    <img src={provider.digitalSignature.signatureUrl} alt="Signature" className="h-6 object-contain bg-white border rounded" />
+                    <img src={provider.digitalSignature.signatureUrl} alt="Signature" className="h-6 object-contain bg-surface border rounded" />
                   </div>
                 )}
               </div>
@@ -756,7 +756,7 @@ const ProviderModal = ({
         <div className="flex-shrink-0 px-6 py-3.5 border-t border-neutral-200/80 bg-neutral-50/50 flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 rounded-xl hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer"
+            className="px-5 py-2 text-xs font-semibold text-neutral-700 bg-surface border border-neutral-300 rounded-xl hover:bg-neutral-100 transition-colors shadow-2xs cursor-pointer"
           >
             Close
           </button>
@@ -769,7 +769,7 @@ const ProviderModal = ({
             onClick={() => setPreviewDoc(null)}
           >
             <div
-              className="relative max-w-4xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-neutral-700"
+              className="relative max-w-4xl max-h-[90vh] bg-surface rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-neutral-700"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-5 py-3.5 bg-neutral-900 text-white border-b border-neutral-800">

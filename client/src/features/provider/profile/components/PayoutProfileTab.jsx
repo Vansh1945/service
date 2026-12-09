@@ -487,7 +487,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
         <div className="space-y-6 font-inter">
 
             {/* 1. SECTION 1: PAYOUT STATUS */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-surface rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                     <div>
                         <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2 font-poppins">
@@ -549,7 +549,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Bank Account Card */}
-                    <div className={`relative bg-white rounded-2xl p-6 border transition-all ${defaultMethodClean === 'bank_account' && hasBank
+                    <div className={`relative bg-surface rounded-2xl p-6 border transition-all ${defaultMethodClean === 'bank_account' && hasBank
                         ? 'border-primary shadow-md ring-2 ring-primary/10'
                         : 'border-slate-200/80 hover:border-slate-300 shadow-sm'
                         }`}>
@@ -605,7 +605,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                                 <p className="text-xs text-slate-500 mb-3">No Bank Account linked yet.</p>
                                 <button
                                     onClick={() => handleOpenModal('bank_account')}
-                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-all shadow-sm cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm cursor-pointer"
                                 >
                                     <PlusCircle className="w-4 h-4" /> Add Bank Account
                                 </button>
@@ -626,7 +626,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                                             <span className="text-xs font-bold text-rose-700">Remove?</span>
                                             <button
                                                 onClick={() => setConfirmDeleteType(null)}
-                                                className="px-2 py-1 text-xs font-semibold text-slate-600 bg-white rounded border border-slate-200 hover:bg-slate-50 transition-colors"
+                                                className="px-2 py-1 text-xs font-semibold text-slate-600 bg-surface rounded border border-slate-200 hover:bg-slate-50 transition-colors"
                                             >
                                                 Cancel
                                             </button>
@@ -664,7 +664,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                     </div>
 
                     {/* UPI VPA Card */}
-                    <div className={`relative bg-white rounded-2xl p-6 border transition-all ${(defaultMethodClean === 'vpa' || defaultMethodClean === 'upi') && hasUpi
+                    <div className={`relative bg-surface rounded-2xl p-6 border transition-all ${(defaultMethodClean === 'vpa' || defaultMethodClean === 'upi') && hasUpi
                         ? 'border-primary shadow-md ring-2 ring-primary/10'
                         : 'border-slate-200/80 hover:border-slate-300 shadow-sm'
                         }`}>
@@ -680,7 +680,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                             </div>
 
                             {(defaultMethodClean === 'vpa' || defaultMethodClean === 'upi') && hasUpi && (
-                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-success-light text-success border border-emerald-200 flex items-center gap-1">
                                     <Check className="w-3 h-3" /> Preferred
                                 </span>
                             )}
@@ -731,7 +731,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                                             <span className="text-xs font-bold text-rose-700">Remove?</span>
                                             <button
                                                 onClick={() => setConfirmDeleteType(null)}
-                                                className="px-2 py-1 text-xs font-semibold text-slate-600 bg-white rounded border border-slate-200 hover:bg-slate-50 transition-colors"
+                                                className="px-2 py-1 text-xs font-semibold text-slate-600 bg-surface rounded border border-slate-200 hover:bg-slate-50 transition-colors"
                                             >
                                                 Cancel
                                             </button>
@@ -771,7 +771,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
             </div>
 
             {/* 4. SECTION 4: WITHDRAWAL REQUEST FORM */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-surface rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 font-poppins">
                         <Send className="w-4.5 h-4.5 text-primary" /> Withdraw Money
@@ -834,7 +834,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                         <button
                             type="submit"
                             disabled={withdrawing || isWithdrawalDisabled}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md cursor-pointer"
+                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md cursor-pointer"
                         >
                             {withdrawing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                             Submit Withdrawal Request
@@ -844,7 +844,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
             </div>
 
             {/* 5. SECTION 5: WITHDRAWAL HISTORY */}
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
                 <div className="flex items-center justify-between border-b pb-3 border-slate-100">
                     <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 font-poppins">
                         <DollarSign className="w-4 h-4 text-primary" /> Withdrawal History
@@ -903,7 +903,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
 
             {/* 7. SECTION 7: RECENT NOTIFICATIONS */}
             {notifications.length > 0 && (
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3 font-inter">
+                <div className="bg-surface rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3 font-inter">
                     <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b pb-2 border-slate-100 flex items-center gap-2 font-poppins">
                         <Bell className="w-4 h-4 text-primary" /> Recent Payout Notifications
                     </h3>
@@ -925,7 +925,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
             {/* WITHDRAWAL DETAIL MODAL */}
             {selectedWithdrawalDetail && (
                 <div className="fixed inset-0 z-50 bg-black/25 flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-4 sm:p-6 shadow-xl border border-slate-100 space-y-4 font-inter">
+                    <div className="bg-surface rounded-2xl max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-4 sm:p-6 shadow-xl border border-slate-100 space-y-4 font-inter">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-poppins">
                                 <DollarSign className="w-5 h-5 text-primary" /> Withdrawal Details
@@ -982,7 +982,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
             {/* MODAL FOR ADD / EDIT ACCOUNT */}
             {modal.isOpen && (
                 <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[calc(100dvh-2rem)] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-150 font-inter">
+                    <div className="bg-surface rounded-2xl max-w-2xl w-full max-h-[calc(100dvh-2rem)] flex flex-col shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-150 font-inter">
                         <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-6 pb-3 flex-shrink-0">
                             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2 font-poppins">
                                 {modal.type === 'bank_account' ? <CreditCard className="w-5 h-5 text-primary" /> : <QrCode className="w-5 h-5 text-emerald-600" />}
@@ -1015,7 +1015,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                                             {(passbookPreview || bankDetails.passbookImage) ? (
                                                 <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                                                     <div className="flex items-center gap-3 min-w-0">
-                                                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-white border flex items-center justify-center relative flex-shrink-0">
+                                                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-surface border flex items-center justify-center relative flex-shrink-0">
                                                             {(passbookPreview ? passbookFile?.type === 'application/pdf' : bankDetails.passbookImage?.toLowerCase().endsWith('.pdf')) ? (
                                                                 <div className="flex flex-col items-center justify-center text-center">
                                                                     <span className="text-[10px] font-black text-rose-500">PDF</span>
@@ -1126,7 +1126,7 @@ const PayoutProfileTab = ({ showToast, profileData }) => {
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold bg-primary text-white hover:bg-primary/90 transition-all shadow-sm cursor-pointer"
+                                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-sm cursor-pointer"
                                 >
                                     {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                                     Save Payout Details

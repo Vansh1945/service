@@ -144,11 +144,11 @@ const ProviderProfile = () => {
   const getKycBadge = (status) => {
     switch (status) {
       case 'approved':
-        return { label: 'Verified', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: 'text-emerald-700' };
+        return { label: 'Verified', bg: 'bg-success-light text-success border-emerald-200', text: 'text-emerald-700' };
       case 'rejected':
-        return { label: 'Rejected', bg: 'bg-rose-50 text-rose-700 border-rose-200', text: 'text-rose-700' };
+        return { label: 'Rejected', bg: 'bg-danger-light text-danger border-rose-200', text: 'text-rose-700' };
       case 'pending':
-        return { label: 'Under Review', bg: 'bg-amber-50 text-amber-700 border-amber-200', text: 'text-amber-700' };
+        return { label: 'Under Review', bg: 'bg-warning-light text-warning border-amber-200', text: 'text-amber-700' };
       default:
         return { label: 'Not Submitted', bg: 'bg-neutral-100 text-neutral-600 border-neutral-200', text: 'text-neutral-600' };
     }
@@ -417,7 +417,7 @@ const ProviderProfile = () => {
 
             {/* Desktop Sidebar Layout */}
             <div className="hidden xl:block space-y-4">
-              <div className="bg-white rounded-2xl border border-neutral-100 p-2 shadow-sm">
+              <div className="bg-surface rounded-2xl border border-neutral-100 p-2 shadow-sm">
                 {navigationItems.map((item) => (
                   <button
                     key={item.id}
@@ -450,7 +450,7 @@ const ProviderProfile = () => {
               </div>
 
               {/* Compact Quick Stats */}
-              <div className="bg-white border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
+              <div className="bg-surface border border-neutral-100 rounded-2xl p-4 shadow-sm space-y-3">
                 <h4 className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Quick Stats</h4>
                 <div className="space-y-2 text-xs font-bold text-secondary">
                   <div className="flex justify-between items-center">
@@ -480,7 +480,7 @@ const ProviderProfile = () => {
               {activeTab === 'profile' && (
                 <>
                   {/* Compact Profile Header Card */}
-                  <div className="bg-white rounded-2xl border border-neutral-100 shadow-sm overflow-hidden text-left">
+                  <div className="bg-surface rounded-2xl border border-neutral-100 shadow-sm overflow-hidden text-left">
                     <div className="h-10 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent" />
                     <div className="px-4 pb-4 -mt-5 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
@@ -490,7 +490,7 @@ const ProviderProfile = () => {
                             alt="Profile"
                             className="w-14 h-14 rounded-xl border-2 border-white object-cover shadow-sm bg-neutral-50"
                           />
-                          <label className="absolute -bottom-1 -right-1 bg-primary text-white rounded-full p-1 cursor-pointer shadow hover:bg-primary/95 transition-colors">
+                          <label className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground rounded-full p-1 cursor-pointer shadow hover:bg-primary/95 transition-colors">
                             <Camera className="w-3 h-3" />
                             <input type="file" onChange={(e) => handleFileChange(e, 'profilePic')} accept="image/*" className="hidden" />
                           </label>
@@ -501,13 +501,13 @@ const ProviderProfile = () => {
                             <div className="flex gap-1 flex-wrap">
                               {profileData.isActive && <span className="inline-flex items-center text-[9px] font-black bg-success/15 text-emerald-700 px-1.5 py-0.5 rounded select-none">Active</span>}
                               {profileData.approved && <span className="inline-flex items-center text-[9px] font-black bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded select-none">Approved</span>}
-                              {profileData.kycStatus === 'approved' && <span className="inline-flex items-center text-[9px] font-black bg-teal-50 text-teal-700 px-1.5 py-0.5 rounded select-none">KYC Verified</span>}
+                              {profileData.kycStatus === 'approved' && <span className="inline-flex items-center text-[9px] font-black bg-primary/10 text-primary px-1.5 py-0.5 rounded select-none">KYC Verified</span>}
                             </div>
                           </div>
                           <p className="text-[10px] text-neutral-400 font-bold mt-0.5 truncate">{profileData.email}</p>
                           <p className="text-[10px] text-neutral-400 font-bold mt-0.5">{profileData.phone || 'Add phone number'}</p>
                           {fileUploads.profilePic && (
-                            <button onClick={() => updateProfile('profilePic')} className="mt-1 text-[9px] bg-primary text-white px-2 py-0.5 rounded font-black hover:opacity-90 transition-opacity">
+                            <button onClick={() => updateProfile('profilePic')} className="mt-1 text-[9px] bg-primary text-primary-foreground px-2 py-0.5 rounded font-black hover:opacity-90 transition-opacity">
                               Upload Pic
                             </button>
                           )}
@@ -525,7 +525,7 @@ const ProviderProfile = () => {
                           if (action.action) action.action();
                           else { setActiveTab(action.id); setEditMode({ basic: false, professional: false, address: false, bank: false }); }
                         }}
-                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-white border border-neutral-100 shadow-sm hover:bg-neutral-50 transition-colors"
+                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-2xl bg-surface border border-neutral-100 shadow-sm hover:bg-neutral-50 transition-colors"
                       >
                         <div className={`p-2.5 rounded-xl ${action.color}`}>
                           {action.icon}
@@ -617,7 +617,7 @@ const ProviderProfile = () => {
       {/* Document Modal */}
       {documentModal.isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+          <div className="bg-surface rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h3 className="font-semibold text-secondary capitalize">{documentModal.type} Document</h3>
               <button onClick={() => setDocumentModal({ isOpen: false, type: null, url: null })}
@@ -635,9 +635,9 @@ const ProviderProfile = () => {
                 <div className="flex-1 flex flex-col">
                   <iframe src={documentModal.url} className="w-full flex-1 border-0" style={{ minHeight: '60vh' }} title="Document Viewer"
                     onError={() => showToast('Failed to load document', 'error')} />
-                  <div className="p-4 bg-white border-t border-gray-100 flex justify-center gap-3">
+                  <div className="p-4 bg-surface border-t border-gray-100 flex justify-center gap-3">
                     <a href={documentModal.url} target="_blank" rel="noopener noreferrer"
-                      className="px-6 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:opacity-90 flex items-center gap-2 shadow-sm transition-all">
+                      className="px-6 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-xl hover:opacity-90 flex items-center gap-2 shadow-sm transition-all">
                       <Eye className="w-4 h-4" /> Open Full Screen
                     </a>
                   </div>
@@ -651,7 +651,7 @@ const ProviderProfile = () => {
       {/* Delete Modal */}
       {deleteModal.isOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+          <div className="bg-surface rounded-2xl shadow-xl max-w-md w-full p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                 <AlertCircle className="w-5 h-5 text-red-600" />

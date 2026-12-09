@@ -65,7 +65,7 @@ const CashPaymentsPage = () => {
     <div className="space-y-6">
 
       {/* Header Banner */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center">
             <span className="p-2 bg-amber-50 text-amber-600 rounded-xl mr-3">
@@ -86,7 +86,7 @@ const CashPaymentsPage = () => {
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
+      <div className="bg-surface p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
         <div className="p-4 bg-amber-50/80 rounded-xl border border-amber-200/60 text-xs text-amber-900 flex items-start">
           <FiAlertTriangle className="w-5 h-5 mr-2.5 flex-shrink-0 mt-0.5 text-amber-600" />
           <div>
@@ -123,7 +123,7 @@ const CashPaymentsPage = () => {
       </div>
 
       {/* 17-Column Main Cash Collection Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={17} standalone />
         ) : error ? (
@@ -234,12 +234,12 @@ const CashPaymentsPage = () => {
                               <FiCheckCircle className="mr-1" /> QR VERIFIED
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-extrabold border border-emerald-200">
+                            <span className="inline-flex items-center px-2 py-0.5 bg-success-light text-success rounded-full text-[10px] font-extrabold border border-emerald-200">
                               <FiCheckCircle className="mr-1" /> CASH VERIFIED
                             </span>
                           )
                         ) : (
-                          <span className="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-extrabold border border-amber-200">
+                          <span className="inline-flex items-center px-2 py-0.5 bg-warning-light text-warning rounded-full text-[10px] font-extrabold border border-amber-200">
                             <FiClock className="mr-1" /> PENDING VERIFY
                           </span>
                         )}

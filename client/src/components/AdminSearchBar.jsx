@@ -568,7 +568,7 @@ const AdminSearchBar = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
           autoFocus={autoFocus}
-          className="w-full pl-10 pr-10 py-2 md:py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50 focus:bg-white text-secondary placeholder-gray-400 text-xs transition-all disabled:opacity-50 font-inter shadow-sm"
+          className="w-full pl-10 pr-10 py-2 md:py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary bg-gray-50 focus:bg-surface text-secondary placeholder-gray-400 text-xs transition-all disabled:opacity-50 font-inter shadow-sm"
           {...restProps}
         />
         {query && (
@@ -586,7 +586,7 @@ const AdminSearchBar = ({
 
       {/* Suggestion & Global Cross-Module Results Dropdown */}
       {isGlobal && isOpen && (
-        <div className="absolute left-0 right-0 mt-2 bg-white border border-gray-200 rounded-2xl shadow-2xl z-[999] overflow-hidden max-h-[460px] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150 divide-y divide-gray-100">
+        <div className="absolute left-0 right-0 mt-2 bg-surface border border-gray-200 rounded-2xl shadow-2xl z-[999] overflow-hidden max-h-[460px] overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-150 divide-y divide-gray-100">
           {/* Loading state indicator */}
           {loading && (
             <div className="p-3 bg-teal-50/50 flex items-center justify-center gap-2 text-xs font-semibold text-primary">

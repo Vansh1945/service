@@ -78,14 +78,14 @@ const FavoriteProviders = ({ profile, fetchProfile, onBack }) => {
             {renderBackHeader('Favorite Providers')}
 
             {favorites.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-neutral-100 p-10 text-center shadow-sm">
+                <div className="bg-surface rounded-2xl border border-neutral-100 p-10 text-center shadow-sm">
                     <Heart className="w-8 h-8 text-neutral-300 mx-auto mb-2" />
                     <p className="text-xs font-bold text-neutral-400">No favorites saved yet</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {favorites.map((fp) => (
-                        <div key={fp.providerId} className="bg-white rounded-2xl border border-neutral-100 p-4 flex flex-col justify-between shadow-sm text-left hover:border-neutral-200 transition-all">
+                        <div key={fp.providerId} className="bg-surface rounded-2xl border border-neutral-100 p-4 flex flex-col justify-between shadow-sm text-left hover:border-neutral-200 transition-all">
                             <div className="flex gap-3 items-start">
                                 <img
                                     src={fp.profilePicUrl || `https://ui-avatars.com/api/?name=${fp.providerName}&background=0D9488&color=fff`}
@@ -136,7 +136,7 @@ const FavoriteProviders = ({ profile, fetchProfile, onBack }) => {
                                         <button
                                             onClick={() => handleBookAgainFavorite(fp)}
                                             disabled={loading}
-                                            className="flex-1 py-1.5 text-[10px] font-bold text-white bg-primary rounded-lg transition-all active:scale-95 shadow-sm disabled:opacity-50"
+                                            className="flex-1 py-1.5 text-[10px] font-bold text-primary-foreground bg-primary rounded-lg transition-all active:scale-95 shadow-sm disabled:opacity-50"
                                         >
                                             Book Again
                                         </button>
