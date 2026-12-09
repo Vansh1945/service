@@ -133,6 +133,7 @@ npm run dev
 - **Admin ID (Email):** `admin@rajelectrical.com`
 - **Admin Password:** `Admin@123456`
 
+
 ## 🔮 Future Improvements
 - **Automated Deployments:** Implement GitHub Actions to deploy to Vercel (Frontend) and Render/AWS (Backend) automatically.
 - **Dockerization:** Add Dockerfiles and `docker-compose.yml` to spin up the entire stack with a single command.
