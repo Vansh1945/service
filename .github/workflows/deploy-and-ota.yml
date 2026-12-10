@@ -62,6 +62,7 @@ jobs:
         run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
 
       - name: Build & Publish Customer OTA Bundle
+        if: ${{ secrets.OTA_DEPLOY_TOKEN != '' && secrets.VITE_BACKEND_URL != '' }}
         working-directory: client
         env:
           VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
@@ -73,6 +74,7 @@ jobs:
         run: node scripts/build-ota-bundle.mjs customer publish
 
       - name: Build & Publish Provider OTA Bundle
+        if: ${{ secrets.OTA_DEPLOY_TOKEN != '' && secrets.VITE_BACKEND_URL != '' }}
         working-directory: client
         env:
           VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
