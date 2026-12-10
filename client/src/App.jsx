@@ -6,26 +6,46 @@ import { useAuth } from "./context/auth";
 import AppInstall from "./components/AppInstall";
 import { FALLBACK_ASSETS } from "./config/constants";
 import { trackPageView } from "../firebase";
+import { isWebTarget, isCustomerTarget, isProviderTarget, isNativePlatform, APP_TARGET } from "./config/appTarget";
+import { useNativeAppLifecycle } from "./platform/lifecycle";
 
 // Components
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-import { SocketProvider } from "./socket/SocketContext";
+import AppUpdatePrompt from "./components/AppUpdatePrompt";
+import MaintenanceScreen from "./components/MaintenanceScreen";
+import { SocketProvider, useSocket } from "./socket/SocketContext";
+import { resolveBrandingForTarget } from "./utils/remoteConfigCache";
+import { initOtaLifecycleListeners, checkAndProcessOtaUpdate } from "./services/otaUpdateService";
 
-// Public Pages (Optimized: Lazy loaded with retry)
-const Home = lazyWithRetry(() => import("./features/shared/static/Home"));
+const EmptyTargetRoute = () => null;
+const appBuildTarget = import.meta.env.VITE_APP_TARGET || 'web';
+
+// Public Pages (Optimized: Lazy loaded with retry, tree-shaken per build target)
+const Home = appBuildTarget !== 'provider'
+  ? lazyWithRetry(() => import("./features/shared/static/Home"))
+  : EmptyTargetRoute;
 const AboutPage = lazyWithRetry(() => import("./features/shared/static/About"));
-const ServicesPage = lazyWithRetry(() => import("./features/shared/static/Service"));
+const ServicesPage = appBuildTarget !== 'provider'
+  ? lazyWithRetry(() => import("./features/shared/static/Service"))
+  : EmptyTargetRoute;
 const CareersPage = lazyWithRetry(() => import("./features/shared/static/Careers"));
 const ContactPage = lazyWithRetry(() => import("./features/shared/static/Contact"));
 const LoginPage = lazyWithRetry(() => import("./features/shared/auth/Login"));
 const ForgotPassword = lazyWithRetry(() => import("./features/shared/auth/ForgetPassword"));
-const CustomerRegistration = lazyWithRetry(() => import("./features/customer/profile/Customer-Register"));
-const ProviderRegistration = lazyWithRetry(() => import("./features/provider/profile/Provider-Register"));
+const CustomerRegistration = (appBuildTarget === 'web' || appBuildTarget === 'customer')
+  ? lazyWithRetry(() => import("./features/customer/profile/Customer-Register"))
+  : EmptyTargetRoute;
+const ProviderRegistration = (appBuildTarget === 'web' || appBuildTarget === 'provider')
+  ? lazyWithRetry(() => import("./features/provider/profile/Provider-Register"))
+  : EmptyTargetRoute;
 const Unauthorized = lazyWithRetry(() => import("./features/shared/auth/Unauthorized"));
 const TermsAndConditions = lazyWithRetry(() => import("./features/shared/static/TermsAndConditions"));
 const PrivacyPolicy = lazyWithRetry(() => import("./features/shared/static/PrivacyPolicy"));
 const NotFound = lazyWithRetry(() => import("./features/shared/static/NotFound"));
+const DownloadAppPage = appBuildTarget === 'web'
+  ? lazyWithRetry(() => import("./features/shared/static/DownloadApp"))
+  : EmptyTargetRoute;
 
 import LoadingSpinner from "./components/ui/Loader";
 import { TopProgressBar } from "./components/ui/Processing";
@@ -52,9 +72,15 @@ function lazyWithRetry(importFn, key = 'chunk_reload') {
   });
 }
 
-const AdminRoutes = lazyWithRetry(() => import("./routes/AdminRoutes"));
-const CustomerRoutes = lazyWithRetry(() => import("./routes/CustomerRoutes"));
-const ProviderRoutes = lazyWithRetry(() => import("./routes/ProviderRoutes"));
+const AdminRoutes = appBuildTarget === 'web'
+  ? lazyWithRetry(() => import("./routes/AdminRoutes"))
+  : EmptyTargetRoute;
+const CustomerRoutes = (appBuildTarget === 'web' || appBuildTarget === 'customer')
+  ? lazyWithRetry(() => import("./routes/CustomerRoutes"))
+  : EmptyTargetRoute;
+const ProviderRoutes = (appBuildTarget === 'web' || appBuildTarget === 'provider')
+  ? lazyWithRetry(() => import("./routes/ProviderRoutes"))
+  : EmptyTargetRoute;
 
 
 import {
@@ -191,6 +217,49 @@ const generateManifestUrl = (role, data) => {
   return `${apiBase}/system-setting/settings/branding/${role}/manifest?v=${version}&origin=${encodeURIComponent(window.location.origin)}`;
 };
 
+/**
+ * Subscribes to singleton Socket.IO config/branding/release events and reconnect/resume syncs
+ * to apply remote configuration updates in-place without reloading or interrupting active flows.
+ */
+const RemoteConfigRealtimeSync = ({ refreshRemoteConfig }) => {
+  const { subscribeEvent, onSyncRequired } = useSocket() || {};
+
+  useEffect(() => {
+    if (!subscribeEvent) return;
+    const handleEvent = (payload) => {
+      const eventTarget = payload?.target || 'all';
+      if (eventTarget === 'all' || eventTarget === APP_TARGET) {
+        refreshRemoteConfig?.(APP_TARGET);
+      }
+    };
+
+    const unsubConfig = subscribeEvent('config.updated', handleEvent);
+    const unsubBranding = subscribeEvent('branding.updated', handleEvent);
+    const unsubRelease = subscribeEvent('release.published', handleEvent);
+    const unsubOta = subscribeEvent('ota.published', (payload) => {
+      const eventTarget = payload?.target || 'all';
+      if (eventTarget === 'all' || eventTarget === APP_TARGET) {
+        checkAndProcessOtaUpdate('socket');
+      }
+    });
+    const unsubSync = onSyncRequired ? onSyncRequired(() => refreshRemoteConfig?.(APP_TARGET)) : () => {};
+
+    return () => {
+      unsubConfig?.();
+      unsubBranding?.();
+      unsubRelease?.();
+      unsubOta?.();
+      unsubSync?.();
+    };
+  }, [subscribeEvent, onSyncRequired, refreshRemoteConfig]);
+
+  useEffect(() => {
+    return initOtaLifecycleListeners();
+  }, []);
+
+  return null;
+};
+
 const App = () => {
   const loc = useLocation();
   const [showUpdatePrompt, setShowUpdatePrompt] = useState(false);
@@ -274,10 +343,21 @@ const App = () => {
     isAdmin,
     setIntendedRoute,
     resetDeepLink,
+    refreshUser,
     user,
     systemSettings: globalSettings,
+    remoteConfig,
+    refreshRemoteConfig,
     activeBranding
   } = useAuth();
+
+  useNativeAppLifecycle({
+    isAuthenticated,
+    userRole,
+    refreshUser,
+    setIsDeepLink,
+    setIntendedRoute,
+  });
 
   const [showSplash, setShowSplash] = useState(() => {
     const isStandalone = typeof window !== 'undefined' && (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone);
@@ -511,6 +591,43 @@ const App = () => {
     }
   }, [loc.pathname, loc.state, resetDeepLink]);
 
+  const maintenanceTarget = isCustomerTarget
+    ? 'customer'
+    : isProviderTarget
+      ? 'provider'
+      : loc.pathname.startsWith('/customer')
+        ? 'customerWeb'
+        : loc.pathname.startsWith('/provider')
+          ? 'providerWeb'
+          : 'web';
+
+  const isTargetMaintActive = (() => {
+    const m = remoteConfig?.maintenanceMode?.[maintenanceTarget];
+    if (!m || !m.enabled) return false;
+    const nowMs = Date.now();
+    if (m.scheduledStart) {
+      const s = new Date(m.scheduledStart).getTime();
+      if (!Number.isNaN(s) && nowMs < s) return false;
+    }
+    if (m.autoExpire !== false && m.expectedEnd) {
+      const e = new Date(m.expectedEnd).getTime();
+      if (!Number.isNaN(e) && nowMs >= e) return false;
+    }
+    return true;
+  })();
+
+  const isMaintenanceBlocked = Boolean(
+    isTargetMaintActive &&
+    !isAdmin &&
+    userRole !== 'admin' &&
+    !loc.pathname.startsWith('/admin') &&
+    loc.pathname !== '/login' &&
+    !loc.pathname.toLowerCase().includes('payment') &&
+    !loc.pathname.toLowerCase().includes('checkout')
+  );
+
+  const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
+
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <TopProgressBar />
@@ -538,44 +655,73 @@ const App = () => {
         </div>
       )}
 
-      {/* Hide Navbar on deep link if authenticated as per requirements */}
-      {(!isDashboardRoute && !(isDeepLink && isAuthenticated)) && <Navbar />}
+      {/* Hide Navbar on deep link or maintenance screen */}
+      {(!isMaintenanceBlocked && !isDashboardRoute && !(isDeepLink && isAuthenticated)) && <Navbar />}
 
       <SocketProvider>
+        <RemoteConfigRealtimeSync refreshRemoteConfig={refreshRemoteConfig} />
+        <AppUpdatePrompt />
+        {isMaintenanceBlocked ? (
+          <MaintenanceScreen
+            target={maintenanceTarget}
+            maintenance={remoteConfig?.maintenanceMode}
+            globalMessage={remoteConfig?.maintenanceMode?.globalMessage}
+            supportContact={remoteConfig?.maintenanceMode?.supportContact}
+            brandName={resolvedBrand.appName}
+            logo={resolvedBrand.headerLogo}
+            onRetry={() => refreshRemoteConfig?.(APP_TARGET)}
+          />
+        ) : (
         <Routes>
           {/* Public routes */}
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={isProviderTarget ? <LoginPage /> : <Home />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/services" element={<ServicesPage />} />
+          {!isProviderTarget && <Route path="/services" element={<ServicesPage />} />}
           <Route path="/careers" element={<CareersPage />} />
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/register" element={<CustomerRegistration />} />
-          <Route path="/register-provider" element={<ProviderRegistration />} />
+          {(isWebTarget || isCustomerTarget) && (
+            <Route path="/register" element={<CustomerRegistration />} />
+          )}
+          {(isWebTarget || isProviderTarget) && (
+            <Route path="/register-provider" element={<ProviderRegistration />} />
+          )}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
-          {/*Protected admin routes */}
+          {isWebTarget && (
+            <>
+              <Route path="/download-app" element={<DownloadAppPage />} />
+              <Route path="/apps" element={<DownloadAppPage />} />
+              <Route path="/download/apps" element={<DownloadAppPage />} />
+              <Route path="/download/customer" element={<DownloadAppPage defaultApp="customer" />} />
+              <Route path="/download/provider" element={<DownloadAppPage defaultApp="provider" />} />
+            </>
+          )}
 
-          <Route path="admin/*" element={<AdminRoutes />} />
-
+          {/* Protected admin routes (Web only) */}
+          {isWebTarget && <Route path="admin/*" element={<AdminRoutes />} />}
 
           {/* Protected customer routes */}
-          <Route path="customer/*" element={<CustomerRoutes />} />
+          {(isWebTarget || isCustomerTarget) && (
+            <Route path="customer/*" element={<CustomerRoutes />} />
+          )}
 
           {/* Protected provider routes */}
-          <Route path="provider/*" element={<ProviderRoutes />} />
-
+          {(isWebTarget || isProviderTarget) && (
+            <Route path="provider/*" element={<ProviderRoutes />} />
+          )}
 
           {/* 404 Not Found Route - should be last */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        )}
       </SocketProvider>
 
       {/* Show Footer for public routes and customer dashboard */}
-      {(!isDashboardRoute || location.pathname === '/customer/services') && <Footer />}
+      {(!isMaintenanceBlocked && (!isDashboardRoute || location.pathname === '/customer/services')) && <Footer />}
 
       {/* 🔔 Premium Hard Update Reload Prompt Banner Dialog */}
       {showUpdatePrompt && (
@@ -599,7 +745,7 @@ const App = () => {
           </button>
         </div>
       )}
-      <AppInstall />
+      {isWebTarget && !isNativePlatform() && <AppInstall />}
     </Suspense>
   );
 };

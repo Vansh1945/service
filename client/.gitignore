@@ -9,8 +9,22 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-customer
+dist-provider
 dist-ssr
 *.local
+
+# Android signing & Firebase native configs (never commit secrets)
+android/keystore.properties
+android/keystores/
+*.jks
+*.keystore
+android/app/google-services.json
+android/app/src/*/google-services.json
+android/app/src/*/assets/public/
+android/app/src/*/assets/capacitor.config.json
+android/app/build/
+android/.gradle/
 
 # env files
 .env

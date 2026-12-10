@@ -1,0 +1,122 @@
+apply plugin: 'com.android.application'
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.rajelectrical.app"
+    compileSdk rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    flavorDimensions "app"
+    productFlavors {
+        customer {
+            dimension "app"
+            applicationId "com.rajelectrical.customer"
+            versionCode 2
+            versionName "1.0.1"
+            resValue "string", "app_name", "Raj Electrical Services"
+            resValue "string", "title_activity_main", "Raj Electrical Services"
+            resValue "string", "package_name", "com.rajelectrical.customer"
+            resValue "string", "custom_url_scheme", "com.rajelectrical.customer"
+            manifestPlaceholders = [
+                deepLinkHost: "rajelectricalservices.vercel.app",
+                deepLinkPathPrefix: "/app/customer",
+                customScheme: "com.rajelectrical.customer"
+            ]
+        }
+        provider {
+            dimension "app"
+            applicationId "com.rajelectrical.provider"
+            versionCode 2
+            versionName "1.0.1"
+            resValue "string", "app_name", "Raj Electrical Partner"
+            resValue "string", "title_activity_main", "Raj Electrical Partner"
+            resValue "string", "package_name", "com.rajelectrical.provider"
+            resValue "string", "custom_url_scheme", "com.rajelectrical.provider"
+            manifestPlaceholders = [
+                deepLinkHost: "rajelectricalservices.vercel.app",
+                deepLinkPathPrefix: "/app/provider",
+                customScheme: "com.rajelectrical.provider"
+            ]
+        }
+    }
+
+    signingConfigs {
+        customerRelease {
+            def storePath = System.getenv("RAJ_CUSTOMER_KEYSTORE_FILE") ?: System.getenv("RAJ_KEYSTORE_FILE") ?: keystoreProperties.getProperty("customerStoreFile") ?: keystoreProperties.getProperty("storeFile")
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv("RAJ_CUSTOMER_KEYSTORE_PASSWORD") ?: System.getenv("RAJ_KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("customerStorePassword") ?: keystoreProperties.getProperty("storePassword")
+                keyAlias System.getenv("RAJ_CUSTOMER_KEY_ALIAS") ?: System.getenv("RAJ_KEY_ALIAS") ?: keystoreProperties.getProperty("customerKeyAlias") ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword System.getenv("RAJ_CUSTOMER_KEY_PASSWORD") ?: System.getenv("RAJ_KEY_PASSWORD") ?: keystoreProperties.getProperty("customerKeyPassword") ?: keystoreProperties.getProperty("keyPassword")
+            }
+        }
+        providerRelease {
+            def storePath = System.getenv("RAJ_PROVIDER_KEYSTORE_FILE") ?: System.getenv("RAJ_KEYSTORE_FILE") ?: keystoreProperties.getProperty("providerStoreFile") ?: keystoreProperties.getProperty("storeFile")
+            if (storePath) {
+                storeFile file(storePath)
+                storePassword System.getenv("RAJ_PROVIDER_KEYSTORE_PASSWORD") ?: System.getenv("RAJ_KEYSTORE_PASSWORD") ?: keystoreProperties.getProperty("providerStorePassword") ?: keystoreProperties.getProperty("storePassword")
+                keyAlias System.getenv("RAJ_PROVIDER_KEY_ALIAS") ?: System.getenv("RAJ_KEY_ALIAS") ?: keystoreProperties.getProperty("providerKeyAlias") ?: keystoreProperties.getProperty("keyAlias")
+                keyPassword System.getenv("RAJ_PROVIDER_KEY_PASSWORD") ?: System.getenv("RAJ_KEY_PASSWORD") ?: keystoreProperties.getProperty("providerKeyPassword") ?: keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    if (signingConfigs.customerRelease.storeFile != null && signingConfigs.customerRelease.storeFile.exists()) {
+        productFlavors.customer.signingConfig = signingConfigs.customerRelease
+    }
+    if (signingConfigs.providerRelease.storeFile != null && signingConfigs.providerRelease.storeFile.exists()) {
+        productFlavors.provider.signingConfig = signingConfigs.providerRelease
+    }
+}
+
+repositories {
+    flatDir {
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def hasGoogleServices = file('google-services.json').exists() ||
+        file('src/customer/google-services.json').exists() ||
+        file('src/provider/google-services.json').exists()
+    if (hasGoogleServices) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

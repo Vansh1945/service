@@ -50,8 +50,23 @@
       "dest": "https://raj-electrical-services.onrender.com/api/system-setting/settings/branding-logo?role=customer"
     },
     {
+      "src": "/sitemap.xml",
+      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/seo/sitemap.xml"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "https://raj-electrical-services.onrender.com/api/$1"
+    },
+    {
+      "src": "/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|TelegramBot|LinkedInBot|Twitterbot|Slackbot|Discordbot).*"
+        }
+      ],
+      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/seo/render?path=/$1"
     },
     {
       "src": "/(.*)",

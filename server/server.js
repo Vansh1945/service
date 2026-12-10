@@ -182,6 +182,8 @@ app.use(mongoSanitize({ allowDots: true, replaceWith: '_' }));
 // Custom Security Headers Parser
 app.use(parseFraudHeaders);
 
+const CAPACITOR_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+
 // CSRF Defense-in-Depth Origin Validation Middleware for Cookie Auth Endpoints
 app.use((req, res, next) => {
   const isAuthMutation = req.path === '/api/auth/refresh-token' || req.path === '/api/auth/logout';
@@ -195,6 +197,7 @@ app.use((req, res, next) => {
       }
       const normOrigin = origin.trim().replace(/\/$/, "");
       const isAllowed = allowedOrigins.some(allowed => normOrigin.startsWith(allowed)) ||
+        CAPACITOR_ORIGINS.includes(normOrigin) ||
         (isDev && (normOrigin.startsWith('http://localhost:') || normOrigin.startsWith('http://127.0.0.1:')));
 
       if (!isAllowed) {
@@ -220,8 +223,8 @@ const corsOptions = {
     // Normalized origin (no trailing slash)
     const normalizedOrigin = origin ? origin.trim().replace(/\/$/, "") : '';
 
-    // Allow requests with no origin (mobile apps, postman), allowed origins, or localhost in development
-    if (!origin || allowedOrigins.includes(normalizedOrigin) || (isDev && (normalizedOrigin.startsWith('http://localhost:') || normalizedOrigin.startsWith('http://127.0.0.1:')))) {
+    // Allow requests with no origin (mobile apps, postman), Capacitor native origins, allowed origins, or localhost in development
+    if (!origin || CAPACITOR_ORIGINS.includes(normalizedOrigin) || allowedOrigins.includes(normalizedOrigin) || (isDev && (normalizedOrigin.startsWith('http://localhost:') || normalizedOrigin.startsWith('http://127.0.0.1:')))) {
       callback(null, true);
     } else {
       callback(null, false);
@@ -252,6 +255,23 @@ app.use("/uploads", (req, res, next) => {
   next();
 }, express.static("uploads"));
 app.use("/assets", express.static("assets"));
+app.use("/downloads/apk", express.static(path.join(__dirname, "uploads/apk"), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.apk')) {
+      res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+      res.setHeader('Content-Disposition', `attachment; filename="${path.basename(filePath)}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
+  }
+}));
+app.use("/downloads/ota", express.static(path.join(__dirname, "uploads/ota"), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.zip')) {
+      res.setHeader('Content-Type', 'application/zip');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
+  }
+}));
 
 // HTTP Cache-Control Header Middleware for API GET requests
 app.use((req, res, next) => {
@@ -292,12 +312,15 @@ app.use((req, res, next) => {
 const cache = require('./shared/utils/cache');
 
 app.use(async (req, res, next) => {
-  // Always allow health checks, test-routes, static assets, and uploads
+  // Always allow health checks, test-routes, static assets, downloads, and payment webhooks/verification
   if (
     req.path === '/health' ||
     req.path === '/api/test-route' ||
     req.path.startsWith('/uploads') ||
-    req.path.startsWith('/assets')
+    req.path.startsWith('/assets') ||
+    req.path.startsWith('/downloads') ||
+    req.path.includes('/webhook') ||
+    req.path.includes('/payment/verify')
   ) {
     return next();
   }
@@ -339,9 +362,13 @@ app.use(async (req, res, next) => {
       } catch (err) { }
     }
 
-    // CUSTOMER MAINTENANCE
+    const { isTargetInMaintenance } = require('./features/system-setting/remote-config-service');
+    const nowMs = Date.now();
+
+    // CUSTOMER MAINTENANCE (checks authoritative server time + scheduledStart/expectedEnd)
     if (
-      settings.maintenanceMode.customer?.enabled &&
+      isTargetInMaintenance(settings.maintenanceMode, 'customer', nowMs) &&
+      isTargetInMaintenance(settings.maintenanceMode, 'customerWeb', nowMs) &&
       role === 'customer'
     ) {
       return res.status(503).json({
@@ -349,14 +376,15 @@ app.use(async (req, res, next) => {
         maintenance: true,
         role: 'customer',
         message:
-          settings.maintenanceMode.customer.message ||
+          settings.maintenanceMode.customer?.message ||
           settings.maintenanceMode.globalMessage
       });
     }
 
     // PROVIDER MAINTENANCE
     if (
-      settings.maintenanceMode.provider?.enabled &&
+      isTargetInMaintenance(settings.maintenanceMode, 'provider', nowMs) &&
+      isTargetInMaintenance(settings.maintenanceMode, 'providerWeb', nowMs) &&
       role === 'provider'
     ) {
       return res.status(503).json({
@@ -364,7 +392,7 @@ app.use(async (req, res, next) => {
         maintenance: true,
         role: 'provider',
         message:
-          settings.maintenanceMode.provider.message ||
+          settings.maintenanceMode.provider?.message ||
           settings.maintenanceMode.globalMessage
       });
     }

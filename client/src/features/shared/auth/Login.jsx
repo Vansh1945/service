@@ -21,6 +21,7 @@ import { login, firebaseLogin } from '../../../services/AuthService';
 import { signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../../../../firebase";
 import Processing from '../../../components/ui/Processing';
+import { isProviderTarget, isRoleAllowedInAppTarget } from '../../../config/appTarget';
 
 // ─── Static sub-components (defined OUTSIDE to avoid remount) ──────────────
 
@@ -122,6 +123,10 @@ const LoginPage = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
+      if (!isRoleAllowedInAppTarget(role)) {
+        navigate('/unauthorized', { replace: true });
+        return;
+      }
       if (role === 'admin' || user?.isAdmin) {
         navigate('/admin/dashboard', { replace: true });
       } else if (role === 'provider') {
@@ -342,8 +347,11 @@ const LoginPage = () => {
                 <div className="text-center pt-2">
                   <p className="text-sm text-gray-500">
                     Don't have an account?{' '}
-                    <Link to="/register" className="text-accent font-semibold hover:underline">
-                      Create an account
+                    <Link
+                      to={isProviderTarget ? "/register-provider" : "/register"}
+                      className="text-accent font-semibold hover:underline"
+                    >
+                      {isProviderTarget ? "Register as Provider" : "Create an account"}
                     </Link>
                   </p>
                 </div>

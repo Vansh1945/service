@@ -3,6 +3,7 @@
   "short_name": "Raj Services",
   "description": "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0D9488",

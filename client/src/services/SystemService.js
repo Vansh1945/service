@@ -142,3 +142,67 @@ export const previewTemplate = (key, data) => {
     return axiosInstance.post(`/templates/${key}/preview`, data, { responseType: 'blob' });
 };
 
+// Centralized Remote Config & Release Management APIs
+export const getPublicRemoteConfig = (target = "web") => {
+    return axiosInstance.get("/system-setting/public-config", {
+        params: { target, _t: Date.now() },
+    });
+};
+
+export const getAdminRemoteConfig = () => {
+    return axiosInstance.get("/system-setting/admin/remote-config", {
+        params: { _t: Date.now() },
+    });
+};
+
+export const updateRemoteConfig = (data) => {
+    return axiosInstance.put("/system-setting/admin/remote-config", data);
+};
+
+export const resetRemoteConfig = (data) => {
+    return axiosInstance.post("/system-setting/admin/remote-config/reset", data);
+};
+
+export const rollbackRemoteConfig = (configVersion, domains = 'all') => {
+    return axiosInstance.post("/system-setting/admin/remote-config/rollback", { configVersion, domains });
+};
+
+export const uploadRemoteConfigAsset = (formData) => {
+    return axiosInstance.post("/system-setting/admin/remote-config/upload-asset", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+};
+
+export const inspectApkRelease = (formData, config = {}) => {
+    return axiosInstance.post("/system-setting/admin/releases/inspect-apk", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        ...config,
+    });
+};
+
+export const uploadApkRelease = (formData, config = {}) => {
+    return axiosInstance.post("/system-setting/admin/releases/upload-apk", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        ...config,
+    });
+};
+
+export const registerApkRelease = (data) => {
+    return axiosInstance.post("/system-setting/admin/releases/register", data);
+};
+
+export const updateReleaseStatus = (target, releaseId, data) => {
+    return axiosInstance.patch(`/system-setting/admin/releases/${target}/${releaseId}/status`, data);
+};
+
+// OTA Live Update Management APIs
+export const publishOtaBundle = (formData) => {
+    return axiosInstance.post("/system-setting/admin/ota/publish", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+    });
+};
+
+export const rollbackOtaBundle = (target, toBundleVersion) => {
+    return axiosInstance.post("/system-setting/admin/ota/rollback", { target, toBundleVersion });
+};
+

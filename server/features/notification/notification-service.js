@@ -97,7 +97,8 @@ const sendPushNotification = async (tokens, payload) => {
                 priority: 'high',
                 notification: {
                     sound: 'default',
-                    priority: 'high'
+                    priority: 'high',
+                    channelId: isBookingAlert ? 'raj_bookings' : 'raj_general'
                 }
             },
             // Web push config with notification options for background display

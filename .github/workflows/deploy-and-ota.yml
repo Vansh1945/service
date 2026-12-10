@@ -1,0 +1,84 @@
+name: Test, Deploy Web & Publish Android OTA Updates
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install & Test Server
+        working-directory: server
+        run: |
+          npm ci
+          npm test
+
+      - name: Install & Build Client Targets (Web, Customer, Provider)
+        working-directory: client
+        env:
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
+          VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
+        run: |
+          npm ci
+          npm run build:web
+          npm run build:customer
+          npm run build:provider
+
+  deploy-web-and-ota:
+    needs: test-and-verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Client Dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Deploy Web to Vercel (when VERCEL_TOKEN configured)
+        if: ${{ secrets.VERCEL_TOKEN != '' }}
+        working-directory: client
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
+
+      - name: Build & Publish Customer OTA Bundle
+        working-directory: client
+        env:
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
+          VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
+          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          OTA_DEPLOY_TOKEN: ${{ secrets.OTA_DEPLOY_TOKEN }}
+          OTA_RELEASE_NOTES: "Automated deployment from commit ${{ github.sha }}"
+        run: node scripts/build-ota-bundle.mjs customer publish
+
+      - name: Build & Publish Provider OTA Bundle
+        working-directory: client
+        env:
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
+          VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
+          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          OTA_DEPLOY_TOKEN: ${{ secrets.OTA_DEPLOY_TOKEN }}
+          OTA_RELEASE_NOTES: "Automated deployment from commit ${{ github.sha }}"
+        run: node scripts/build-ota-bundle.mjs provider publish

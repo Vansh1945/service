@@ -23,8 +23,18 @@
     --color-accent-foreground: #FFFFFF;
     --color-border: #e5e7eb;
     --color-border-strong: #d1d5db;
+    --color-card: #FFFFFF;
+    --color-text: #111827;
     --color-text-secondary: #4b5563;
     --color-text-muted: #6b7280;
+    --color-input: #FFFFFF;
+    --color-focus-ring: #0D9488;
+    --color-hover: #f3f4f6;
+    --color-active: #e5e7eb;
+    --color-selected: #ccfbf1;
+    --color-sidebar-bg: #FFFFFF;
+    --color-sidebar-fg: #111827;
+    --color-navbar-bg: #FFFFFF;
 
     /* Neutral Scale (Grays) - Used for layouts, grids, panels, borders, and varying contrasts */
     --color-neutral-50: #f9fafb;
@@ -85,6 +95,27 @@
     /* Hero layouts - signup/login dialog frames, promotional cards */
     --radius-full: 9999px;
     /* Round tags - user profiles, notification counts, status pill icons */
+  }
+
+  .dark {
+    --color-background: #0F172A;
+    --color-surface: #1E293B;
+    --color-surface-muted: #1E293B;
+    --color-card: #1E293B;
+    --color-secondary: #E2E8F0;
+    --color-secondary-foreground: #0F172A;
+    --color-text: #F8FAFC;
+    --color-border: #334155;
+    --color-border-strong: #475569;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
+    --color-input: #0F172A;
+    --color-hover: #334155;
+    --color-active: #475569;
+    --color-selected: #134E4A;
+    --color-sidebar-bg: #0F172A;
+    --color-sidebar-fg: #F8FAFC;
+    --color-navbar-bg: #0F172A;
   }
 }
 

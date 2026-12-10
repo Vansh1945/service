@@ -5,11 +5,12 @@ import * as ZoneService from '../../../services/ZoneService';
 import FormSkeleton from '../../../components/ui-skeletons/FormSkeleton';
 import { writeSystemSettingsCache } from '../../../utils/systemSettingsCache';
 import {
-  Settings, Calendar, Wallet, Percent, Bell, Shield, Flag, AlertTriangle, Save, Gift
+  Settings, Calendar, Wallet, Percent, Bell, Shield, Flag, Save, Gift, FileText
 } from 'lucide-react';
 
 // Sub-tabs imported from clean components
 import GeneralTab from './components/GeneralTab';
+import SocialLegalTab from './components/SocialLegalTab';
 import BookingTab from './components/BookingTab';
 import WalletTab from './components/WalletTab';
 import CommissionTab from './components/CommissionTab';
@@ -17,7 +18,6 @@ import NotificationsTab from './components/NotificationsTab';
 import SecurityTab from './components/SecurityTab';
 import FeaturesTab from './components/FeaturesTab';
 import ReferralTab from './components/ReferralTab';
-import MaintenanceTab from './components/MaintenanceTab';
 
 import useCategory from '../../../hooks/useCategory';
 
@@ -284,21 +284,25 @@ const SystemSetting = () => {
 
   const saveSystemSettings = async () => {
     try {
-      if (!systemSettings.companyName.trim()) {
+      if (!systemSettings.companyName?.trim()) {
         showToast('Company name is required', 'error');
         return;
       }
       const formData = new FormData();
       formData.append('companyName', systemSettings.companyName);
-      formData.append('tagline', systemSettings.tagline);
-      formData.append('address', systemSettings.address);
-      formData.append('phone', systemSettings.phone);
-      formData.append('email', systemSettings.email);
+      formData.append('tagline', systemSettings.tagline || '');
+      formData.append('address', systemSettings.address || '');
+      formData.append('phone', systemSettings.phone || '');
+      formData.append('supportPhone', systemSettings.supportPhone || '');
+      formData.append('email', systemSettings.email || '');
+      formData.append('supportEmail', systemSettings.supportEmail || '');
+      formData.append('whatsappNumber', systemSettings.whatsappNumber || '');
       formData.append('defaultCurrency', systemSettings.defaultCurrency);
       formData.append('timezone', systemSettings.timezone);
       formData.append('timeFormat', systemSettings.timeFormat);
 
-      formData.append('socialLinks', JSON.stringify(systemSettings.socialLinks));
+      formData.append('socialLinks', JSON.stringify(systemSettings.socialLinks || {}));
+      formData.append('policies', JSON.stringify(systemSettings.policies || {}));
       formData.append('bookingSettings', JSON.stringify(systemSettings.bookingSettings));
       formData.append('walletSettings', JSON.stringify(systemSettings.walletSettings));
       formData.append('payoutSettings', JSON.stringify(systemSettings.payoutSettings || {}));
@@ -306,14 +310,11 @@ const SystemSetting = () => {
       formData.append('commissionSettings', JSON.stringify(systemSettings.commissionSettings));
       formData.append('surgeSplitSettings', JSON.stringify(systemSettings.surgeSplitSettings));
       formData.append('notificationSettings', JSON.stringify(systemSettings.notificationSettings));
-      formData.append('maintenanceMode', JSON.stringify(systemSettings.maintenanceMode));
       formData.append('featureFlags', JSON.stringify(systemSettings.featureFlags));
       formData.append('securitySettings', JSON.stringify(systemSettings.securitySettings));
       formData.append('uploadSettings', JSON.stringify(systemSettings.uploadSettings));
       formData.append('referralSettings', JSON.stringify(systemSettings.referralSettings));
 
-      if (logoFile) formData.append('logo', logoFile);
-      if (faviconFile) formData.append('favicon', faviconFile);
       if (signatureFile) formData.append('digitalSignature', signatureFile);
       if (sealFile) formData.append('companySeal', sealFile);
 
@@ -336,15 +337,15 @@ const SystemSetting = () => {
 
 
   const tabs = [
-    { id: 'general', name: 'General', icon: Settings, desc: 'Identity, branding, currencies, timezone, and social channels' },
+    { id: 'general', name: 'General', icon: Settings, desc: 'Company identity, support contacts, regional currency, timezone, and invoice seal' },
+    { id: 'social_legal', name: 'Social & Legal', icon: FileText, desc: 'Official social media profiles and public legal policies' },
     { id: 'booking', name: 'Booking', icon: Calendar, desc: 'Auto-allocation, cancel windows, buffer and provider limitations' },
     { id: 'wallet', name: 'Wallet', icon: Wallet, desc: 'Withdrawal thresholds and balance refunds' },
     { id: 'commission', name: 'Commission', icon: Percent, desc: 'Default commission rules, taxes, and payout hold policies' },
     { id: 'notifications', name: 'Notifications', icon: Bell, desc: 'Toggle alerts for push notifications and emails' },
     { id: 'security', name: 'Security', icon: Shield, desc: 'Lockouts, authentication expirations, and OTP active times' },
     { id: 'features', name: 'Features', icon: Flag, desc: 'Unlock or restrict core platform features and capabilities' },
-    { id: 'referral', name: 'Referral & Rewards', icon: Gift, desc: 'Configure customer & provider referral programs, budgets, caps, and safety limits' },
-    { id: 'maintenance', name: 'Maintenance', icon: AlertTriangle, desc: 'Put site offline for general maintenance with role overrides' }
+    { id: 'referral', name: 'Referral & Rewards', icon: Gift, desc: 'Configure customer & provider referral programs, budgets, caps, and safety limits' }
   ];
 
   const activeTabDetails = tabs.find(t => t.id === activeTab);
@@ -419,6 +420,7 @@ const SystemSetting = () => {
             previewSeal={previewSeal}
           />
         )}
+        {activeTab === 'social_legal' && <SocialLegalTab systemSettings={systemSettings} handleNestedChange={handleNestedChange} />}
         {activeTab === 'booking' && <BookingTab systemSettings={systemSettings} handleNestedChange={handleNestedChange} />}
         {activeTab === 'wallet' && <WalletTab systemSettings={systemSettings} handleNestedChange={handleNestedChange} />}
         {activeTab === 'commission' && <CommissionTab systemSettings={systemSettings} handleNestedChange={handleNestedChange} />}
@@ -437,7 +439,6 @@ const SystemSetting = () => {
             handleMilestoneChange={handleMilestoneChange}
           />
         )}
-        {activeTab === 'maintenance' && <MaintenanceTab systemSettings={systemSettings} handleTripleNestedChange={handleTripleNestedChange} />}
       </div>
     </div>
   );

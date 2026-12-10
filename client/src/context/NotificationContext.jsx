@@ -7,6 +7,9 @@ import { getSocket } from '../socket/socket';
 
 import * as NotificationService from '../services/NotificationService';
 import { toast, ToastContainer } from '../components/ui/Toast';
+import { isNativePlatform, APP_TARGET } from '../config/appTarget';
+import { initNativePushNotifications } from '../platform/notifications';
+import { resolveSafeDeepLink } from '../utils/deepLink';
 
 const NotificationContext = createContext(null);
 
@@ -23,7 +26,9 @@ export const NotificationProvider = ({ children }) => {
     const { token, isAuthenticated, role: userRole, isAdmin, setIsDeepLink, setIntendedRoute, API } = useAuth();
     const navigate = useNavigate();
     const [fcmToken, setFcmToken] = useState(null);
-    const [notificationPermission, setNotificationPermission] = useState(Notification.permission);
+    const [notificationPermission, setNotificationPermission] = useState(
+        typeof Notification !== 'undefined' ? Notification.permission : 'default'
+    );
     const savedTokenRef = useRef(null);
     const activeAudioRef = useRef(null);
     const pendingAudioRef = useRef(null);
@@ -162,10 +167,13 @@ export const NotificationProvider = ({ children }) => {
         }
 
         try {
+            const platformLabel = isNativePlatform()
+                ? `Android (${APP_TARGET})`
+                : (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Mobile Web' : 'Desktop Web');
             const res = await NotificationService.saveToken({
                 token: newToken,
                 deviceId: getPersistentDeviceId(),
-                platform: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Mobile Web' : 'Desktop Web',
+                platform: platformLabel,
                 appVersion: '1.0.0'
             });
             if (res.data?.success) {
@@ -286,6 +294,42 @@ export const NotificationProvider = ({ children }) => {
     }, [navigate]);
 
     useEffect(() => {
+        if (isNativePlatform()) {
+            initNativePushNotifications({
+                onToken: (nativeToken) => {
+                    setFcmToken(nativeToken);
+                    setNotificationPermission('granted');
+                    if (token) {
+                        saveTokenToBackend(nativeToken, token);
+                    } else {
+                        localStorage.setItem('tempFcmToken', nativeToken);
+                    }
+                },
+                onForegroundNotification: (notification) => {
+                    const data = notification?.data || {};
+                    const key = data.notificationId || data.referenceId || data.bookingId || notification?.id;
+                    if (key && isDuplicateNotification(key)) return;
+                    if (notification?.title || notification?.body) {
+                        toast(notification.body || notification.title, 'info');
+                    }
+                },
+                onNotificationAction: (data) => {
+                    const rawTarget = data?.url || data?.route;
+                    if (!rawTarget) return;
+                    const safeTarget = resolveSafeDeepLink(rawTarget, userRole || 'customer');
+                    setIsDeepLink?.(true);
+                    if (!isAuthenticated) {
+                        setIntendedRoute?.(safeTarget);
+                        navigate('/login');
+                        return;
+                    }
+                    navigate(safeTarget, { state: { fromNotification: true } });
+                },
+            });
+            return;
+        }
+
+        if (typeof Notification === 'undefined') return;
         if (Notification.permission === 'granted') {
             initFCMToken(token);
         } else if (Notification.permission === 'default') {

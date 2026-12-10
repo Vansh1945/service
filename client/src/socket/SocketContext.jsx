@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { useAuth } from '../context/auth';
 import { connectSocket, disconnectSocket } from './socket';
+import { isNativePlatform } from '../config/appTarget';
 
 const SocketContext = createContext(null);
 
@@ -140,9 +142,27 @@ export const SocketProvider = ({ children }) => {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('online', handleOnline);
 
+    let capStateHandle = null;
+    if (isNativePlatform()) {
+      capStateHandle = CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) {
+          lastBackgroundAtRef.current = Date.now();
+        } else {
+          const awayMs = Date.now() - (lastBackgroundAtRef.current || 0);
+          connectSocket(token);
+          if (awayMs > 5000) {
+            notifySyncListeners('resume');
+          }
+        }
+      });
+    }
+
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleOnline);
+      if (capStateHandle) {
+        capStateHandle.then((h) => h.remove()).catch(() => {});
+      }
     };
   }, [token, user, notifySyncListeners]);
 

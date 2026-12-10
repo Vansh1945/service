@@ -9,6 +9,13 @@ import path from 'path'
 export default defineConfig(({ mode }) => {
   // Load env vars for the current mode (development / production)
   const env = loadEnv(mode, process.cwd(), '')
+  const appTarget = (process.env.VITE_APP_TARGET || env.VITE_APP_TARGET || 'web').trim().toLowerCase()
+  const validTargets = ['web', 'customer', 'provider']
+  if (!validTargets.includes(appTarget)) {
+    throw new Error(`Invalid VITE_APP_TARGET="${appTarget}". Expected one of: ${validTargets.join(', ')}`)
+  }
+  const isNativeTarget = appTarget === 'customer' || appTarget === 'provider'
+  const outDir = appTarget === 'customer' ? 'dist-customer' : appTarget === 'provider' ? 'dist-provider' : 'dist'
 
   /**
    * Vite plugin: replaces %%VITE_*%% placeholders inside
@@ -44,95 +51,101 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    define: {
+      'import.meta.env.VITE_APP_TARGET': JSON.stringify(appTarget),
+    },
     plugins: [
       react(),
-      swEnvPlugin,
-      VitePWA({
-        strategies: 'injectManifest',
-        srcDir: 'public',
-        filename: 'firebase-messaging-sw.js',
-        registerType: 'autoUpdate',
-        manifestFilename: 'manifest.json',
-        devOptions: {
-          enabled: false,
-          type: 'classic'
-        },
-        injectManifest: {
-          injectionPoint: undefined
-        },
-        includeAssets: ['apple-touch-icon.png', 'masked-icon.svg'],
-        manifest: {
-          name: "Raj Electrical Services",
-          short_name: "Raj Services",
-          description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
-          id: "/",
-          start_url: "/",
-          display: "standalone",
-          background_color: "#ffffff",
-          theme_color: "#0D9488",
-          orientation: "portrait",
-          dir: "ltr",
-          lang: "en-US",
-          categories: ["business", "utilities"],
-          icons: [
-            {
-              src: "/icon-192.png",
-              sizes: "192x192",
-              type: "image/png",
-              purpose: "any"
-            },
-            {
-              src: "/icon-192.png",
-              sizes: "192x192",
-              type: "image/png",
-              purpose: "maskable"
-            },
-            {
-              src: "/icon-512.png",
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "any"
-            },
-            {
-              src: "/icon-512.png",
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "maskable"
-            }
-          ],
-          shortcuts: [
-            {
-              name: "Book Service",
-              short_name: "Book",
-              description: "Book an electrical service",
-              url: "/",
-              icons: [{ src: "/icon-192.png", sizes: "192x192" }]
-            }
-          ],
-          screenshots: [
-            {
-              src: "/icon-512.png",
-              sizes: "512x512",
-              type: "image/png",
-              form_factor: "wide",
-              label: "Raj Electrical Services Desktop"
-            },
-            {
-              src: "/icon-512.png",
-              sizes: "512x512",
-              type: "image/png",
-              form_factor: "narrow",
-              label: "Raj Electrical Services Mobile"
-            }
-          ],
-          launch_handler: {
-            client_mode: ["navigate-new", "focus-existing"]
+      ...(!isNativeTarget ? [
+        swEnvPlugin,
+        VitePWA({
+          strategies: 'injectManifest',
+          srcDir: 'public',
+          filename: 'firebase-messaging-sw.js',
+          registerType: 'autoUpdate',
+          manifestFilename: 'manifest.json',
+          devOptions: {
+            enabled: false,
+            type: 'classic'
           },
-          edge_side_panel: {
-            preferred_width: 480
+          injectManifest: {
+            injectionPoint: undefined
+          },
+          includeAssets: ['apple-touch-icon.png', 'masked-icon.svg'],
+          manifest: {
+            name: "Raj Electrical Services",
+            short_name: "Raj Services",
+            description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
+            id: "/",
+            scope: "/",
+            start_url: "/",
+            display: "standalone",
+            background_color: "#ffffff",
+            theme_color: "#0D9488",
+            orientation: "portrait",
+            dir: "ltr",
+            lang: "en-US",
+            categories: ["business", "utilities"],
+            icons: [
+              {
+                src: "/icon-192.png",
+                sizes: "192x192",
+                type: "image/png",
+                purpose: "any"
+              },
+              {
+                src: "/icon-192.png",
+                sizes: "192x192",
+                type: "image/png",
+                purpose: "maskable"
+              },
+              {
+                src: "/icon-512.png",
+                sizes: "512x512",
+                type: "image/png",
+                purpose: "any"
+              },
+              {
+                src: "/icon-512.png",
+                sizes: "512x512",
+                type: "image/png",
+                purpose: "maskable"
+              }
+            ],
+            shortcuts: [
+              {
+                name: "Book Service",
+                short_name: "Book",
+                description: "Book an electrical service",
+                url: "/",
+                icons: [{ src: "/icon-192.png", sizes: "192x192" }]
+              }
+            ],
+            screenshots: [
+              {
+                src: "/icon-512.png",
+                sizes: "512x512",
+                type: "image/png",
+                form_factor: "wide",
+                label: "Raj Electrical Services Desktop"
+              },
+              {
+                src: "/icon-512.png",
+                sizes: "512x512",
+                type: "image/png",
+                form_factor: "narrow",
+                label: "Raj Electrical Services Mobile"
+              }
+            ],
+            launch_handler: {
+              client_mode: ["navigate-new", "focus-existing"]
+            },
+            edge_side_panel: {
+              preferred_width: 480
+            }
           }
-        }
-      })
+        })
+      ] : [])
     ],
 
     server: {
@@ -146,6 +159,8 @@ export default defineConfig(({ mode }) => {
     },
     esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : {},
     build: {
+      outDir,
+      emptyOutDir: true,
       chunkSizeWarningLimit: 1000,
       modulePreload: {
         polyfill: true
@@ -154,8 +169,11 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom')) {
+              if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run)[\\/]/.test(id)) {
                 return 'vendor-react-core';
+              }
+              if (/[\\/]node_modules[\\/](leaflet|react-leaflet|@react-leaflet)[\\/]/.test(id)) {
+                return 'vendor-leaflet';
               }
               if (id.includes('firebase')) {
                 return 'vendor-firebase';
@@ -163,18 +181,11 @@ export default defineConfig(({ mode }) => {
               if (id.includes('framer-motion')) {
                 return 'vendor-framer-motion';
               }
-              if (id.includes('lucide-react') || id.includes('react-icons') || id.includes('@heroicons')) {
-                return 'vendor-icons';
-              }
-
               if (id.includes('react-datepicker') || id.includes('react-time-picker')) {
                 return 'vendor-pickers';
               }
               if (id.includes('country-state-city')) {
                 return 'vendor-csc';
-              }
-              if (id.includes('leaflet')) {
-                return 'vendor-leaflet';
               }
               if (id.includes('recharts')) {
                 return 'vendor-recharts';

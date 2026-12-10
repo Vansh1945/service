@@ -1,5 +1,6 @@
 const { SystemConfig } = require('../system-setting/system-setting-model');
 const cache = require('../../shared/utils/cache');
+const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
 
 const getCachedConfig = async () => {
   let config = cache.get('system_config');
@@ -171,6 +172,13 @@ const publishBrandingUpdate = async (req, res, next) => {
     clearSystemConfigCache();
 
     const newVersion = config.appVersions[role];
+
+    emitConfigUpdated({
+      target: role,
+      scope: 'branding',
+      configVersion: config.remoteConfigVersion || newVersion,
+      data: { role, appVersion: newVersion, lastPublished: config.lastPublished[role] },
+    });
 
     // Step 3: Send FCM push notification to all installed app users
     let tokens = [];

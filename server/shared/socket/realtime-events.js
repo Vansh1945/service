@@ -129,6 +129,33 @@ const emitWalletSync = ({
   emitToAdmins(eventType, payload);
 };
 
+/**
+ * Broadcast non-sensitive remote configuration / branding / maintenance / release updates
+ * to all connected Web, Customer, and Provider clients without interrupting active sessions.
+ */
+const emitConfigUpdated = ({
+  eventType = 'config.updated',
+  target = 'all',
+  scope = 'all',
+  configVersion = 1,
+  data = {},
+}) => {
+  const io = getSafeIO();
+  if (!io) return;
+
+  const payload = createEventPayload(eventType, 'system_config', {
+    target,
+    scope,
+    configVersion,
+    ...data,
+  }, configVersion);
+
+  io.emit('config.updated', payload);
+  if (scope === 'branding' || scope === 'theme' || scope === 'all') {
+    io.emit('branding.updated', payload);
+  }
+};
+
 module.exports = {
   createEventPayload,
   emitToUser,
@@ -137,4 +164,5 @@ module.exports = {
   emitBookingSync,
   emitPaymentSync,
   emitWalletSync,
+  emitConfigUpdated,
 };

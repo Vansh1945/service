@@ -71,7 +71,9 @@ root.render(
     </AppErrorBoundary>
   </React.StrictMode>
 );
-// PWA Service Worker Registration
+import { isNativePlatform, isWebTarget } from "./config/appTarget";
+
+// PWA Service Worker Registration (Web target only — disabled inside Capacitor native shells)
 const getBrandingVersion = () => {
   const custVer = localStorage.getItem("app_version_customer") || "1";
   const provVer = localStorage.getItem("app_version_provider") || "1";
@@ -79,7 +81,7 @@ const getBrandingVersion = () => {
   return `${custVer}_${provVer}_${adminVer}`;
 };
 
-if ('serviceWorker' in navigator) {
+if (!isNativePlatform() && isWebTarget && 'serviceWorker' in navigator) {
   const version = getBrandingVersion();
   navigator.serviceWorker.register(`/sw.js?v=${version}`).catch(err => {
     if (import.meta.env.DEV) {

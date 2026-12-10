@@ -55,10 +55,20 @@ const systemConfigSchema = new mongoose.Schema(
       trim: true,
     },
     logo: {
-      type: String, // image url
+      type: String, // master company logo url
+    },
+    appIcon: {
+      type: String, // master app icon url
+      default: "",
     },
     favicon: {
-      type: String, // image url
+      type: String, // derived or custom favicon url
+    },
+    derivedIcons: {
+      favicon: { type: String, default: "" },
+      icon192: { type: String, default: "" },
+      icon512: { type: String, default: "" },
+      notificationIcon: { type: String, default: "" },
     },
     providerBookingRingtone: {
       type: String,
@@ -72,9 +82,35 @@ const systemConfigSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    supportPhone: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    whatsappNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     email: {
       type: String,
       trim: true,
+    },
+    supportEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    announcement: {
+      enabled: { type: Boolean, default: false },
+      title: { type: String, trim: true, default: "" },
+      message: { type: String, trim: true, default: "" },
+      link: { type: String, trim: true, default: "" },
+    },
+    policies: {
+      privacyPolicy: { type: String, default: "" },
+      termsAndConditions: { type: String, default: "" },
+      refundAndCancellationPolicy: { type: String, default: "" },
     },
     digitalSignature: {
       type: String,
@@ -476,33 +512,83 @@ const systemConfigSchema = new mongoose.Schema(
       }
     },
     maintenanceMode: {
+      web: {
+        enabled: { type: Boolean, default: false },
+        title: { type: String, default: "Website Maintenance" },
+        message: { type: String, default: "Website is under maintenance. Please try again later." },
+        scheduledStart: { type: Date, default: null },
+        expectedEnd: { type: Date, default: null },
+        autoExpire: { type: Boolean, default: true },
+        supportContact: { phone: String, email: String, whatsapp: String }
+      },
+      customerWeb: {
+        enabled: { type: Boolean, default: false },
+        title: { type: String, default: "Customer Portal Maintenance" },
+        message: { type: String, default: "Customer portal is under maintenance. Please try again later." },
+        scheduledStart: { type: Date, default: null },
+        expectedEnd: { type: Date, default: null },
+        autoExpire: { type: Boolean, default: true },
+        supportContact: { phone: String, email: String, whatsapp: String }
+      },
+      providerWeb: {
+        enabled: { type: Boolean, default: false },
+        title: { type: String, default: "Provider Portal Maintenance" },
+        message: { type: String, default: "Provider portal is under maintenance. Please try again later." },
+        scheduledStart: { type: Date, default: null },
+        expectedEnd: { type: Date, default: null },
+        autoExpire: { type: Boolean, default: true },
+        supportContact: { phone: String, email: String, whatsapp: String }
+      },
       customer: {
-        enabled: {
-          type: Boolean,
-          default: false
-        },
-        message: {
-          type: String,
-          default: "System is under maintenance. Please try again later."
-        }
+        enabled: { type: Boolean, default: false },
+        title: { type: String, default: "Customer App Maintenance" },
+        message: { type: String, default: "System is under maintenance. Please try again later." },
+        scheduledStart: { type: Date, default: null },
+        expectedEnd: { type: Date, default: null },
+        autoExpire: { type: Boolean, default: true },
+        supportContact: { phone: String, email: String, whatsapp: String }
       },
       provider: {
-        enabled: {
-          type: Boolean,
-          default: false
-        },
-        message: {
-          type: String,
-          default: "System is under maintenance. Please try again later."
-        }
+        enabled: { type: Boolean, default: false },
+        title: { type: String, default: "Provider App Maintenance" },
+        message: { type: String, default: "System is under maintenance. Please try again later." },
+        scheduledStart: { type: Date, default: null },
+        expectedEnd: { type: Date, default: null },
+        autoExpire: { type: Boolean, default: true },
+        supportContact: { phone: String, email: String, whatsapp: String }
       },
       globalMessage: {
         type: String,
         default: "System is under maintenance. Please try again later."
+      },
+      supportContact: {
+        phone: { type: String, trim: true, default: "" },
+        email: { type: String, trim: true, default: "" },
+        whatsapp: { type: String, trim: true, default: "" }
       }
     },
     featureFlags: {
       walletEnabled: {
+        type: Boolean,
+        default: true
+      },
+      referralDisplay: {
+        type: Boolean,
+        default: true
+      },
+      subscriptionAvailable: {
+        type: Boolean,
+        default: true
+      },
+      promotionalBanners: {
+        type: Boolean,
+        default: true
+      },
+      serviceVisibility: {
+        type: Boolean,
+        default: true
+      },
+      marketingFeatures: {
         type: Boolean,
         default: true
       }
@@ -530,23 +616,66 @@ const systemConfigSchema = new mongoose.Schema(
         type: String
       }]
     },
+    webBranding: {
+      appName: { type: String, default: "Raj Electrical Services" },
+      shortName: { type: String, default: "Raj Services" },
+      tagline: { type: String, default: "" },
+      logo: { type: String, default: "" },
+      headerLogo: { type: String, default: "" },
+      authLogo: { type: String, default: "" },
+      lightLogo: { type: String, default: "" },
+      darkLogo: { type: String, default: "" },
+      loadingLogo: { type: String, default: "" },
+      icon: { type: String, default: "" },
+      splashScreen: { type: String, default: "" },
+      favicon: { type: String, default: "" },
+      browserTitle: { type: String, default: "Raj Electrical Services | Book Trusted Electricians Near You" },
+      description: { type: String, default: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance." },
+      supportPhone: { type: String, default: "" },
+      supportEmail: { type: String, default: "" },
+      whatsappNumber: { type: String, default: "" },
+      address: { type: String, default: "" },
+      announcement: { type: String, default: "" }
+    },
     customerBranding: {
       appName: { type: String, default: "Raj Electrical Service" },
       shortName: { type: String, default: "Raj Service" },
+      tagline: { type: String, default: "" },
       logo: { type: String, default: "" },
+      headerLogo: { type: String, default: "" },
+      authLogo: { type: String, default: "" },
+      lightLogo: { type: String, default: "" },
+      darkLogo: { type: String, default: "" },
+      loadingLogo: { type: String, default: "" },
       icon: { type: String, default: "" },
       splashScreen: { type: String, default: "" },
       browserTitle: { type: String, default: "Raj Electrical Service | Book Trusted Electricians Near You" },
-      description: { type: String, default: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance. Fast, reliable, and affordable electrician service at your doorstep." }
+      description: { type: String, default: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance. Fast, reliable, and affordable electrician service at your doorstep." },
+      supportPhone: { type: String, default: "" },
+      supportEmail: { type: String, default: "" },
+      whatsappNumber: { type: String, default: "" },
+      address: { type: String, default: "" },
+      announcement: { type: String, default: "" }
     },
     providerBranding: {
       appName: { type: String, default: "Raj Provider" },
       shortName: { type: String, default: "Raj Partner" },
+      tagline: { type: String, default: "" },
       logo: { type: String, default: "" },
+      headerLogo: { type: String, default: "" },
+      authLogo: { type: String, default: "" },
+      lightLogo: { type: String, default: "" },
+      darkLogo: { type: String, default: "" },
+      loadingLogo: { type: String, default: "" },
       icon: { type: String, default: "" },
       splashScreen: { type: String, default: "" },
       browserTitle: { type: String, default: "Raj Electrical Partner | Earn as a Certified Electrician" },
-      description: { type: String, default: "Join Raj Electrical Service as a certified partner. Accept electrical repair and installation bookings and grow your earnings." }
+      description: { type: String, default: "Join Raj Electrical Service as a certified partner. Accept electrical repair and installation bookings and grow your earnings." },
+      supportPhone: { type: String, default: "" },
+      supportEmail: { type: String, default: "" },
+      whatsappNumber: { type: String, default: "" },
+      address: { type: String, default: "" },
+      announcement: { type: String, default: "" }
     },
     adminBranding: {
       appName: { type: String, default: "Raj Electrical Services Admin" },
@@ -558,15 +687,235 @@ const systemConfigSchema = new mongoose.Schema(
       browserTitle: { type: String, default: "Raj Electrical Services Control Panel" },
       description: { type: String, default: "Raj Electrical Services Control Panel" }
     },
+    themeSettings: {
+      light: { type: mongoose.Schema.Types.Mixed, default: {} },
+      dark: { type: mongoose.Schema.Types.Mixed, default: {} },
+      targetOverrides: {
+        admin: { light: { type: mongoose.Schema.Types.Mixed, default: {} }, dark: { type: mongoose.Schema.Types.Mixed, default: {} } },
+        web: { light: { type: mongoose.Schema.Types.Mixed, default: {} }, dark: { type: mongoose.Schema.Types.Mixed, default: {} } },
+        customer: { light: { type: mongoose.Schema.Types.Mixed, default: {} }, dark: { type: mongoose.Schema.Types.Mixed, default: {} } },
+        provider: { light: { type: mongoose.Schema.Types.Mixed, default: {} }, dark: { type: mongoose.Schema.Types.Mixed, default: {} } }
+      }
+    },
+    nativeBrandingPrep: {
+      customer: {
+        appId: { type: String, default: "com.rajelectrical.customer" },
+        appLabel: { type: String, default: "Raj Electrical Services" },
+        launcherIconUrl: { type: String, default: "" },
+        notificationIconUrl: { type: String, default: "" },
+        splashLogoUrl: { type: String, default: "" },
+        splashBackgroundColor: { type: String, default: "#0D9488" },
+        lastPreparedAt: { type: Date, default: null }
+      },
+      provider: {
+        appId: { type: String, default: "com.rajelectrical.provider" },
+        appLabel: { type: String, default: "Raj Electrical Partner" },
+        launcherIconUrl: { type: String, default: "" },
+        notificationIconUrl: { type: String, default: "" },
+        splashLogoUrl: { type: String, default: "" },
+        splashBackgroundColor: { type: String, default: "#0D9488" },
+        lastPreparedAt: { type: Date, default: null }
+      }
+    },
+    appReleases: {
+      customer: {
+        appId: { type: String, default: "com.rajelectrical.customer" },
+        latestVersionName: { type: String, default: "1.0.0" },
+        latestVersionCode: { type: Number, default: 1 },
+        minSupportedVersionCode: { type: Number, default: 1 },
+        releaseDate: { type: Date, default: null },
+        releaseNotes: { type: String, default: "" },
+        apkUrl: { type: String, default: "" },
+        playStoreUrl: { type: String, default: "" },
+        apkSize: { type: Number, default: 0 },
+        sha256: { type: String, default: "" },
+        signingCertFingerprint: { type: String, default: "" },
+        updateType: { type: String, enum: ['optional', 'mandatory'], default: 'optional' },
+        history: [{
+          releaseId: { type: String, required: true },
+          target: { type: String, enum: ['customer', 'provider'], default: 'customer' },
+          appId: { type: String, default: 'com.rajelectrical.customer' },
+          versionName: { type: String, required: true },
+          versionCode: { type: Number, required: true },
+          minSupportedVersionCode: { type: Number, default: 1 },
+          releaseNotes: { type: String, default: "" },
+          releaseType: { type: String, enum: ['optional', 'mandatory'], default: 'optional' },
+          apkUrl: { type: String, default: "" },
+          playStoreUrl: { type: String, default: "" },
+          apkSize: { type: Number, default: 0 },
+          sha256: { type: String, default: "" },
+          signingCertFingerprint: { type: String, default: "" },
+          releaseDate: { type: Date, default: Date.now },
+          status: { type: String, enum: ['draft', 'published', 'archived'], default: 'draft' },
+          verified: { type: Boolean, default: false },
+          uploadedBy: { type: String, default: "" },
+          publishedAt: { type: Date, default: null }
+        }]
+      },
+      provider: {
+        appId: { type: String, default: "com.rajelectrical.provider" },
+        latestVersionName: { type: String, default: "1.0.0" },
+        latestVersionCode: { type: Number, default: 1 },
+        minSupportedVersionCode: { type: Number, default: 1 },
+        releaseDate: { type: Date, default: null },
+        releaseNotes: { type: String, default: "" },
+        apkUrl: { type: String, default: "" },
+        playStoreUrl: { type: String, default: "" },
+        apkSize: { type: Number, default: 0 },
+        sha256: { type: String, default: "" },
+        signingCertFingerprint: { type: String, default: "" },
+        updateType: { type: String, enum: ['optional', 'mandatory'], default: 'optional' },
+        history: [{
+          releaseId: { type: String, required: true },
+          target: { type: String, enum: ['customer', 'provider'], default: 'provider' },
+          appId: { type: String, default: 'com.rajelectrical.provider' },
+          versionName: { type: String, required: true },
+          versionCode: { type: Number, required: true },
+          minSupportedVersionCode: { type: Number, default: 1 },
+          releaseNotes: { type: String, default: "" },
+          releaseType: { type: String, enum: ['optional', 'mandatory'], default: 'optional' },
+          apkUrl: { type: String, default: "" },
+          playStoreUrl: { type: String, default: "" },
+          apkSize: { type: Number, default: 0 },
+          sha256: { type: String, default: "" },
+          signingCertFingerprint: { type: String, default: "" },
+          releaseDate: { type: Date, default: Date.now },
+          status: { type: String, enum: ['draft', 'published', 'archived'], default: 'draft' },
+          verified: { type: Boolean, default: false },
+          uploadedBy: { type: String, default: "" },
+          publishedAt: { type: Date, default: null }
+        }]
+      }
+    },
+    otaUpdates: {
+      customer: {
+        latestBundleVersion: { type: Number, default: 1 },
+        minNativeVersionCode: { type: Number, default: 1 },
+        bundleUrl: { type: String, default: "" },
+        sha256: { type: String, default: "" },
+        signature: { type: String, default: "" },
+        bundleSize: { type: Number, default: 0 },
+        releaseNotes: { type: String, default: "" },
+        publishedAt: { type: Date, default: null },
+        status: { type: String, enum: ['idle', 'published', 'rolled_back'], default: 'idle' },
+        adoptionStats: {
+          downloads: { type: Number, default: 0 },
+          activations: { type: Number, default: 0 },
+          failures: { type: Number, default: 0 },
+        },
+        history: [{
+          bundleVersion: { type: Number, required: true },
+          minNativeVersionCode: { type: Number, default: 1 },
+          bundleUrl: { type: String, default: "" },
+          sha256: { type: String, default: "" },
+          signature: { type: String, default: "" },
+          bundleSize: { type: Number, default: 0 },
+          releaseNotes: { type: String, default: "" },
+          publishedAt: { type: Date, default: Date.now },
+          publishedBy: { type: String, default: "" },
+          status: { type: String, enum: ['published', 'rolled_back', 'superseded'], default: 'published' },
+        }],
+        failedReports: [{
+          bundleVersion: { type: Number },
+          nativeVersionCode: { type: Number },
+          reason: { type: String, default: "" },
+          timestamp: { type: Date, default: Date.now },
+        }],
+      },
+      provider: {
+        latestBundleVersion: { type: Number, default: 1 },
+        minNativeVersionCode: { type: Number, default: 1 },
+        bundleUrl: { type: String, default: "" },
+        sha256: { type: String, default: "" },
+        signature: { type: String, default: "" },
+        bundleSize: { type: Number, default: 0 },
+        releaseNotes: { type: String, default: "" },
+        publishedAt: { type: Date, default: null },
+        status: { type: String, enum: ['idle', 'published', 'rolled_back'], default: 'idle' },
+        adoptionStats: {
+          downloads: { type: Number, default: 0 },
+          activations: { type: Number, default: 0 },
+          failures: { type: Number, default: 0 },
+        },
+        history: [{
+          bundleVersion: { type: Number, required: true },
+          minNativeVersionCode: { type: Number, default: 1 },
+          bundleUrl: { type: String, default: "" },
+          sha256: { type: String, default: "" },
+          signature: { type: String, default: "" },
+          bundleSize: { type: Number, default: 0 },
+          releaseNotes: { type: String, default: "" },
+          publishedAt: { type: Date, default: Date.now },
+          publishedBy: { type: String, default: "" },
+          status: { type: String, enum: ['published', 'rolled_back', 'superseded'], default: 'published' },
+        }],
+        failedReports: [{
+          bundleVersion: { type: Number },
+          nativeVersionCode: { type: Number },
+          reason: { type: String, default: "" },
+          timestamp: { type: Date, default: Date.now },
+        }],
+      },
+    },
+    remoteConfigVersion: {
+      type: Number,
+      default: 1
+    },
+    configMigrationVersion: {
+      type: Number,
+      default: 0
+    },
+    seoSettings: {
+      siteUrl: { type: String, trim: true, default: "https://rajelectricalservices.vercel.app" },
+      defaultTitle: { type: String, trim: true, default: "Raj Electrical Services | Book Trusted Electricians Near You" },
+      defaultDescription: { type: String, trim: true, default: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance at your doorstep." },
+      defaultShareImage: { type: String, trim: true, default: "" },
+      defaultTemplate: { type: String, enum: ['standard', 'spotlight', 'app_card'], default: 'standard' },
+      customerShareTitle: { type: String, trim: true, default: "Download Raj Electrical Services (Customer App)" },
+      customerShareDescription: { type: String, trim: true, default: "Book certified electricians, track live arrival, and pay securely via Razorpay or COD." },
+      customerShareImage: { type: String, trim: true, default: "" },
+      providerShareTitle: { type: String, trim: true, default: "Download Raj Electrical Partner (Provider App)" },
+      providerShareDescription: { type: String, trim: true, default: "Join as a certified electrician partner, accept nearby jobs, and track earnings." },
+      providerShareImage: { type: String, trim: true, default: "" },
+      pageOverrides: { type: mongoose.Schema.Types.Mixed, default: {} }
+    },
+    configAuditLogs: [{
+      domain: { type: String, default: 'Branding' },
+      changedSetting: { type: String, required: true },
+      description: { type: String, default: '' },
+      previousValue: { type: mongoose.Schema.Types.Mixed },
+      newValue: { type: mongoose.Schema.Types.Mixed },
+      changes: [{
+        settingKey: { type: String },
+        label: { type: String },
+        domain: { type: String },
+        previousValue: { type: mongoose.Schema.Types.Mixed },
+        newValue: { type: mongoose.Schema.Types.Mixed },
+      }],
+      target: { type: String, default: 'all' },
+      adminId: { type: mongoose.Schema.Types.ObjectId, ref: 'Admin', default: null },
+      adminEmail: { type: String, default: '' },
+      timestamp: { type: Date, default: Date.now },
+      configVersion: { type: Number, default: 1 }
+    }],
+    configSnapshots: [{
+      configVersion: { type: Number, required: true },
+      timestamp: { type: Date, default: Date.now },
+      adminEmail: { type: String, default: '' },
+      summary: { type: String, default: '' },
+      snapshot: { type: mongoose.Schema.Types.Mixed }
+    }],
     appVersions: {
       customer: { type: Number, default: 1 },
       provider: { type: Number, default: 1 },
-      admin: { type: Number, default: 1 }
+      admin: { type: Number, default: 1 },
+      web: { type: Number, default: 1 }
     },
     lastPublished: {
       customer: { type: Date, default: Date.now },
       provider: { type: Date, default: Date.now },
-      admin: { type: Date, default: Date.now }
+      admin: { type: Date, default: Date.now },
+      web: { type: Date, default: Date.now }
     },
     invalidTokenCleanupCount: {
       type: Number,

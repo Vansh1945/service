@@ -226,8 +226,9 @@ const initSocket = (httpServer) => {
                 if (frontendUrl) {
                     allowedOrigins = frontendUrl.split(',').map(url => url.trim().replace(/\/$/, ""));
                 }
+                const CAPACITOR_ORIGINS = ['https://localhost', 'capacitor://localhost'];
                 const normalizedOrigin = origin ? origin.trim().replace(/\/$/, "") : '';
-                if (!origin || allowedOrigins.includes(normalizedOrigin) || (isDev && (normalizedOrigin.startsWith('http://localhost:') || normalizedOrigin.startsWith('http://127.0.0.1:')))) {
+                if (!origin || CAPACITOR_ORIGINS.includes(normalizedOrigin) || allowedOrigins.includes(normalizedOrigin) || (isDev && (normalizedOrigin.startsWith('http://localhost:') || normalizedOrigin.startsWith('http://127.0.0.1:')))) {
                     callback(null, true);
                 } else {
                     callback(null, false);

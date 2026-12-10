@@ -1,6 +1,8 @@
 const { SystemConfig } = require('./system-setting-model');
 const ifsc = require('ifsc');
 const cache = require('../../shared/utils/cache');
+const { buildPublicConfig } = require('./remote-config-service');
+const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
 
 const getCachedConfig = async () => {
   let config = cache.get('system_config');
@@ -20,7 +22,62 @@ const clearSystemConfigCache = () => {
   cache.del('system_config');
 };
 
-// 1. Get System Setting
+// 1a. Get Sanitized Public System Data (Legacy compatible, never exposes sensitive settings)
+const getPublicSystemData = async (req, res, next) => {
+  try {
+    const config = await getCachedConfig();
+    const target = req.query.target || 'web';
+    const publicConfig = buildPublicConfig(config, target);
+
+    // Include only non-sensitive public booking/refund/wallet display flags needed by existing customer UI
+    const safeData = {
+      ...publicConfig,
+      bookingSettings: config.bookingSettings || publicConfig.bookingSettings,
+      walletSettings: config.walletSettings
+        ? {
+            minWithdrawal: config.walletSettings.minWithdrawal,
+            refundToWalletOnly: config.walletSettings.refundToWalletOnly,
+          }
+        : undefined,
+      refundSettings: config.refundSettings
+        ? {
+            allowedDestinations: config.refundSettings.allowedDestinations,
+            allowOriginalPaymentRefund: config.refundSettings.allowOriginalPaymentRefund,
+            allowWalletRefund: config.refundSettings.allowWalletRefund,
+            defaultDestination: config.refundSettings.defaultDestination,
+          }
+        : undefined,
+    };
+
+    res.status(200).json({
+      success: true,
+      data: safeData,
+    });
+  } catch (error) {
+    global.logger.error(`[SystemSettingController.getPublicSystemData] Route: ${req.originalUrl || req.url} - Error: ${error.message}`, error);
+    next(error);
+  }
+};
+
+// 1b. Get Strict Public Remote Config (Approved non-sensitive branding, theme, maintenance, releases)
+const getPublicRemoteConfig = async (req, res, next) => {
+  try {
+    const config = await getCachedConfig();
+    const target = req.query.target || 'web';
+    const publicConfig = buildPublicConfig(config, target);
+
+    res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=30');
+    res.status(200).json({
+      success: true,
+      data: publicConfig,
+    });
+  } catch (error) {
+    global.logger.error(`[SystemSettingController.getPublicRemoteConfig] Route: ${req.originalUrl || req.url} - Error: ${error.message}`, error);
+    next(error);
+  }
+};
+
+// 1c. Get Full System Setting (Admin Only)
 const getSystemSetting = async (req, res, next) => {
   try {
     const config = await getCachedConfig();
@@ -42,6 +99,7 @@ const updateSystemSetting = async (req, res) => {
     // Parse nested objects if they are strings (Multipart/FormData sends them as strings)
     const jsonFields = [
       'socialLinks',
+      'policies',
       'bookingSettings',
       'walletSettings',
       'payoutSettings',
@@ -177,6 +235,12 @@ const updateSystemSetting = async (req, res) => {
       if (io) {
         io.emit('system_settings_updated', { bookingSettings: config.bookingSettings, updatedAt: config.updatedAt });
       }
+      emitConfigUpdated({
+        target: 'all',
+        scope: 'system',
+        configVersion: config.remoteConfigVersion || 1,
+        data: { updatedAt: config.updatedAt },
+      });
     } catch (e) {
       console.error('[SystemSettingController] Error broadcasting SLA settings update:', e.message);
     }
@@ -260,6 +324,10 @@ const validateIfsc = async (req, res) => {
 };
 
 module.exports = {
+  getCachedConfig,
+  clearSystemConfigCache,
+  getPublicSystemData,
+  getPublicRemoteConfig,
   getSystemSetting,
   updateSystemSetting,
   validateIfsc

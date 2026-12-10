@@ -4,6 +4,9 @@ Allow: /about
 Allow: /services
 Allow: /contact
 Allow: /careers
+Allow: /download/
+Allow: /download-app
+Allow: /apps
 Allow: /privacy-policy
 Allow: /refund-policy
 Allow: /terms-and-conditions

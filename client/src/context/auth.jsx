@@ -15,6 +15,13 @@ import {
     readCachedSystemSettings,
     writeSystemSettingsCache
 } from "../utils/systemSettingsCache";
+import { APP_TARGET } from "../config/appTarget";
+import { applyThemeSettings, initThemePreferenceObserver } from "../utils/themeManager";
+import {
+    readCachedRemoteConfig,
+    writeCachedRemoteConfig,
+    resolveBrandingForTarget
+} from "../utils/remoteConfigCache";
 
 const setCookie = (name, value, days = 30) => {
     let expires = "";
@@ -88,6 +95,7 @@ export const AuthProvider = ({ children }) => {
     });
 
     const [systemSettings, setSystemSettings] = useState(() => readCachedSystemSettings());
+    const [remoteConfig, setRemoteConfig] = useState(() => readCachedRemoteConfig());
     const [activeBranding, setActiveBranding] = useState(() => {
         const currentRole = getCookie("role") || "customer";
         try {
@@ -119,11 +127,57 @@ export const AuthProvider = ({ children }) => {
         return currentRole;
     }, [loc.pathname]);
 
+    // Resolve active theme target ('admin' | 'customer' | 'provider' | 'web')
+    const activeThemeTarget = useMemo(() => {
+        if (APP_TARGET === 'customer') return 'customer';
+        if (APP_TARGET === 'provider') return 'provider';
+        if (loc.pathname.startsWith('/admin')) return 'admin';
+        if (loc.pathname.startsWith('/customer')) return 'customer';
+        if (loc.pathname.startsWith('/provider')) return 'provider';
+        return 'web';
+    }, [loc.pathname]);
+
+    // Apply cached theme overrides immediately on mount & observe light/dark preference changes
+    useEffect(() => {
+        initThemePreferenceObserver();
+        if (remoteConfig?.themeSettings) {
+            applyThemeSettings(remoteConfig.themeSettings, null, activeThemeTarget);
+        }
+    }, [remoteConfig?.themeSettings, activeThemeTarget]);
+
+    // Lightweight remote config refresh (called on mount, Socket.IO config.updated, app resume, and online recovery)
+    const refreshRemoteConfig = useCallback(async (targetOverride) => {
+        try {
+            const target = targetOverride || APP_TARGET;
+            const res = await SystemService.getPublicRemoteConfig(target);
+            if (res.data?.success && res.data?.data) {
+                const cfg = res.data.data;
+                writeCachedRemoteConfig(cfg);
+                setRemoteConfig(cfg);
+                writeSystemSettingsCache(cfg);
+                setSystemSettings((prev) => ({ ...prev, ...cfg }));
+                if (cfg.themeSettings) {
+                    applyThemeSettings(cfg.themeSettings, null, activeThemeTarget);
+                }
+                const resolved = resolveBrandingForTarget(cfg, target);
+                setActiveBranding((prev) => ({ ...(prev || {}), ...resolved, role: target === 'web' ? currentBrandingRole : target }));
+                return cfg;
+            }
+        } catch (err) {
+            // Preserve last known valid cached configuration on network failure
+            console.warn("Remote config refresh failed, preserving cached config:", err?.message);
+        }
+        return null;
+    }, [currentBrandingRole]);
+
     // Unified setting and branding fetcher
     const fetchSystemAndBranding = useCallback(async (targetRole) => {
         const roleToFetch = targetRole || currentBrandingRole;
         try {
-            // Fetch system settings
+            // Fetch public remote config (branding, theme, maintenance, releases)
+            await refreshRemoteConfig(APP_TARGET);
+
+            // Fetch system settings (includes non-sensitive booking/wallet/refund flags)
             const globalRes = await SystemService.getSystemSetting();
             if (globalRes.data?.success) {
                 const settingsData = globalRes.data.data;
@@ -136,12 +190,12 @@ export const AuthProvider = ({ children }) => {
             if (brandingRes.data?.success) {
                 const brandingData = { ...brandingRes.data.data, role: roleToFetch };
                 localStorage.setItem(`branding_${roleToFetch}`, JSON.stringify(brandingData));
-                setActiveBranding(brandingData);
+                setActiveBranding((prev) => ({ ...(prev || {}), ...brandingData }));
             }
         } catch (error) {
             console.error("Failed to fetch system/branding settings:", error);
         }
-    }, [currentBrandingRole]);
+    }, [currentBrandingRole, refreshRemoteConfig]);
 
     // Fetch system and branding data on mount and on branding role changes
     useEffect(() => {
@@ -424,9 +478,11 @@ export const AuthProvider = ({ children }) => {
         showToast,
         isTokenExpired,
         systemSettings,
+        remoteConfig,
         activeBranding,
-        fetchSystemAndBranding
-    }), [token, refreshToken, role, user, isAdmin, isDeepLink, intendedRoute, API, refreshUser, updateUserData, systemSettings, activeBranding, fetchSystemAndBranding]);
+        fetchSystemAndBranding,
+        refreshRemoteConfig
+    }), [token, refreshToken, role, user, isAdmin, isDeepLink, intendedRoute, API, refreshUser, updateUserData, systemSettings, remoteConfig, activeBranding, fetchSystemAndBranding, refreshRemoteConfig]);
 
     return (
         <AuthContext.Provider value={contextValue}>

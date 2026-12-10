@@ -22,11 +22,6 @@ const Footer = () => {
   const [email, setEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState(null);
 
-  const handleInstallClick = (e) => {
-    e.preventDefault();
-    window.dispatchEvent(new CustomEvent('triggerPwaInstall'));
-  };
-
   const handleNewsletterSubmit = (e) => {
     e.preventDefault();
     if (email) {
@@ -182,17 +177,24 @@ const Footer = () => {
             </div>
 
             {/* App Download */}
-            <div className="pt-2">
-              <h3 className="text-white font-semibold text-base mb-4 tracking-wide">Download Our App</h3>
+            <div className="pt-2 space-y-2.5">
+              <h3 className="text-white font-semibold text-base mb-2 tracking-wide">Download Our App</h3>
 
-              {/* Web App (PWA) Button */}
-              <button
-                onClick={handleInstallClick}
-                className="w-full flex items-center justify-center gap-2 bg-accent/10 hover:bg-accent/20 border border-accent/30 rounded-xl py-3 px-4 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group mt-1"
+              <Link
+                to="/download-app"
+                className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white rounded-xl py-3 px-4 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <span className="text-xs font-bold uppercase tracking-wider">Android Apps (APK)</span>
+              </Link>
+
+              {/* Web App (PWA) Link */}
+              <Link
+                to="/download-app"
+                className="w-full flex items-center justify-center gap-2 bg-accent/10 hover:bg-accent/20 border border-accent/30 rounded-xl py-3 px-4 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group"
               >
                 <ShieldCheck className="w-4 h-4 text-accent" />
-                <span className="text-xs font-bold text-accent uppercase tracking-wider">Launch Web App</span>
-              </button>
+                <span className="text-xs font-bold text-accent uppercase tracking-wider">Install Web App (PWA)</span>
+              </Link>
             </div>
           </div>
         </div>
