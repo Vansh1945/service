@@ -5,8 +5,6 @@ import {
   Smartphone,
   Download,
   CheckCircle2,
-  Copy,
-  Check,
   Share2,
   ExternalLink,
   Clock,
@@ -47,8 +45,6 @@ const resolveApiDownloadUrl = (target) => {
 
 const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton }) => {
   const [showInstructions, setShowInstructions] = useState(false);
-  const [showTechDetails, setShowTechDetails] = useState(false);
-  const [copiedChecksum, setCopiedChecksum] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   const isCustomer = app.id === 'customer';
@@ -59,18 +55,6 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rajelectricalservices.vercel.app';
     return `${origin}/download/${app.id}`;
   }, [app.id]);
-
-  const handleCopyChecksum = async () => {
-    if (!app.sha256) return;
-    try {
-      await navigator.clipboard.writeText(app.sha256);
-      setCopiedChecksum(true);
-      toast('SHA-256 checksum copied', 'success');
-      setTimeout(() => setCopiedChecksum(false), 2000);
-    } catch {
-      toast('Could not copy checksum', 'error');
-    }
-  };
 
   const handleShare = async (channel) => {
     const text = `Get ${app.name} (${app.subtitle}): ${shareUrl}`;
@@ -213,44 +197,6 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-
-        {/* Collapsible Technical Details (Package ID + Checksum) */}
-        {isPublished && (
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowTechDetails((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-muted hover:text-text-main"
-            >
-              <span>Technical Details &amp; Checksum</span>
-              {showTechDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-            </button>
-            {showTechDetails && (
-              <div className="mt-2 rounded-xl border border-border bg-surface-muted p-3 space-y-2 text-[11px]">
-                <div className="flex items-center justify-between">
-                  <span className="text-text-muted">Package ID:</span>
-                  <span className="font-mono font-semibold text-text-main">{app.appId}</span>
-                </div>
-                {app.sha256 && (
-                  <div className="space-y-1 pt-1 border-t border-border/60">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold uppercase text-text-muted">SHA-256 Checksum</span>
-                      <button
-                        type="button"
-                        onClick={handleCopyChecksum}
-                        className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
-                      >
-                        {copiedChecksum ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                        {copiedChecksum ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <p className="font-mono text-text-secondary break-all">{app.sha256}</p>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         )}
       </div>
