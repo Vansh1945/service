@@ -1128,23 +1128,44 @@ const downloadPublishedApk = async (req, res, next) => {
     }
 
     const downloadName = `raj-${target}-v${String(versionName).replace(/[^a-zA-Z0-9._-]/g, '_')}.apk`;
-    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-    res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'public, max-age=300');
-    if (apkSize > 0) {
-      res.setHeader('Content-Length', String(apkSize));
+    const sendApkHeaders = (contentLength) => {
+      res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      if (contentLength && Number(contentLength) > 0) {
+        res.setHeader('Content-Length', String(contentLength));
+      }
+    };
+
+    let fetchUrl = apkUrl;
+    if (isCloudinaryConfigured() && /res\.cloudinary\.com\/[^/]+\/raw\/upload\//i.test(apkUrl)) {
+      const match = apkUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+)$/i);
+      if (match && match[1]) {
+        const publicId = decodeURIComponent(match[1]);
+        fetchUrl = cloudinary.utils.private_download_url(publicId, '', {
+          resource_type: 'raw',
+          type: 'upload',
+          expires_at: Math.floor(Date.now() / 1000) + 300,
+        });
+      }
     }
 
-    if (apkUrl.startsWith('https://') || apkUrl.startsWith('http://')) {
-      const client = apkUrl.startsWith('https://') ? https : http;
-      const upstreamReq = client.get(apkUrl, (upstreamRes) => {
+    if (fetchUrl.startsWith('https://') || fetchUrl.startsWith('http://')) {
+      const client = fetchUrl.startsWith('https://') ? https : http;
+      const upstreamReq = client.get(fetchUrl, (upstreamRes) => {
         if (upstreamRes.statusCode >= 300 && upstreamRes.statusCode < 400 && upstreamRes.headers.location) {
+          upstreamRes.resume();
           return res.redirect(302, upstreamRes.headers.location);
         }
         if (upstreamRes.statusCode !== 200) {
-          return res.status(502).json({ success: false, message: 'Upstream APK storage returned an error.' });
+          upstreamRes.resume();
+          return res.status(502).json({
+            success: false,
+            message: `Upstream APK storage returned HTTP ${upstreamRes.statusCode}.`,
+          });
         }
+        sendApkHeaders(upstreamRes.headers['content-length'] || apkSize);
         upstreamRes.pipe(res);
       });
       upstreamReq.on('error', (err) => {
@@ -1160,6 +1181,8 @@ const downloadPublishedApk = async (req, res, next) => {
     if (!fs.existsSync(localPath)) {
       return res.status(404).json({ success: false, message: 'APK binary file not found on storage.' });
     }
+    const stat = fs.statSync(localPath);
+    sendApkHeaders(stat.size || apkSize);
     return fs.createReadStream(localPath).pipe(res);
   } catch (error) {
     global.logger.error(`[RemoteConfigController.downloadPublishedApk] ${error.message}`, error);
