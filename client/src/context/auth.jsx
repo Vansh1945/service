@@ -336,6 +336,11 @@ export const AuthProvider = ({ children }) => {
             setRole(finalRole);
             setUser(userObj);
 
+            // Associate existing installation record with authenticated user (non-blocking)
+            import("../services/appAnalyticsTracker")
+              .then((m) => m.syncInstallation?.())
+              .catch(() => {});
+
             // Check for redirectTo query parameter
             const urlParams = new URLSearchParams(window.location.search);
             const redirectTo = urlParams.get('redirectTo');
@@ -353,6 +358,8 @@ export const AuthProvider = ({ children }) => {
                 } else if (finalRole === 'provider') {
                     if (userObj.profileComplete === false) {
                         navigate('/register-provider', { replace: true });
+                    } else if (userObj.approved === false) {
+                        navigate('/provider/profile', { replace: true });
                     } else if (!userObj.testPassed) {
                         navigate('/provider/test', { replace: true });
                     } else {

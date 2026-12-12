@@ -179,14 +179,28 @@ const handleSessionExpiry = () => {
     eraseCookie("refreshToken");
     eraseCookie("role");
     eraseCookie("user");
-    const persistentDeviceId = localStorage.getItem("persistentDeviceId");
-    const tempFcmToken = localStorage.getItem("tempFcmToken");
-    const fcmToken = localStorage.getItem("fcmToken");
+    const keysToPreserve = [
+        "persistentDeviceId",
+        "tempFcmToken",
+        "fcmToken",
+        "installMode",
+        "installRole",
+        "raj_public_remote_config_v1"
+    ];
+    const preserved = {};
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (keysToPreserve.includes(key) || key.startsWith("app_version_") || key.startsWith("branding_"))) {
+            preserved[key] = localStorage.getItem(key);
+        }
+    }
     localStorage.clear();
     sessionStorage.clear();
-    if (persistentDeviceId) localStorage.setItem("persistentDeviceId", persistentDeviceId);
-    if (tempFcmToken) localStorage.setItem("tempFcmToken", tempFcmToken);
-    if (fcmToken) localStorage.setItem("fcmToken", fcmToken);
+    Object.entries(preserved).forEach(([k, v]) => {
+        if (v !== null && v !== undefined) {
+            localStorage.setItem(k, v);
+        }
+    });
 
     toast.error("Session expired. Please log in again.", { title: "Session Expired" });
 

@@ -2220,6 +2220,58 @@ class PaymentService {
       const settings = await SystemConfig.findOne().lean();
       const isRazorpayXEnabled = Boolean(settings?.payoutSettings?.razorpayxEnabled && process.env.RAZORPAYX_KEY_ID);
 
+      if (!isRazorpayXEnabled) {
+        // Validate manual offline transfer inputs BEFORE claiming the record
+        if (!transactionReference) {
+          await safeAbort(session);
+          safeEnd(session);
+          return res.status(400).json({ success: false, message: "Transaction reference is required for manual approval" });
+        }
+        if (!utrNo) {
+          await safeAbort(session);
+          safeEnd(session);
+          return res.status(400).json({ success: false, message: "UTR number is required for manual approval" });
+        }
+        if (!transferDate || !transferTime) {
+          await safeAbort(session);
+          safeEnd(session);
+          return res.status(400).json({ success: false, message: "Transfer date and time are required for manual approval" });
+        }
+      }
+
+      // Atomically claim the withdrawal record to prevent concurrent double-approval / double-payout
+      const claimQuery = {
+        _id: id,
+        isHeld: { $ne: true },
+        status: { $in: ['requested', 'processing', 'under_review', 'approved'] }
+      };
+      const claimUpdate = isRazorpayXEnabled
+        ? { $set: { status: 'processing', admin: req.admin._id } }
+        : {
+            $set: {
+              status: 'transferred',
+              withdrawalType: 'manual_bulk',
+              transactionReference,
+              utrNo,
+              transferDate: new Date(transferDate),
+              transferTime,
+              adminRemark: notes || '',
+              admin: req.admin._id,
+              completedAt: new Date()
+            }
+          };
+
+      const claimedRecord = session
+        ? await PaymentRecord.findOneAndUpdate(claimQuery, claimUpdate, { new: true, session }).populate("provider")
+        : await PaymentRecord.findOneAndUpdate(claimQuery, claimUpdate, { new: true }).populate("provider");
+
+      if (!claimedRecord) {
+        await safeAbort(session);
+        safeEnd(session);
+        return res.status(409).json({ success: false, message: "Withdrawal request is already being processed or was modified concurrently." });
+      }
+      paymentRecord = claimedRecord;
+
       if (isRazorpayXEnabled) {
         // --- Automatic RazorpayX Payout Flow ---
         await safeCommit(session);
@@ -2227,6 +2279,15 @@ class PaymentService {
 
         try {
           const payoutRes = await executeRazorpayXPayout(paymentRecord, paymentRecord.provider, settings?.payoutSettings?.razorpayxAccountNumber);
+          try {
+            const { emitWalletSync } = require('../../shared/socket/realtime-events');
+            emitWalletSync({
+              eventType: 'withdrawal.updated',
+              entityId: paymentRecord._id,
+              providerId: paymentRecord.provider?._id,
+              data: { status: 'processing', amount: paymentRecord.amount }
+            });
+          } catch (_) { /* non-blocking */ }
           return res.status(200).json({
             success: true,
             message: "RazorpayX payout initiated successfully",
@@ -2242,43 +2303,9 @@ class PaymentService {
           }
           return res.status(500).json({
             success: false,
-            message: `RazorpayX payout failed: ${payoutErr.message}`
+            message: "RazorpayX payout initiation failed. Please check payout logs or retry."
           });
         }
-      }
-
-      // --- Manual Offline Transfer Flow (Default) ---
-      if (!transactionReference) {
-        await safeAbort(session);
-        safeEnd(session);
-        return res.status(400).json({ success: false, message: "Transaction reference is required for manual approval" });
-      }
-
-      if (!utrNo) {
-        await safeAbort(session);
-        safeEnd(session);
-        return res.status(400).json({ success: false, message: "UTR number is required for manual approval" });
-      }
-
-      if (!transferDate || !transferTime) {
-        await safeAbort(session);
-        safeEnd(session);
-        return res.status(400).json({ success: false, message: "Transfer date and time are required for manual approval" });
-      }
-
-      paymentRecord.status = "transferred";
-      paymentRecord.withdrawalType = "manual_bulk";
-      paymentRecord.transactionReference = transactionReference;
-      paymentRecord.utrNo = utrNo;
-      paymentRecord.transferDate = new Date(transferDate);
-      paymentRecord.transferTime = transferTime;
-      paymentRecord.adminRemark = notes || "";
-      paymentRecord.admin = req.admin._id;
-      paymentRecord.completedAt = new Date();
-      if (session) {
-        await paymentRecord.save({ session });
-      } else {
-        await paymentRecord.save();
       }
 
       const providerDoc = paymentRecord.provider;
@@ -2299,6 +2326,17 @@ class PaymentService {
 
       // Recalculate/sync balance immediately
       await syncEarningsStatus(paymentRecord.provider._id);
+
+      try {
+        const { emitWalletSync } = require('../../shared/socket/realtime-events');
+        emitWalletSync({
+          eventType: 'withdrawal.updated',
+          entityId: paymentRecord._id,
+          providerId: paymentRecord.provider?._id,
+          balance: providerDoc.wallet?.availableBalance,
+          data: { status: 'transferred', amount: paymentRecord.amount }
+        });
+      } catch (_) { /* non-blocking */ }
 
       try {
         sendNotification(
@@ -2333,8 +2371,7 @@ class PaymentService {
       console.error("Error approving withdrawal:", error);
       return res.status(500).json({
         success: false,
-        message: "Server error",
-        error: error.message
+        message: "Failed to approve withdrawal request. Please try again."
       });
     }
   }
@@ -2491,7 +2528,42 @@ class PaymentService {
         return res.status(400).json({ success: false, message: `Cannot reject a request with status: ${paymentRecord.status}` });
       }
 
-      const provider = paymentRecord.provider;
+      // Atomically claim the withdrawal record as rejected before crediting provider wallet
+      const claimedReject = session
+        ? await PaymentRecord.findOneAndUpdate(
+            { _id: id, status: { $in: ['requested', 'processing', 'under_review'] } },
+            {
+              $set: {
+                status: 'rejected',
+                rejectionReason: rejectionReason || 'No reason provided',
+                adminRemark: adminRemark || '',
+                admin: req.admin._id,
+                completedAt: new Date()
+              }
+            },
+            { new: true, session }
+          ).populate("provider")
+        : await PaymentRecord.findOneAndUpdate(
+            { _id: id, status: { $in: ['requested', 'processing', 'under_review'] } },
+            {
+              $set: {
+                status: 'rejected',
+                rejectionReason: rejectionReason || 'No reason provided',
+                adminRemark: adminRemark || '',
+                admin: req.admin._id,
+                completedAt: new Date()
+              }
+            },
+            { new: true }
+          ).populate("provider");
+
+      if (!claimedReject) {
+        await safeAbort(session);
+        safeEnd(session);
+        return res.status(409).json({ success: false, message: "Withdrawal request was already processed or modified concurrently." });
+      }
+
+      const provider = claimedReject.provider;
       if (!provider) {
         throw new Error('Provider not found for this payment record.');
       }
@@ -2501,7 +2573,7 @@ class PaymentService {
         ? await Provider.findOneAndUpdate(
           { _id: provider._id },
           {
-            $inc: { 'wallet.availableBalance': paymentRecord.amount },
+            $inc: { 'wallet.availableBalance': claimedReject.amount },
             $set: { 'wallet.lastUpdated': new Date() }
           },
           { new: true, session }
@@ -2509,41 +2581,29 @@ class PaymentService {
         : await Provider.findOneAndUpdate(
           { _id: provider._id },
           {
-            $inc: { 'wallet.availableBalance': paymentRecord.amount },
+            $inc: { 'wallet.availableBalance': claimedReject.amount },
             $set: { 'wallet.lastUpdated': new Date() }
           },
           { new: true }
         );
 
       const balanceAfter = updatedProvider?.wallet?.availableBalance || 0;
-      const balanceBefore = balanceAfter - paymentRecord.amount;
-
-      // Update payment record
-      paymentRecord.status = "rejected";
-      paymentRecord.rejectionReason = rejectionReason || "No reason provided";
-      paymentRecord.adminRemark = adminRemark || "";
-      paymentRecord.admin = req.admin._id;
-      paymentRecord.completedAt = new Date();
-      if (session) {
-        await paymentRecord.save({ session });
-      } else {
-        await paymentRecord.save();
-      }
+      const balanceBefore = balanceAfter - claimedReject.amount;
 
       // Log withdrawal rejection transaction for provider audit visibility
       const rejectionTx = new Transaction({
-        booking: paymentRecord._id,
-        bookingId: paymentRecord.transactionReference || `WDL-REJ-${Date.now()}`,
+        booking: claimedReject._id,
+        bookingId: claimedReject.transactionReference || `WDL-REJ-${Date.now()}`,
         user: provider._id,
         provider: provider._id,
-        amount: paymentRecord.amount,
+        amount: claimedReject.amount,
         paymentStatus: 'completed',
         paymentMethod: 'wallet',
         type: 'withdrawalrejection',
         balanceBefore: balanceBefore,
         balanceAfter: balanceAfter,
         approvedBy: req.admin ? req.admin._id : null,
-        description: `Withdrawal request (${paymentRecord.transactionReference || paymentRecord._id}) rejected. ₹${paymentRecord.amount} refunded to wallet. Reason: ${rejectionReason || 'No reason provided'}`
+        description: `Withdrawal request (${claimedReject.transactionReference || claimedReject._id}) rejected. ₹${claimedReject.amount} refunded to wallet. Reason: ${rejectionReason || 'No reason provided'}`
       });
       if (session) {
         await rejectionTx.save({ session });
@@ -2557,23 +2617,34 @@ class PaymentService {
       // Recalculate/sync balance immediately
       await syncEarningsStatus(provider._id);
 
+      try {
+        const { emitWalletSync } = require('../../shared/socket/realtime-events');
+        emitWalletSync({
+          eventType: 'withdrawal.updated',
+          entityId: claimedReject._id,
+          providerId: provider._id,
+          balance: balanceAfter,
+          data: { status: 'rejected', amount: claimedReject.amount }
+        });
+      } catch (_) { /* non-blocking */ }
+
       // Notify provider about rejection
       try {
         sendNotification(
           provider._id,
           'provider',
           'Withdrawal Rejected',
-          `Your withdrawal request for ₹${paymentRecord.netAmount} was rejected: ${paymentRecord.rejectionReason}`,
+          `Your withdrawal request for ₹${claimedReject.netAmount} was rejected: ${claimedReject.rejectionReason}`,
           'withdrawal',
-          paymentRecord._id
+          claimedReject._id
         );
         await sendMail({
           to: provider.email,
           templateType: 'withdrawRejected',
           variables: {
             name: provider.name,
-            withdrawAmount: paymentRecord.amount,
-            reason: paymentRecord.rejectionReason,
+            withdrawAmount: claimedReject.amount,
+            reason: claimedReject.rejectionReason,
             date: new Date().toLocaleDateString()
           }
         });
@@ -2582,7 +2653,7 @@ class PaymentService {
       return res.status(200).json({
         success: true,
         message: "Withdrawal request rejected successfully",
-        data: paymentRecord
+        data: claimedReject
       });
 
     } catch (error) {
@@ -2591,8 +2662,7 @@ class PaymentService {
       console.error("Error rejecting withdrawal:", error);
       return res.status(500).json({
         success: false,
-        message: "Server error",
-        error: error.message
+        message: "Failed to reject withdrawal request. Please try again."
       });
     }
   }

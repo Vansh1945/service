@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../../context/auth';
+import { useSocket } from '../../../socket/SocketContext';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../../../components/ui/Toast';
 
@@ -81,6 +82,21 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchDashboardData(true);
   }, [fetchDashboardData, filterType, year, financialYear, month, quarter, zoneIds]);
+
+  const { subscribeEvent, onSyncRequired } = useSocket() || {};
+  useEffect(() => {
+    if (!subscribeEvent) return;
+    const handleSync = () => fetchDashboardData(false);
+    const unsubs = [
+      subscribeEvent('dashboard.updated', handleSync),
+      subscribeEvent('booking-updated', handleSync),
+      subscribeEvent('transaction.updated', handleSync),
+      subscribeEvent('wallet.updated', handleSync),
+      subscribeEvent('withdrawal.updated', handleSync),
+      onSyncRequired ? onSyncRequired(handleSync) : () => {}
+    ];
+    return () => unsubs.forEach((u) => typeof u === 'function' && u());
+  }, [subscribeEvent, onSyncRequired, fetchDashboardData]);
 
   // Handle chart rendering delay to avoid width(-1) error
   useEffect(() => {

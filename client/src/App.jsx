@@ -19,6 +19,13 @@ import ServerUnavailableScreen from "./components/ServerUnavailableScreen";
 import { SocketProvider, useSocket } from "./socket/SocketContext";
 import { resolveBrandingForTarget } from "./utils/remoteConfigCache";
 import { initOtaLifecycleListeners, checkAndProcessOtaUpdate } from "./services/otaUpdateService";
+import {
+  syncInstallation,
+  sendHeartbeat,
+  trackAnalyticsEvent,
+  detectAnalyticsPlatform,
+  getSessionId,
+} from "./services/appAnalyticsTracker";
 
 const EmptyTargetRoute = () => null;
 const appBuildTarget = import.meta.env.VITE_APP_TARGET || 'web';
@@ -239,7 +246,13 @@ const RemoteConfigRealtimeSync = ({ refreshRemoteConfig }) => {
 
     const unsubConfig = subscribeEvent('config.updated', handleEvent);
     const unsubBranding = subscribeEvent('branding.updated', handleEvent);
-    const unsubRelease = subscribeEvent('release.published', handleEvent);
+    const unsubRelease = subscribeEvent('release.published', (payload) => {
+      handleEvent(payload);
+      const eventTarget = payload?.target || 'all';
+      if (eventTarget === 'all' || eventTarget === APP_TARGET) {
+        window.dispatchEvent(new CustomEvent('appUpdateReceived', { detail: payload }));
+      }
+    });
     const unsubOta = subscribeEvent('ota.published', (payload) => {
       const eventTarget = payload?.target || 'all';
       if (eventTarget === 'all' || eventTarget === APP_TARGET) {
@@ -259,6 +272,57 @@ const RemoteConfigRealtimeSync = ({ refreshRemoteConfig }) => {
 
   useEffect(() => {
     return initOtaLifecycleListeners();
+  }, []);
+
+  // Lightweight foreground-only installation & session presence tracking (non-blocking)
+  useEffect(() => {
+    syncInstallation();
+    sendHeartbeat('start', window.location.pathname);
+
+    const platform = detectAnalyticsPlatform();
+    if (!isNativePlatform()) {
+      const evType = platform === 'pwa' ? 'pwa_launch' : 'website_visit';
+      trackAnalyticsEvent(evType, { idempotencyKey: `${evType}_${getSessionId()}` });
+    }
+
+    let timerId = null;
+    const startHeartbeat = () => {
+      if (timerId) clearInterval(timerId);
+      timerId = setInterval(() => {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          sendHeartbeat('heartbeat', window.location.pathname);
+        }
+      }, 60000);
+    };
+    const stopHeartbeat = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    if (document.visibilityState === 'visible') startHeartbeat();
+
+    const onVisChange = () => {
+      if (document.visibilityState === 'visible') {
+        sendHeartbeat('heartbeat', window.location.pathname);
+        startHeartbeat();
+      } else {
+        stopHeartbeat();
+      }
+    };
+    const onPageHide = () => {
+      stopHeartbeat();
+      sendHeartbeat('end', window.location.pathname);
+    };
+
+    document.addEventListener('visibilitychange', onVisChange);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      stopHeartbeat();
+      document.removeEventListener('visibilitychange', onVisChange);
+      window.removeEventListener('pagehide', onPageHide);
+    };
   }, []);
 
   return null;

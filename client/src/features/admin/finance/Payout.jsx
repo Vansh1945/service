@@ -5,6 +5,7 @@ import Processing from '../../../components/ui/Processing';
 import TableSkeleton from '../../../components/ui-skeletons/TableSkeleton';
 import StatCard from '../../../components/ui/StatCard';
 import { useAuth } from '../../../context/auth';
+import { useSocket } from '../../../socket/SocketContext';
 import * as PaymentService from '../../../services/PaymentService';
 import { toast } from '../../../components/ui/Toast';
 import DatePicker from 'react-datepicker';
@@ -302,6 +303,19 @@ const AdminPayout = () => {
   }, [getMergedQuery, page, limit, filters]);
 
   useEffect(() => { fetchWithdrawals(); }, [fetchWithdrawals]);
+
+  const { subscribeEvent, onSyncRequired } = useSocket() || {};
+  useEffect(() => {
+    if (!subscribeEvent) return;
+    const handleSync = () => fetchWithdrawals();
+    const unsubs = [
+      subscribeEvent('withdrawal.updated', handleSync),
+      subscribeEvent('wallet.updated', handleSync),
+      subscribeEvent('dashboard.updated', (p) => { if (!p?.scope || p.scope === 'finance') handleSync(); }),
+      onSyncRequired ? onSyncRequired(handleSync) : () => {}
+    ];
+    return () => unsubs.forEach((u) => typeof u === 'function' && u());
+  }, [subscribeEvent, onSyncRequired, fetchWithdrawals]);
 
   const handleView = (w) => {
     setSelectedDetails(w);

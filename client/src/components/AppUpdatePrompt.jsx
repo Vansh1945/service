@@ -5,6 +5,7 @@ import { Download, RefreshCw, ShieldAlert, X, ExternalLink } from 'lucide-react'
 import { APP_TARGET, isNativePlatform } from '../config/appTarget';
 import { useAuth } from '../context/auth';
 import { resolveBrandingForTarget } from '../utils/remoteConfigCache';
+import { trackAnalyticsEvent } from '../services/appAnalyticsTracker';
 
 const DISMISSED_VERSION_KEY = 'raj_dismissed_update_version';
 
@@ -25,7 +26,7 @@ const isCriticalPaymentActive = (pathname = '') => {
  * against published Customer / Provider release metadata.
  */
 const AppUpdatePrompt = () => {
-  const { remoteConfig, refreshRemoteConfig } = useAuth();
+  const { remoteConfig, refreshRemoteConfig, isAuthenticated } = useAuth();
   const location = useLocation();
   const [installedInfo, setInstalledInfo] = useState(null);
   const [dismissedVersion, setDismissedVersion] = useState(() => {
@@ -56,6 +57,9 @@ const AppUpdatePrompt = () => {
   useEffect(() => {
     if (!isTargetNativeApp) return;
     readInstalledVersion();
+    if (isAuthenticated) {
+      refreshRemoteConfig?.(APP_TARGET);
+    }
 
     const stateHandle = CapApp.addListener('appStateChange', ({ isActive }) => {
       if (isActive) {
@@ -79,34 +83,43 @@ const AppUpdatePrompt = () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('appUpdateReceived', onAppUpdateEvent);
     };
-  }, [isTargetNativeApp, readInstalledVersion, refreshRemoteConfig]);
+  }, [isTargetNativeApp, isAuthenticated, readInstalledVersion, refreshRemoteConfig]);
 
-  if (!isTargetNativeApp || !installedInfo || !remoteConfig?.appReleases) {
+  const release = remoteConfig?.appReleases?.[APP_TARGET];
+  const installedCode = Number(installedInfo?.versionCode || 1);
+  const latestCode = Number(release?.latestVersionCode || 1);
+  const minSupportedCode = Number(release?.minSupportedVersionCode || 1);
+  const hasDownloadLink = Boolean((release?.apkUrl && release?.storageAvailable !== false) || release?.playStoreUrl);
+  const isMandatory = Boolean(release && (installedCode < minSupportedCode || (release.updateType === 'mandatory' && installedCode < latestCode)));
+  const isOptional = Boolean(release && !isMandatory && installedCode < latestCode);
+  const shouldShowBanner = Boolean(
+    isTargetNativeApp &&
+      installedInfo &&
+      release &&
+      hasDownloadLink &&
+      !isCriticalPaymentActive(location.pathname) &&
+      (isMandatory || (isOptional && dismissedVersion < latestCode))
+  );
+
+  useEffect(() => {
+    if (!shouldShowBanner) return;
+    const sessionDay = new Date().toISOString().slice(0, 10);
+    trackAnalyticsEvent('update_detected', {
+      versionCode: latestCode,
+      idempotencyKey: `upd_det_${APP_TARGET}_${latestCode}_${sessionDay}`,
+    });
+    trackAnalyticsEvent('update_banner_displayed', {
+      versionCode: latestCode,
+      idempotencyKey: `upd_ban_${APP_TARGET}_${latestCode}_${sessionDay}`,
+    });
+  }, [shouldShowBanner, latestCode]);
+
+  if (!shouldShowBanner) {
     return null;
   }
 
-  // Never interrupt active Razorpay payments or critical checkout flows
-  if (isCriticalPaymentActive(location.pathname)) {
-    return null;
-  }
-
-  const release = remoteConfig.appReleases[APP_TARGET];
-  if (!release) return null;
   const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
   const formattedSize = release.apkSize ? `${(Number(release.apkSize) / (1024 * 1024)).toFixed(2)} MB` : '';
-
-  const installedCode = Number(installedInfo.versionCode || 1);
-  const latestCode = Number(release.latestVersionCode || 1);
-  const minSupportedCode = Number(release.minSupportedVersionCode || 1);
-
-  const hasDownloadLink = Boolean((release.apkUrl && release.storageAvailable !== false) || release.playStoreUrl);
-  if (!hasDownloadLink) return null;
-
-  const isMandatory = installedCode < minSupportedCode || (release.updateType === 'mandatory' && installedCode < latestCode);
-  const isOptional = !isMandatory && installedCode < latestCode;
-
-  if (!isMandatory && !isOptional) return null;
-  if (isOptional && dismissedVersion >= latestCode) return null;
 
   const downloadUrl = release.playStoreUrl || (
     release.apkUrl?.startsWith('http')
@@ -116,6 +129,7 @@ const AppUpdatePrompt = () => {
 
   const handleDismiss = () => {
     if (isMandatory) return;
+    trackAnalyticsEvent('update_postponed', { versionCode: latestCode });
     setDismissedVersion(latestCode);
     try {
       sessionStorage.setItem(DISMISSED_VERSION_KEY, String(latestCode));
@@ -193,6 +207,7 @@ const AppUpdatePrompt = () => {
             href={downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackAnalyticsEvent('update_now_clicked', { versionCode: latestCode })}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover shadow-sm"
           >
             {release.playStoreUrl ? <ExternalLink className="w-4 h-4" /> : <Download className="w-4 h-4" />}

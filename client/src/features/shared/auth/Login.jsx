@@ -135,7 +135,9 @@ const LoginPage = () => {
       } else if (role === 'provider') {
         if (user?.profileComplete === false) {
           navigate('/register-provider', { replace: true });
-        } else if (user?.approved) {
+        } else if (user?.approved === false) {
+          navigate('/provider/profile', { replace: true });
+        } else {
           navigate(user?.testPassed ? '/provider/dashboard' : '/provider/test', { replace: true });
         }
       } else {
@@ -221,7 +223,7 @@ const LoginPage = () => {
         const result = await signInWithPopup(auth, provider);
         const firebaseToken = await result.user.getIdToken();
 
-        const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer' });
+        const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
         const data = response.data;
 
         if (data.token && data.user) {

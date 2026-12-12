@@ -9,6 +9,7 @@ const firebaseAdmin = require('../../shared/config/firebase-admin');
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 const hashToken = (raw) => crypto.createHash('sha256').update(raw).digest('hex');
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === 'production';
@@ -83,23 +84,25 @@ exports.Login = async (req, res, next) => {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedPassword = password.trim();
 
+    const safeEmailRegex = new RegExp(`^${escapeRegex(trimmedEmail)}$`, 'i');
+
     // Try to find user in all collections with case-insensitive search
     let user = await User.findOne({
-      email: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+      email: { $regex: safeEmailRegex }
     }).select('+password');
 
     let userType = 'customer';
 
     if (!user) {
       user = await Provider.findOne({
-        email: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+        email: { $regex: safeEmailRegex }
       }).select('+password +approved +blockedTill +deletionRequested +isDeleted');
       userType = 'provider';
     }
 
     if (!user) {
       user = await Admin.findOne({
-        email: { $regex: new RegExp(`^${trimmedEmail}$`, 'i') }
+        email: { $regex: safeEmailRegex }
       }).select('+password');
       userType = 'admin';
     }
@@ -240,29 +243,40 @@ exports.Login = async (req, res, next) => {
       }
     }
 
-    // Check Global Maintenance Mode Restrictions
+    // Check Global Maintenance Mode Restrictions (schedule & origin aware)
     try {
+      const { isTargetInMaintenance } = require('../system-setting/remote-config-service');
+      const origin = String(req.headers.origin || '').toLowerCase();
+      const isCapOrigin = reqAppTarget === 'customer' || reqAppTarget === 'provider' || origin === 'https://localhost' || origin === 'capacitor://localhost';
+      const nowMs = Date.now();
+
       if (userType === 'customer') {
-        if (settings?.maintenanceMode?.customer?.enabled) {
+        const targetKey = isCapOrigin ? 'customer' : 'customerWeb';
+        if (isTargetInMaintenance(settings?.maintenanceMode, targetKey, nowMs)) {
           return res.status(503).json({
             success: false,
             maintenance: true,
             role: 'customer',
+            target: targetKey,
             message:
-              settings.maintenanceMode.customer.message ||
+              settings.maintenanceMode[targetKey]?.message ||
+              settings.maintenanceMode.globalMessage ||
               'Customer services are under maintenance.'
           });
         }
       }
 
       if (userType === 'provider') {
-        if (settings?.maintenanceMode?.provider?.enabled) {
+        const targetKey = isCapOrigin ? 'provider' : 'providerWeb';
+        if (isTargetInMaintenance(settings?.maintenanceMode, targetKey, nowMs)) {
           return res.status(503).json({
             success: false,
             maintenance: true,
             role: 'provider',
+            target: targetKey,
             message:
-              settings.maintenanceMode.provider.message ||
+              settings.maintenanceMode[targetKey]?.message ||
+              settings.maintenanceMode.globalMessage ||
               'Provider services are under maintenance.'
           });
         }
@@ -594,9 +608,23 @@ exports.resendOTP = async (req, res, next) => {
 // ─────────────────────────────────────────────────────────────────────────────
 exports.firebaseLogin = async (req, res, next) => {
   try {
-    const { firebaseToken, role = 'customer' } = req.body;
+    const { firebaseToken, role = 'customer', appTarget } = req.body;
     if (!firebaseToken) {
       return res.status(400).json({ success: false, message: 'Firebase token required' });
+    }
+
+    const reqAppTarget = String(appTarget || '').trim().toLowerCase();
+    if (reqAppTarget === 'customer' && role !== 'customer') {
+      return res.status(403).json({
+        success: false,
+        message: 'This app is for customers only. Please use the Provider App to access your provider account.'
+      });
+    }
+    if (reqAppTarget === 'provider' && role !== 'provider') {
+      return res.status(403).json({
+        success: false,
+        message: 'This app is for service providers only. Please use the Customer App to access your customer account.'
+      });
     }
 
     // 1. Verify with Firebase Admin SDK
@@ -654,11 +682,23 @@ exports.firebaseLogin = async (req, res, next) => {
     }
     try {
       const { SystemConfig } = require('../system-setting/system-setting-model');
+      const { isTargetInMaintenance } = require('../system-setting/remote-config-service');
       const s = await SystemConfig.findOne();
-      if (userType === 'customer' && s?.maintenanceMode?.customer?.enabled)
-        return res.status(503).json({ success: false, maintenance: true, message: s.maintenanceMode.customer.message });
-      if (userType === 'provider' && s?.maintenanceMode?.provider?.enabled)
-        return res.status(503).json({ success: false, maintenance: true, message: s.maintenanceMode.provider.message });
+      const origin = String(req.headers.origin || '').toLowerCase();
+      const isCapOrigin = reqAppTarget === 'customer' || reqAppTarget === 'provider' || origin === 'https://localhost' || origin === 'capacitor://localhost';
+      const nowMs = Date.now();
+      if (userType === 'customer') {
+        const targetKey = isCapOrigin ? 'customer' : 'customerWeb';
+        if (isTargetInMaintenance(s?.maintenanceMode, targetKey, nowMs)) {
+          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: s.maintenanceMode[targetKey]?.message || s.maintenanceMode.globalMessage });
+        }
+      }
+      if (userType === 'provider') {
+        const targetKey = isCapOrigin ? 'provider' : 'providerWeb';
+        if (isTargetInMaintenance(s?.maintenanceMode, targetKey, nowMs)) {
+          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: s.maintenanceMode[targetKey]?.message || s.maintenanceMode.globalMessage });
+        }
+      }
     } catch (e) { }
 
     if (userType === 'provider') {
@@ -844,28 +884,39 @@ exports.logout = async (req, res, next) => {
   try {
     const refreshToken = extractRefreshToken(req);
     const { fcmToken, allDevices = false } = req.body;
-
-    // Logout must NOT remove FCM device token (Persistent Multi-Device FCM Notification Architecture)
+    const collections = [{ model: User }, { model: Provider }, { model: Admin }];
 
     if (refreshToken) {
       const tokenHash = hashToken(refreshToken);
-      const collections = [
-        { model: User }, { model: Provider }, { model: Admin }
-      ];
 
       for (const { model } of collections) {
         const found = await model.findOne({ 'refreshTokens.tokenHash': tokenHash });
         if (found) {
           if (allDevices) {
-            // Revoke all sessions
+            // Revoke all sessions and clear all registered FCM devices for this account
             found.refreshTokens.forEach(t => { t.isValid = false; });
+            if (Array.isArray(found.fcmDevices)) {
+              found.fcmDevices = [];
+            }
           } else {
             const t = found.refreshTokens.find(t => t.tokenHash === tokenHash);
             if (t) t.isValid = false;
+            // Disassociate the current device's FCM token so notifications never leak to the next user on this device
+            if (fcmToken && Array.isArray(found.fcmDevices)) {
+              found.fcmDevices = found.fcmDevices.filter(d => d.token !== fcmToken);
+            }
           }
           await found.save();
           break;
         }
+      }
+    } else if (fcmToken && typeof fcmToken === 'string') {
+      // Fallback: if refresh cookie was already absent/expired, still disassociate this device token
+      for (const { model } of collections) {
+        await model.updateMany(
+          { 'fcmDevices.token': fcmToken },
+          { $pull: { fcmDevices: { token: fcmToken } } }
+        );
       }
     }
 

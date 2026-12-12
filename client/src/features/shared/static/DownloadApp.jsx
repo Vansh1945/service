@@ -21,6 +21,7 @@ import { useAuth } from '../../../context/auth';
 import { toast } from '../../../components/ui/Toast';
 import { isNativePlatform } from '../../../config/appTarget';
 import * as SystemService from '../../../services/SystemService';
+import { trackAnalyticsEvent } from '../../../services/appAnalyticsTracker';
 
 const INSTALLATION_STEPS = [
   'Tap "Download App" above to save the app installer to your device.',
@@ -96,6 +97,11 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
 
   const handleDownloadApk = async () => {
     if (!isPublished) return;
+    trackAnalyticsEvent('apk_download_click', {
+      versionCode: app.versionCode ? Number(app.versionCode) : null,
+      downloadSource: app.isDirectExternal ? 'github_release' : 'web_download_page',
+      metadata: { targetApp: app.id },
+    });
     setDownloading(true);
     try {
       // Direct external HTTPS URLs (e.g. GitHub Releases) should download directly without hitting Render or CORS-blocked fetch()

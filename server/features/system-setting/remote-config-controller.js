@@ -9,6 +9,15 @@ const { validateMagicBytes } = require('../../shared/middlewares/upload');
 const { SystemConfig } = require('./system-setting-model');
 const { clearSystemConfigCache } = require('./system-setting-controller');
 const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
+
+const supersedeOtherPublishedApkReleases = (history = [], activeReleaseId) => {
+  if (!Array.isArray(history)) return;
+  history.forEach((entry) => {
+    if (entry && entry.status === 'published' && entry.releaseId !== activeReleaseId) {
+      entry.status = 'superseded';
+    }
+  });
+};
 const {
   isR2Configured,
   isCloudinaryConfigured,
@@ -714,15 +723,25 @@ const uploadApkRelease = async (req, res, next) => {
     }
 
     const currentLatestCode = Number(currentRelease.latestVersionCode || 0);
-    if (publishNow && currentRelease.apkUrl && versionCode < currentLatestCode) {
-      return res.status(400).json({
-        success: false,
-        message: `Cannot publish older versionCode (${versionCode}) over current published versionCode (${currentLatestCode}).`,
-      });
+    const repairReleaseId = (req.body.repairReleaseId || '').trim();
+    if (publishNow && currentRelease.apkUrl && !repairReleaseId) {
+      if (versionCode === currentLatestCode && currentRelease.sha256 && currentRelease.sha256 === verification.sha256) {
+        return res.status(200).json({
+          success: true,
+          idempotent: true,
+          message: `Release v${versionName} (Build ${versionCode}) is already published.`,
+          data: currentRelease.history?.find((h) => h.status === 'published') || currentRelease,
+        });
+      }
+      if (versionCode <= currentLatestCode) {
+        return res.status(400).json({
+          success: false,
+          message: `Cannot publish versionCode (${versionCode}) <= current published versionCode (${currentLatestCode}). Increment versionCode in build.gradle.`,
+        });
+      }
     }
 
     const safeBaseName = `raj-${target}-v${versionName.replace(/[^a-zA-Z0-9._-]/g, '_')}-c${versionCode}-${Date.now()}`;
-    const repairReleaseId = (req.body.repairReleaseId || '').trim();
     if (!config.appReleases) config.appReleases = {};
     if (!config.appReleases[target]) {
       config.appReleases[target] = { appId: ALLOWED_APP_IDS[target], history: [] };
@@ -880,6 +899,7 @@ const uploadApkRelease = async (req, res, next) => {
     const effectivePublish = publishNow || Boolean(existingRepairItem && existingRepairItem.status === 'published');
 
     if (effectivePublish) {
+      supersedeOtherPublishedApkReleases(config.appReleases[target].history, releaseId);
       Object.assign(config.appReleases[target], {
         appId: ALLOWED_APP_IDS[target],
         appLabel: releaseEntry.appLabel,
@@ -997,11 +1017,21 @@ const registerApkRelease = async (req, res, next) => {
     const currentRelease = config.appReleases?.[target] || {};
     const currentLatestCode = Number(currentRelease.latestVersionCode || 0);
 
-    if (publishNow && currentRelease.apkUrl && vCode < currentLatestCode) {
-      return res.status(400).json({
-        success: false,
-        message: `Cannot publish older versionCode (${vCode}) over current published versionCode (${currentLatestCode}).`,
-      });
+    if (publishNow && currentRelease.apkUrl) {
+      if (vCode === currentLatestCode && currentRelease.sha256 && currentRelease.sha256 === sha256.trim().toLowerCase()) {
+        return res.status(200).json({
+          success: true,
+          idempotent: true,
+          message: `Release v${versionName} (Build ${vCode}) is already published.`,
+          data: currentRelease.history?.find((h) => h.status === 'published') || currentRelease,
+        });
+      }
+      if (vCode <= currentLatestCode) {
+        return res.status(400).json({
+          success: false,
+          message: `Cannot publish versionCode (${vCode}) <= current published versionCode (${currentLatestCode}).`,
+        });
+      }
     }
 
     let resolvedExternalSize = Number(apkSize) || 0;
@@ -1054,6 +1084,7 @@ const registerApkRelease = async (req, res, next) => {
     config.appReleases[target].history.unshift(releaseEntry);
 
     if (publishNow) {
+      supersedeOtherPublishedApkReleases(config.appReleases[target].history, releaseId);
       Object.assign(config.appReleases[target], {
         appId: ALLOWED_APP_IDS[target],
         latestVersionName: releaseEntry.versionName,
@@ -1150,13 +1181,14 @@ const updateReleaseStatus = async (req, res, next) => {
         });
       }
       const currentLatest = Number(targetRel.latestVersionCode || 0);
-      if (targetRel.apkUrl && item.versionCode < currentLatest) {
+      if (targetRel.apkUrl && item.versionCode <= currentLatest && item.status !== 'published') {
         return res.status(400).json({
           success: false,
-          message: `Cannot publish older versionCode (${item.versionCode}) over newer published versionCode (${currentLatest}).`,
+          message: `Cannot publish versionCode (${item.versionCode}) <= current published versionCode (${currentLatest}).`,
         });
       }
 
+      supersedeOtherPublishedApkReleases(targetRel.history, item.releaseId);
       item.status = 'published';
       item.publishedAt = new Date();
       if (releaseType) item.releaseType = releaseType === 'mandatory' ? 'mandatory' : 'optional';
@@ -1346,6 +1378,19 @@ const downloadPublishedApk = async (req, res, next) => {
         message: `No published APK release is currently available for ${target}.`,
       });
     }
+
+    // Non-blocking APK download request tracking
+    try {
+      const AppAnalyticsEvent = require('../analytics/app-analytics-event-model');
+      AppAnalyticsEvent.create({
+        eventType: 'apk_download_request',
+        appTarget: target,
+        platform: 'website',
+        releaseId: activeRecord._id ? String(activeRecord._id) : null,
+        versionCode: activeRecord.versionCode ? Number(activeRecord.versionCode) : null,
+        downloadSource: String(req.query.source || req.headers.referer || 'direct').slice(0, 64),
+      }).catch(() => {});
+    } catch (_) { /* non-blocking */ }
 
     const brandName =
       activeRecord.appLabel ||

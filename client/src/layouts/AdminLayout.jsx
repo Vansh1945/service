@@ -99,6 +99,7 @@ const MENU_GROUPS = [
     items: [
       { name: 'Settings', path: '/admin/settings', icon: FiSettings },
       { name: 'Branding Management', path: '/admin/branding', icon: FiLayout },
+      { name: 'App Analytics & User Activity', path: '/admin/app-analytics', icon: FiActivity },
       { name: 'Email Templates', path: '/admin/email-templates', icon: FiMail },
       { name: 'PDF Templates', path: '/admin/pdf-templates', icon: FiFileText },
     ],

@@ -124,38 +124,59 @@ const recordOtaTelemetry = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid telemetry payload.' });
     }
 
-    const config = await SystemConfig.findOne();
-    if (!config) return res.status(200).json({ success: true });
+    await saveSystemConfigWithRetry((config) => {
+      if (!config.otaUpdates) config.otaUpdates = {};
+      if (!config.otaUpdates[target]) config.otaUpdates[target] = { adoptionStats: {}, failedReports: [] };
+      const ch = config.otaUpdates[target];
+      if (!ch.adoptionStats) ch.adoptionStats = { downloads: 0, activations: 0, failures: 0 };
 
-    if (!config.otaUpdates) config.otaUpdates = {};
-    if (!config.otaUpdates[target]) config.otaUpdates[target] = { adoptionStats: {}, failedReports: [] };
-    const ch = config.otaUpdates[target];
-    if (!ch.adoptionStats) ch.adoptionStats = { downloads: 0, activations: 0, failures: 0 };
-
-    if (event === 'download') ch.adoptionStats.downloads = (ch.adoptionStats.downloads || 0) + 1;
-    if (event === 'activation') ch.adoptionStats.activations = (ch.adoptionStats.activations || 0) + 1;
-    if (event === 'failure') {
-      ch.adoptionStats.failures = (ch.adoptionStats.failures || 0) + 1;
-      if (!Array.isArray(ch.failedReports)) ch.failedReports = [];
-      ch.failedReports.unshift({
-        bundleVersion: Number(bundleVersion) || 0,
-        nativeVersionCode: Number(nativeVersionCode) || 0,
-        reason: String(reason || 'Activation failed / rolled back').slice(0, 300),
-        timestamp: new Date(),
-      });
-      if (ch.failedReports.length > 50) {
-        ch.failedReports = ch.failedReports.slice(0, 50);
+      if (event === 'download') ch.adoptionStats.downloads = (ch.adoptionStats.downloads || 0) + 1;
+      if (event === 'activation') ch.adoptionStats.activations = (ch.adoptionStats.activations || 0) + 1;
+      if (event === 'failure') {
+        ch.adoptionStats.failures = (ch.adoptionStats.failures || 0) + 1;
+        if (!Array.isArray(ch.failedReports)) ch.failedReports = [];
+        ch.failedReports.unshift({
+          bundleVersion: Number(bundleVersion) || 0,
+          nativeVersionCode: Number(nativeVersionCode) || 0,
+          reason: String(reason || 'Activation failed / rolled back').slice(0, 300),
+          timestamp: new Date(),
+        });
+        if (ch.failedReports.length > 50) {
+          ch.failedReports = ch.failedReports.slice(0, 50);
+        }
       }
-    }
 
-    config.markModified('otaUpdates');
-    await config.save();
+      config.markModified('otaUpdates');
+    });
     clearSystemConfigCache();
 
     res.status(200).json({ success: true });
   } catch (error) {
-    global.logger.error(`[OtaController.recordOtaTelemetry] ${error.message}`, error);
+    global.logger?.error(`[OtaController.recordOtaTelemetry] ${error.message}`, error);
     next(error);
+  }
+};
+
+/**
+ * Persist SystemConfig mutations with optimistic-concurrency retry on Mongoose VersionError
+ * (prevents VersionError when long-running GridFS uploads overlap with concurrent SystemConfig updates).
+ */
+const saveSystemConfigWithRetry = async (mutateFn, maxRetries = 3) => {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    let latestConfig = await SystemConfig.findOne();
+    if (!latestConfig) {
+      latestConfig = new SystemConfig({ companyName: 'Raj Electrical Services' });
+    }
+    await mutateFn(latestConfig);
+    try {
+      await latestConfig.save();
+      return latestConfig;
+    } catch (err) {
+      if (err?.name === 'VersionError' && attempt < maxRetries) {
+        continue;
+      }
+      throw err;
+    }
   }
 };
 
@@ -260,15 +281,6 @@ const publishOtaBundle = async (req, res, next) => {
       }
     }
 
-    // Mark previous active history entries superseded
-    if (Array.isArray(channel.history)) {
-      channel.history.forEach((h) => {
-        if (h.status === 'published') h.status = 'superseded';
-      });
-    } else {
-      channel.history = [];
-    }
-
     const entry = {
       bundleVersion: requestedVersion,
       minNativeVersionCode,
@@ -282,40 +294,60 @@ const publishOtaBundle = async (req, res, next) => {
       status: 'published',
     };
 
-    channel.history.unshift(entry);
-    if (channel.history.length > 30) {
-      channel.history = channel.history.slice(0, 30);
-    }
+    const savedConfig = await saveSystemConfigWithRetry((freshConfig) => {
+      if (!freshConfig.otaUpdates) freshConfig.otaUpdates = {};
+      if (!freshConfig.otaUpdates[target]) freshConfig.otaUpdates[target] = { latestBundleVersion: 1, history: [] };
+      const freshChannel = freshConfig.otaUpdates[target];
+      const freshLatest = Number(freshChannel.latestBundleVersion || 1);
 
-    Object.assign(channel, {
-      latestBundleVersion: requestedVersion,
-      minNativeVersionCode,
-      bundleUrl,
-      sha256,
-      signature,
-      bundleSize,
-      releaseNotes,
-      publishedAt: entry.publishedAt,
-      status: 'published',
+      if (requestedVersion <= freshLatest) {
+        const err = new Error(`Downgrade/replay rejected: bundleVersion (${requestedVersion}) must be greater than current (${freshLatest}).`);
+        err.status = 400;
+        throw err;
+      }
+
+      if (Array.isArray(freshChannel.history)) {
+        freshChannel.history.forEach((h) => {
+          if (h.status === 'published') h.status = 'superseded';
+        });
+      } else {
+        freshChannel.history = [];
+      }
+
+      freshChannel.history.unshift(entry);
+      if (freshChannel.history.length > 30) {
+        freshChannel.history = freshChannel.history.slice(0, 30);
+      }
+
+      Object.assign(freshChannel, {
+        latestBundleVersion: requestedVersion,
+        minNativeVersionCode,
+        bundleUrl,
+        sha256,
+        signature,
+        bundleSize,
+        releaseNotes,
+        publishedAt: entry.publishedAt,
+        status: 'published',
+      });
+
+      freshConfig.markModified('otaUpdates');
+      recordConfigAudit(freshConfig, {
+        changedSetting: `otaUpdates.${target}.publish`,
+        previousValue: { bundleVersion: freshLatest },
+        newValue: { bundleVersion: requestedVersion, sha256, minNativeVersionCode },
+        target,
+        admin: req.admin || { email: 'CI/CD Pipeline' },
+      });
     });
 
-    config.markModified('otaUpdates');
-    recordConfigAudit(config, {
-      changedSetting: `otaUpdates.${target}.publish`,
-      previousValue: { bundleVersion: currentLatest },
-      newValue: { bundleVersion: requestedVersion, sha256, minNativeVersionCode },
-      target,
-      admin: req.admin || { email: 'CI/CD Pipeline' },
-    });
-
-    await config.save();
     clearSystemConfigCache();
 
     emitConfigUpdated({
       eventType: 'ota.published',
       target,
       scope: 'ota',
-      configVersion: config.remoteConfigVersion,
+      configVersion: savedConfig.remoteConfigVersion,
       data: { target, bundleVersion: requestedVersion, minNativeVersionCode },
     });
     const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';

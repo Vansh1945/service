@@ -309,6 +309,10 @@ export const NotificationProvider = ({ children }) => {
                 },
                 onForegroundNotification: (notification) => {
                     const data = notification?.data || {};
+                    if (data?.type === 'app_update' || data?.type === 'ota_update') {
+                        window.dispatchEvent(new CustomEvent('appUpdateReceived', { detail: data }));
+                        return;
+                    }
                     const key = data.notificationId || data.referenceId || data.bookingId || notification?.id;
                     if (key && isDuplicateNotification(key)) return;
                     if (notification?.title || notification?.body) {

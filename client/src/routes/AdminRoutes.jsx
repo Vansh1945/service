@@ -22,6 +22,7 @@ const AdminPayout = lazy(() => import("../features/admin/finance/Payout"));
 const CategoryBanner = lazy(() => import("../features/admin/marketing/CategoryBanner"));
 const SystemSetting = lazy(() => import("../features/admin/system/System-Setting"));
 const Branding = lazy(() => import("../features/admin/system/Branding"));
+const AppAnalyticsPage = lazy(() => import("../features/admin/analytics/AppAnalyticsPage"));
 const EmailTemplate = lazy(() => import("../features/admin/system/EmailTemplate"));
 const TemplateManagement = lazy(() => import("../features/admin/system/TemplateManagement"));
 
@@ -83,6 +84,7 @@ const AdminRoutes = () => {
                             <Route path="category-banner" element={<CategoryBanner />} />
                             <Route path="settings" element={<SystemSetting />} />
                             <Route path="branding" element={<Branding />} />
+                            <Route path="app-analytics" element={<AppAnalyticsPage />} />
                             <Route path="email-templates" element={<EmailTemplate />} />
                             <Route path="pdf-templates" element={<TemplateManagement />} />
 

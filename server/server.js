@@ -42,6 +42,7 @@ const zoneRoutes = require('./features/zone/zone-routes');
 const surgeRoutes = require('./features/zone/surge-routes');
 const referralRoutes = require('./features/referral/referral-routes');
 const templateRoutes = require('./features/template/template-routes');
+const appAnalyticsRoutes = require('./features/analytics/app-analytics-routes');
 
 
 // Initialize express app
@@ -303,7 +304,8 @@ app.use((req, res, next) => {
       url.includes('/system-setting') ||
       url.includes('/referral/customer') ||
       url.includes('/referral/provider') ||
-      url.includes('/referral/admin');
+      url.includes('/referral/admin') ||
+      url.includes('/analytics/admin');
 
     if (isPrivate) {
       res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
@@ -461,6 +463,7 @@ app.use('/api/zones', zoneRoutes);
 app.use('/api/surge', surgeRoutes);
 app.use('/api/referral', referralRoutes);
 app.use('/api/templates', templateRoutes);
+app.use('/api/analytics', appAnalyticsRoutes);
 
 
 // Catch-all 404 handler for unknown routes

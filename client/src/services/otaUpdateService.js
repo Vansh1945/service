@@ -2,8 +2,9 @@ import { registerPlugin } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import axiosInstance from '../api/axiosInstance';
 import { APP_TARGET, isNativePlatform } from '../config/appTarget';
+import { trackAnalyticsEvent } from './appAnalyticsTracker';
 
-const OtaUpdater = registerPlugin('OtaUpdater');
+export const OtaUpdater = registerPlugin('OtaUpdater');
 
 const OTA_PUBLIC_KEY_PEM = (import.meta.env.VITE_OTA_PUBLIC_KEY || '').replace(/\\n/g, '\n').trim();
 
@@ -81,9 +82,24 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
 
   _inFlight = true;
   try {
-    // 1. Confirm current boot succeeded and report any prior auto-rollback
+    // 1. Read pre-boot state, confirm current boot succeeded, and report confirmed activation or prior rollback
+    const preState = await OtaUpdater.getState();
     await OtaUpdater.confirmBoot().catch(() => {});
-    const state = await OtaUpdater.getState();
+    const state = preState || (await OtaUpdater.getState());
+
+    if (state?.pendingConfirm && state?.currentBundleVersion > 1) {
+      await sendOtaTelemetry({
+        target: APP_TARGET,
+        event: 'activation',
+        bundleVersion: state.currentBundleVersion,
+        nativeVersionCode: state.nativeVersionCode || 1,
+      });
+      trackAnalyticsEvent('ota_activation_completed', {
+        bundleVersion: Number(state.currentBundleVersion),
+        versionCode: Number(state.nativeVersionCode || 1),
+        idempotencyKey: `ota_act_${APP_TARGET}_${state.currentBundleVersion}`,
+      });
+    }
 
     if (state?.lastFailureReason) {
       await sendOtaTelemetry({
@@ -93,6 +109,14 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
         nativeVersionCode: state.nativeVersionCode,
         reason: state.lastFailureReason,
       });
+      trackAnalyticsEvent(
+        /rollback/i.test(state.lastFailureReason) ? 'ota_rollback_completed' : 'ota_activation_failed',
+        {
+          bundleVersion: state.currentBundleVersion,
+          versionCode: state.nativeVersionCode,
+          metadata: { reason: String(state.lastFailureReason).slice(0, 120) },
+        }
+      );
       await OtaUpdater.clearFailureReason().catch(() => {});
     }
 
@@ -145,15 +169,15 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
       bundleVersion: manifest.bundleVersion,
       nativeVersionCode: state?.nativeVersionCode || 1,
     });
+    trackAnalyticsEvent('ota_verification_completed', {
+      bundleVersion: Number(manifest.bundleVersion),
+      versionCode: Number(state?.nativeVersionCode || 1),
+      idempotencyKey: `ota_ver_${APP_TARGET}_${manifest.bundleVersion}`,
+    });
 
     // 5. Activate immediately only if at a safe lifecycle boundary; otherwise stays staged for next safe resume/restart
+    // Note: 'activation' telemetry is emitted AFTER reboot/confirmBoot() succeeds so unconfirmed bundles are never counted as active.
     if (isSafeActivationBoundary()) {
-      await sendOtaTelemetry({
-        target: APP_TARGET,
-        event: 'activation',
-        bundleVersion: manifest.bundleVersion,
-        nativeVersionCode: state?.nativeVersionCode || 1,
-      });
       await OtaUpdater.activateStaged();
       return { activated: true, bundleVersion: manifest.bundleVersion };
     }

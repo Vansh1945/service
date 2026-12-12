@@ -4,6 +4,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useAuth } from '../../../context/auth';
 import { useNotification } from '../../../context/NotificationContext';
+import { useSocket } from '../../../socket/SocketContext';
 import {
   Calendar, Clock, MapPin, User, Phone, Eye, Check, X,
   AlertCircle,
@@ -844,6 +845,26 @@ const ProviderBooking = () => {
   }, [token, loadData]);
 
   const refreshData = useCallback(async () => { setIsRefreshing(true); await loadData(); }, [loadData]);
+
+  const { subscribeEvent, onSyncRequired } = useSocket() || {};
+  useEffect(() => {
+    if (!token || !subscribeEvent) return;
+    const handleRealtimeBooking = () => {
+      loadData();
+    };
+    const unsubs = [
+      subscribeEvent('booking-updated', handleRealtimeBooking),
+      subscribeEvent('booking.created', handleRealtimeBooking),
+      subscribeEvent('booking.assigned', handleRealtimeBooking),
+      subscribeEvent('booking.cancelled', handleRealtimeBooking),
+      subscribeEvent('booking.completed', handleRealtimeBooking),
+      subscribeEvent('new_notification', (payload) => {
+        if (payload?.type === 'booking') handleRealtimeBooking();
+      }),
+      onSyncRequired ? onSyncRequired(handleRealtimeBooking) : () => {}
+    ];
+    return () => unsubs.forEach((u) => typeof u === 'function' && u());
+  }, [token, subscribeEvent, onSyncRequired, loadData]);
 
   const downloadReport = useCallback(async (reportType) => {
     try {

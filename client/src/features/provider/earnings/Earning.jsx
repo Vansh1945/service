@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/auth';
+import { useSocket } from '../../../socket/SocketContext';
 import {
   X, Eye, Building, BarChart3, FileText, Download,
   TrendingUp, TrendingDown, Activity, Wallet, Clock, CheckCircle, ChevronUp, ChevronDown, DollarSign, Calendar, Lock
@@ -296,6 +297,25 @@ const ProviderEarningsDashboard = () => {
     const interval = setInterval(fetchSummary, 60000);
     return () => clearInterval(interval);
   }, [fetchSummary]);
+
+  const { subscribeEvent, onSyncRequired } = useSocket() || {};
+  useEffect(() => {
+    if (!subscribeEvent) return;
+    const handleSync = () => {
+      fetchSummary();
+      fetchEarningsReport();
+      fetchWithdrawalReport();
+      fetchHeldEarnings();
+    };
+    const unsubs = [
+      subscribeEvent('withdrawal.updated', handleSync),
+      subscribeEvent('wallet.updated', handleSync),
+      subscribeEvent('payment.updated', handleSync),
+      subscribeEvent('booking-updated', handleSync),
+      onSyncRequired ? onSyncRequired(handleSync) : () => {}
+    ];
+    return () => unsubs.forEach((u) => typeof u === 'function' && u());
+  }, [subscribeEvent, onSyncRequired, fetchSummary, fetchEarningsReport, fetchWithdrawalReport, fetchHeldEarnings]);
 
   if (loading && !summary.totalEarnings && !earningsReport.length) {
     return <DashboardSkeleton type="provider" showRecentBookings={true} />;

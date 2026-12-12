@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dev-dist', 'public']),
+  globalIgnores(['dist', 'dist-customer', 'dist-provider', 'dist-ota', 'dev-dist', 'public', 'android']),
   {
     files: ['playwright.config.js', 'vite.config.js', 'tailwind.config.js', 'postcss.config.cjs', 'pwa-assets.config.js'],
     languageOptions: {
