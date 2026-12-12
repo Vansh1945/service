@@ -23,12 +23,24 @@ import { isNativePlatform } from '../../../config/appTarget';
 import * as SystemService from '../../../services/SystemService';
 
 const INSTALLATION_STEPS = [
-  'Tap "Download APK" above to save the signed Android package (.apk) to your device.',
-  'Open your browser downloads or Files app and tap the downloaded .apk file.',
+  'Tap "Download App" above to save the app installer to your device.',
+  'Open your browser downloads or Files app and tap the downloaded app file.',
   'If prompted by Android, enable "Allow from this source" for your browser or file manager.',
-  'Tap Install and wait for Android to verify the package signature and complete installation.',
+  'Tap Install and wait for Android to verify the app and complete installation.',
   'Open the app from your home screen and sign in with your existing account.',
 ];
+
+const toBrandedApkFileName = (appName, versionName, target) => {
+  const cleanName = String(appName || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!cleanName) return `app-${target}-release.apk`;
+  const cleanVer = String(versionName || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9._-]+/g, '');
+  return cleanVer ? `${cleanName}-v${cleanVer}.apk` : `${cleanName}.apk`;
+};
 
 const formatApkSize = (bytesOrStr) => {
   if (!bytesOrStr) return '';
@@ -190,14 +202,14 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
               <span className="font-semibold text-text-main">{app.minAndroid}</span>
             </div>
             <div>
-              <span className="text-text-muted block">APK Size</span>
+              <span className="text-text-muted block">App Size</span>
               <span className="font-semibold text-text-main">{app.apkSize}</span>
             </div>
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-surface-muted p-4 text-xs text-text-secondary flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-primary shrink-0" />
-            <span>Android APK download coming soon. You can install the instant Web App below.</span>
+            <span>Mobile app coming soon. You can install the instant Web App below.</span>
           </div>
         )}
 
@@ -230,7 +242,7 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
               }`}
             >
               <Download className="w-4 h-4" />
-              {downloading ? 'Starting Download...' : 'Download APK'}
+              {downloading ? 'Starting Download...' : 'Download App'}
             </button>
           ) : (
             <button
@@ -309,7 +321,7 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
               onClick={() => setShowInstructions((prev) => !prev)}
               className="w-full flex items-center justify-between text-xs font-semibold text-primary hover:underline py-1"
             >
-              <span>Android APK Installation Instructions</span>
+              <span>How to Install the Android App</span>
               {showInstructions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
             {showInstructions && (
@@ -379,18 +391,21 @@ const DownloadApp = ({ defaultApp = null }) => {
       ? live.releaseNotes.split('\n').map((l) => l.trim()).filter(Boolean)
       : [];
 
+    const resolvedAppName = branding?.appName || (target === 'customer' ? companyName : `${companyName} Partner`);
+    const resolvedVersion = live?.latestVersionName || (fallbackStaticUrl ? base.version : '');
+
     return {
       ...base,
-      name: branding?.appName || (target === 'customer' ? companyName : `${companyName} Partner`),
+      name: resolvedAppName,
       icon: branding?.icon || branding?.logo || masterIcon || base.icon,
       hasPublishedRelease: hasPublished,
-      version: live?.latestVersionName || (fallbackStaticUrl ? base.version : ''),
+      version: resolvedVersion,
       versionCode: Number(live?.latestVersionCode || (fallbackStaticUrl ? base.versionCode : 0)),
       releaseDate: live?.releaseDate ? new Date(live.releaseDate).toLocaleDateString() : (fallbackStaticUrl ? base.releaseDate : ''),
       minAndroid: live?.minSdkVersion ? `Android API ${live.minSdkVersion}+` : base.minAndroid,
       downloadUrl: hasPublished ? (directExternalUrl || resolveApiDownloadUrl(target)) : '',
       isDirectExternal: Boolean(directExternalUrl),
-      apkFileName: `app-${target}-release.apk`,
+      apkFileName: toBrandedApkFileName(resolvedAppName, resolvedVersion, target),
       apkSize: formatApkSize(live?.apkSize),
       sha256: live?.sha256 || '',
       playStoreUrl: live?.playStoreUrl || '',

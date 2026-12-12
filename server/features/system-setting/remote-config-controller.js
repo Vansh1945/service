@@ -1333,7 +1333,20 @@ const downloadPublishedApk = async (req, res, next) => {
       });
     }
 
-    const downloadName = `app-${target}-release.apk`;
+    const brandName =
+      activeRecord.appLabel ||
+      config?.[`${target}Branding`]?.appName ||
+      (target === 'customer' ? 'Raj Electrical Service' : 'Raj Provider');
+    const cleanBrand = String(brandName)
+      .trim()
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const cleanVer = String(activeRecord.versionName || '')
+      .trim()
+      .replace(/[^a-zA-Z0-9._-]+/g, '');
+    const downloadName = cleanBrand
+      ? (cleanVer ? `${cleanBrand}-v${cleanVer}.apk` : `${cleanBrand}.apk`)
+      : `app-${target}-release.apk`;
     const sendApkHeaders = (contentLength) => {
       res.setHeader('Content-Type', 'application/vnd.android.package-archive');
       res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);

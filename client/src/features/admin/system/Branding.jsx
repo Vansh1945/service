@@ -20,57 +20,67 @@ const TABS = [
   { id: 'history', label: 'History', icon: History, desc: 'Configuration audit trail and safe settings rollback' },
 ];
 
-const AssetCard = ({ label, subtext, value, onUpload, onRemove, uploading }) => (
-  <div className="p-4 border border-border bg-surface-muted rounded-2xl flex flex-col items-center justify-between text-center min-h-[170px] relative">
-    <div>
-      <div className="text-xs font-bold text-neutral-900">{label}</div>
-      {subtext && <div className="text-[11px] text-text-muted mt-0.5">{subtext}</div>}
+const AssetCard = ({ label, subtext, value, inheritedPreview, onUpload, onRemove, uploading }) => {
+  const displaySrc = value || inheritedPreview;
+  return (
+    <div className="p-4 border border-border bg-surface-muted rounded-2xl flex flex-col items-center justify-between text-center min-h-[170px] relative">
+      <div>
+        <div className="text-xs font-bold text-neutral-900">{label}</div>
+        {subtext && <div className="text-[11px] text-text-muted mt-0.5">{subtext}</div>}
+      </div>
+      {displaySrc ? (
+        <div className="w-full space-y-2.5 mt-3">
+          <div className="h-20 w-full bg-surface rounded-xl border border-border flex items-center justify-center p-2 relative">
+            <img src={displaySrc} alt={label} className="max-h-full max-w-full object-contain rounded" />
+            {!value && (
+              <span className="absolute bottom-1 right-1.5 text-[9px] font-semibold text-text-muted bg-surface-muted px-1.5 py-0.5 rounded">
+                Default
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-center gap-3">
+            <label className="cursor-pointer text-[11px] font-semibold text-primary hover:underline">
+              {value ? 'Replace' : 'Upload Custom'}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/x-icon"
+                onChange={onUpload}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+            {value && (
+              <button
+                type="button"
+                onClick={onRemove}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-danger hover:underline"
+              >
+                <Trash2 className="w-3 h-3" /> Remove
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <label className="mt-3 cursor-pointer w-full flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-border hover:border-primary rounded-xl transition-colors">
+          <UploadCloud className="w-7 h-7 text-text-muted mb-1.5" />
+          <span className="text-xs font-semibold text-primary">Upload PNG / JPG / WebP</span>
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/x-icon"
+            onChange={onUpload}
+            disabled={uploading}
+            className="hidden"
+          />
+        </label>
+      )}
+      {uploading && (
+        <div className="absolute inset-0 bg-surface/90 rounded-2xl flex items-center justify-center gap-1.5 text-xs font-semibold text-primary">
+          <RefreshCw className="w-4 h-4 animate-spin" /> Processing...
+        </div>
+      )}
     </div>
-    {value ? (
-      <div className="w-full space-y-2.5 mt-3">
-        <div className="h-20 w-full bg-surface rounded-xl border border-border flex items-center justify-center p-2">
-          <img src={value} alt={label} className="max-h-full max-w-full object-contain rounded" />
-        </div>
-        <div className="flex items-center justify-center gap-3">
-          <label className="cursor-pointer text-[11px] font-semibold text-primary hover:underline">
-            Replace
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/x-icon"
-              onChange={onUpload}
-              disabled={uploading}
-              className="hidden"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={onRemove}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-danger hover:underline"
-          >
-            <Trash2 className="w-3 h-3" /> Remove
-          </button>
-        </div>
-      </div>
-    ) : (
-      <label className="mt-3 cursor-pointer w-full flex-1 flex flex-col items-center justify-center p-4 border-2 border-dashed border-border hover:border-primary rounded-xl transition-colors">
-        <UploadCloud className="w-7 h-7 text-text-muted mb-1.5" />
-        <span className="text-xs font-semibold text-primary">Upload PNG / JPG / WebP</span>
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/x-icon"
-          onChange={onUpload}
-          disabled={uploading}
-          className="hidden"
-        />
-      </label>
-    )}
-    {uploading && (
-      <div className="absolute inset-0 bg-surface/90 rounded-2xl flex items-center justify-center gap-1.5 text-xs font-semibold text-primary">
-        <RefreshCw className="w-4 h-4 animate-spin" /> Processing...
-      </div>
-    )}
-  </div>
-);
+  );
+};
 
 const OverrideBadge = ({ isOverridden }) => (
   <span
@@ -457,6 +467,7 @@ const Branding = () => {
                         label="Customer Custom Icon"
                         subtext="Optional square icon override for Customer App"
                         value={config.customerBranding?.icon}
+                        inheritedPreview={resolveBrandingForTarget(config, 'customer').icon}
                         uploading={uploadingKey === 'customer.icon'}
                         onUpload={(e) =>
                           handleAssetUpload('customer', 'icon', e, (data) =>
@@ -475,6 +486,7 @@ const Branding = () => {
                         label="Provider Custom Icon"
                         subtext="Optional square icon override for Provider App"
                         value={config.providerBranding?.icon}
+                        inheritedPreview={resolveBrandingForTarget(config, 'provider').icon}
                         uploading={uploadingKey === 'provider.icon'}
                         onUpload={(e) =>
                           handleAssetUpload('provider', 'icon', e, (data) =>

@@ -426,6 +426,7 @@ const handleUploadErrors = (err, req, res, next) => {
 
 module.exports = {
   fileFilterHelper,
+  validateMagicBytes,
   upload: wrapMulter(rawGeneral, 'general', 'raj-electrical'),
   uploadProfilePic: wrapMulter(rawProfilePic, 'profile', 'profilePics'),
   uploadServiceImage: wrapMulter(rawServiceImage, 'service', 'serviceImage'),

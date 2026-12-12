@@ -702,7 +702,7 @@ const App = () => {
       )}
 
       {/* Hide Navbar on deep link or maintenance screen */}
-      {(!isMaintenanceBlocked && !isDashboardRoute && !(isDeepLink && isAuthenticated)) && <Navbar />}
+      {(!isMaintenanceBlocked && !isDashboardRoute && !(isDeepLink && isAuthenticated) && isWebTarget && !isNativePlatform()) && <Navbar />}
 
       <SocketProvider>
         <RemoteConfigRealtimeSync refreshRemoteConfig={refreshRemoteConfig} />
@@ -732,12 +732,16 @@ const App = () => {
             target={maintenanceTarget}
           />
           <Routes>
-          {/* Public routes */}
-          <Route path="/" element={isProviderTarget ? <LoginPage /> : <Home />} />
-          <Route path="/about" element={<AboutPage />} />
-          {!isProviderTarget && <Route path="/services" element={<ServicesPage />} />}
-          <Route path="/careers" element={<CareersPage />} />
-          <Route path="/contact" element={<ContactPage />} />
+          {/* Public routes (Website shows Home/About/Contact; Native Customer & Provider apps open directly to Login/Register) */}
+          <Route path="/" element={(isProviderTarget || isCustomerTarget || isNativePlatform()) ? <LoginPage /> : <Home />} />
+          {isWebTarget && !isNativePlatform() && (
+            <>
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/services" element={<ServicesPage />} />
+              <Route path="/careers" element={<CareersPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+            </>
+          )}
           {(isWebTarget || isCustomerTarget) && (
             <Route path="/register" element={<CustomerRegistration />} />
           )}
@@ -780,8 +784,8 @@ const App = () => {
         )}
       </SocketProvider>
 
-      {/* Show Footer for public routes and customer dashboard */}
-      {(!isMaintenanceBlocked && (!isDashboardRoute || loc.pathname === '/customer/services')) && <Footer />}
+      {/* Show Footer for public web routes only (hidden in native Customer/Provider apps) */}
+      {(!isMaintenanceBlocked && isWebTarget && !isNativePlatform() && (!isDashboardRoute || loc.pathname === '/customer/services')) && <Footer />}
 
       {/* 🔔 Premium Hard Update Reload Prompt Banner Dialog */}
       {showUpdatePrompt && (

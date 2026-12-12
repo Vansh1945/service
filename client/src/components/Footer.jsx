@@ -184,7 +184,7 @@ const Footer = () => {
                 to="/download-app"
                 className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white rounded-xl py-3 px-4 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span className="text-xs font-bold uppercase tracking-wider">Android Apps (APK)</span>
+                <span className="text-xs font-bold uppercase tracking-wider">Android Apps</span>
               </Link>
 
               {/* Web App (PWA) Link */}
