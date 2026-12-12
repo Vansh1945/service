@@ -102,19 +102,45 @@ const uploadApkToR2 = async (localFilePath, target, versionCode, metadata = {}) 
   };
 };
 
-const headExternalUrl = (urlStr) =>
+const isPrivateOrLocalHost = (hostname = '') => {
+  const h = hostname.toLowerCase();
+  if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) return true;
+  if (/^10\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
+  return false;
+};
+
+const headExternalUrl = (urlStr, redirectsLeft = 5) =>
   new Promise((resolve) => {
     try {
-      const client = urlStr.startsWith('https://') ? https : http;
-      const req = client.request(urlStr, { method: 'HEAD', timeout: 8000 }, (res) => {
-        res.resume();
-        const ok = res.statusCode >= 200 && res.statusCode < 400;
-        resolve({
-          available: ok,
-          size: Number(res.headers['content-length'] || 0),
-          reason: ok ? 'Verified' : `HTTP ${res.statusCode}`,
-        });
-      });
+      const parsed = new URL(urlStr);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return resolve({ available: false, size: 0, reason: 'Unsupported URL protocol' });
+      }
+      if (isPrivateOrLocalHost(parsed.hostname)) {
+        return resolve({ available: false, size: 0, reason: 'Private or local network host is not allowed' });
+      }
+      const client = parsed.protocol === 'https:' ? https : http;
+      const req = client.request(
+        urlStr,
+        {
+          method: 'HEAD',
+          timeout: 10000,
+          headers: { 'User-Agent': 'RajElectrical-ReleaseVerifier/1.0' },
+        },
+        (res) => {
+          res.resume();
+          if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
+            const nextUrl = new URL(res.headers.location, urlStr).toString();
+            return resolve(headExternalUrl(nextUrl, redirectsLeft - 1));
+          }
+          const ok = res.statusCode >= 200 && res.statusCode < 300;
+          resolve({
+            available: ok,
+            size: Number(res.headers['content-length'] || 0),
+            reason: ok ? 'Verified' : `HTTP ${res.statusCode}`,
+          });
+        }
+      );
       req.on('timeout', () => {
         req.destroy();
         resolve({ available: false, size: 0, reason: 'Request timed out' });

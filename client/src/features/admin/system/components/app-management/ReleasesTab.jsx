@@ -249,6 +249,7 @@ const ReleasesTab = ({
         }
 
         const res = await SystemService.uploadApkRelease(fd, {
+          timeout: 300000,
           signal: controller.signal,
           onUploadProgress: (evt) => {
             if (evt.total) {
@@ -276,7 +277,7 @@ const ReleasesTab = ({
       if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
         toast('Upload cancelled.', 'info');
       } else {
-        toast(err.response?.data?.message || 'Failed to save release', 'error');
+        toast(err.response?.data?.message || err.message || 'Failed to save release', 'error');
       }
     } finally {
       setSubmitting(false);
@@ -425,7 +426,8 @@ const ReleasesTab = ({
           <div className="flex flex-wrap items-center gap-2">
             {availability.ready ? (
               <a
-                href={resolvePublicDownloadUrl(target)}
+                href={targetRelease.apkUrl?.startsWith('https://') ? targetRelease.apkUrl : resolvePublicDownloadUrl(target)}
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover"
               >
                 <Download className="w-3.5 h-3.5" /> Download APK

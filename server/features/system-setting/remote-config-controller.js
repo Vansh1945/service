@@ -755,6 +755,11 @@ const uploadApkRelease = async (req, res, next) => {
     let storageKey = '';
     const lastStorageVerifiedAt = new Date();
 
+    const cloudinaryMaxRawBytes = Number(process.env.CLOUDINARY_MAX_RAW_BYTES || 10 * 1024 * 1024);
+    const useCloudinary =
+      isCloudinaryConfigured() &&
+      (process.env.CLOUDINARY_ALLOW_LARGE_RAW === 'true' || verification.apkSize <= cloudinaryMaxRawBytes);
+
     if (isR2Configured()) {
       const r2Result = await uploadApkToR2(tempPath, target, versionCode, {
         sha256: verification.sha256,
@@ -762,7 +767,7 @@ const uploadApkRelease = async (req, res, next) => {
       storageProvider = r2Result.storageProvider;
       storageKey = r2Result.storageKey;
       apkUrl = `/api/system-setting/releases/download/${target}`;
-    } else if (isCloudinaryConfigured()) {
+    } else if (useCloudinary) {
       try {
         const cloudResult = await uploadApkToCloudinary(tempPath, target, versionCode, {
           sha256: verification.sha256,
@@ -995,6 +1000,22 @@ const registerApkRelease = async (req, res, next) => {
       });
     }
 
+    let resolvedExternalSize = Number(apkSize) || 0;
+    let verifiedAt = null;
+    if (apkUrl) {
+      const extCheck = await checkApkAvailability({ apkUrl: apkUrl.trim() });
+      if (!extCheck.available) {
+        return res.status(400).json({
+          success: false,
+          message: `External APK URL could not be verified (${extCheck.reason || 'Unreachable'}). Confirm the GitHub Release asset is public and accessible.`,
+        });
+      }
+      if (!resolvedExternalSize && extCheck.size > 0) {
+        resolvedExternalSize = extCheck.size;
+      }
+      verifiedAt = extCheck.checkedAt || new Date();
+    }
+
     const releaseId = `rel_${target}_${vCode}_${crypto.randomBytes(4).toString('hex')}`;
     const releaseEntry = {
       releaseId,
@@ -1007,9 +1028,14 @@ const registerApkRelease = async (req, res, next) => {
       releaseType: releaseType === 'mandatory' ? 'mandatory' : 'optional',
       apkUrl: apkUrl.trim(),
       playStoreUrl: playStoreUrl.trim(),
-      apkSize: Number(apkSize) || 0,
+      apkSize: resolvedExternalSize,
       sha256: sha256.trim().toLowerCase(),
       signingCertFingerprint: signingCertFingerprint.trim().toUpperCase(),
+      storageProvider: apkUrl ? 'external' : '',
+      storageKey: apkUrl ? apkUrl.trim() : '',
+      storageAvailable: true,
+      lastStorageVerifiedAt: verifiedAt || new Date(),
+      storageError: '',
       releaseDate: new Date(),
       status: publishNow ? 'published' : 'draft',
       verified: true,
@@ -1372,6 +1398,12 @@ const downloadPublishedApk = async (req, res, next) => {
       }
     }
 
+    if (fetchUrl.startsWith('https://') && !isCloudinaryConfigured()) {
+      return res.redirect(302, fetchUrl);
+    }
+    if (fetchUrl.startsWith('https://') && !/res\.cloudinary\.com\/[^/]+\/raw\/upload\//i.test(fetchUrl)) {
+      return res.redirect(302, fetchUrl);
+    }
     if (fetchUrl.startsWith('https://') || fetchUrl.startsWith('http://')) {
       const client = fetchUrl.startsWith('https://') ? https : http;
       const upstreamReq = client.get(fetchUrl, (upstreamRes) => {

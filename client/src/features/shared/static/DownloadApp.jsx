@@ -86,21 +86,25 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
     if (!isPublished) return;
     setDownloading(true);
     try {
-      const checkRes = await fetch(app.downloadUrl, { method: 'GET', redirect: 'manual' });
-      const contentType = (checkRes.headers.get('content-type') || '').toLowerCase();
-      if (checkRes.type !== 'opaqueredirect' && (!checkRes.ok || contentType.includes('application/json') || contentType.includes('text/html'))) {
-        let errMsg = 'APK binary file is currently unavailable on storage. Please try again later.';
-        if (contentType.includes('application/json')) {
-          const json = await checkRes.json().catch(() => null);
-          if (json?.message) errMsg = json.message;
+      // Direct external HTTPS URLs (e.g. GitHub Releases) should download directly without hitting Render or CORS-blocked fetch()
+      if (!app.isDirectExternal) {
+        const checkRes = await fetch(app.downloadUrl, { method: 'GET', redirect: 'manual' });
+        const contentType = (checkRes.headers.get('content-type') || '').toLowerCase();
+        if (checkRes.type !== 'opaqueredirect' && (!checkRes.ok || contentType.includes('application/json') || contentType.includes('text/html'))) {
+          let errMsg = 'APK binary file is currently unavailable on storage. Please try again later.';
+          if (contentType.includes('application/json')) {
+            const json = await checkRes.json().catch(() => null);
+            if (json?.message) errMsg = json.message;
+          }
+          toast(errMsg, 'error');
+          return;
         }
-        toast(errMsg, 'error');
-        return;
       }
 
       const link = document.createElement('a');
       link.href = app.downloadUrl;
       link.download = app.apkFileName;
+      link.rel = 'noopener noreferrer';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -364,9 +368,12 @@ const DownloadApp = ({ defaultApp = null }) => {
     const branding = activeConfig?.[`${target}Branding`];
     const masterIcon = activeConfig?.derivedIcons?.icon512 || activeConfig?.appIcon || activeConfig?.logo;
 
+    const rawLiveApkUrl = (live?.apkUrl || '').trim();
+    const fallbackStaticUrl = (!activeConfig && (base.apkUrl || '').trim().startsWith('https://')) ? base.apkUrl.trim() : '';
+    const directExternalUrl = rawLiveApkUrl.startsWith('https://') ? rawLiveApkUrl : fallbackStaticUrl;
     const hasPublished = Boolean(
-      (live?.hasPublishedRelease || (live?.apkUrl && live.apkUrl.trim())) &&
-      live?.storageAvailable !== false
+      ((live?.hasPublishedRelease || rawLiveApkUrl) && live?.storageAvailable !== false) ||
+      fallbackStaticUrl
     );
     const liveNotes = live?.releaseNotes
       ? live.releaseNotes.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -377,11 +384,12 @@ const DownloadApp = ({ defaultApp = null }) => {
       name: branding?.appName || (target === 'customer' ? companyName : `${companyName} Partner`),
       icon: branding?.icon || branding?.logo || masterIcon || base.icon,
       hasPublishedRelease: hasPublished,
-      version: live?.latestVersionName || '',
-      versionCode: Number(live?.latestVersionCode || 0),
-      releaseDate: live?.releaseDate ? new Date(live.releaseDate).toLocaleDateString() : '',
+      version: live?.latestVersionName || (fallbackStaticUrl ? base.version : ''),
+      versionCode: Number(live?.latestVersionCode || (fallbackStaticUrl ? base.versionCode : 0)),
+      releaseDate: live?.releaseDate ? new Date(live.releaseDate).toLocaleDateString() : (fallbackStaticUrl ? base.releaseDate : ''),
       minAndroid: live?.minSdkVersion ? `Android API ${live.minSdkVersion}+` : base.minAndroid,
-      downloadUrl: hasPublished ? resolveApiDownloadUrl(target) : '',
+      downloadUrl: hasPublished ? (directExternalUrl || resolveApiDownloadUrl(target)) : '',
+      isDirectExternal: Boolean(directExternalUrl),
       apkFileName: `app-${target}-release.apk`,
       apkSize: formatApkSize(live?.apkSize),
       sha256: live?.sha256 || '',
