@@ -179,6 +179,27 @@ exports.Login = async (req, res, next) => {
       });
     }
 
+    // Enforce application target isolation after password verification (no account enumeration)
+    const reqAppTarget = String(req.body?.appTarget || '').trim().toLowerCase();
+    if (reqAppTarget === 'customer' && userType !== 'customer') {
+      return res.status(403).json({
+        success: false,
+        message:
+          userType === 'provider'
+            ? 'This app is for customers only. Please use the Provider App to access your provider account.'
+            : 'Admin accounts cannot sign in to the Customer App.',
+      });
+    }
+    if (reqAppTarget === 'provider' && userType !== 'provider') {
+      return res.status(403).json({
+        success: false,
+        message:
+          userType === 'customer'
+            ? 'This app is for service providers only. Please use the Customer App to access your customer account.'
+            : 'Admin accounts cannot sign in to the Provider App.',
+      });
+    }
+
     // Reset attempts on successful login
     if ((user.loginAttempts && user.loginAttempts > 0) || user.lockUntil) {
       user.loginAttempts = 0;

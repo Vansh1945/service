@@ -126,6 +126,7 @@ router.get('/system-data', systemSettingController.getPublicSystemData);
 router.get('/public-config', systemSettingController.getPublicRemoteConfig);
 router.get('/releases/download/:target', remoteConfigController.downloadPublishedApk);
 router.get('/ota/manifest', otaController.getOtaManifest);
+router.get('/ota/download/:target/:fileId', otaController.downloadOtaBundle);
 router.post('/ota/telemetry', otaController.recordOtaTelemetry);
 router.get('/seo/meta', seoOgController.getSeoMetadata);
 router.get('/seo/render', seoOgController.renderSeoHtml);

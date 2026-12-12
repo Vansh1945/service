@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, Suspense, lazy } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiRefreshCw } from "react-icons/fi";
 import "./index.css";
 import { useAuth } from "./context/auth";
@@ -777,8 +777,11 @@ const App = () => {
             <Route path="provider/*" element={<ProviderRoutes />} />
           )}
 
-          {/* 404 Not Found Route - should be last */}
-          <Route path="*" element={<NotFound />} />
+          {/* 404 Not Found Route - native apps redirect cleanly to role root instead of website 404 */}
+          <Route
+            path="*"
+            element={(isCustomerTarget || isProviderTarget || isNativePlatform()) ? <Navigate to="/" replace /> : <NotFound />}
+          />
         </Routes>
         </>
         )}

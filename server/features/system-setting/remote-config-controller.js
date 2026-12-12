@@ -925,6 +925,10 @@ const uploadApkRelease = async (req, res, next) => {
         configVersion: config.remoteConfigVersion,
         data: { target, versionName, versionCode, updateType: releaseType },
       });
+      const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';
+      require('../notification/notification-service')
+        .dispatchReleaseUpdatePush({ target, kind: 'apk', versionName, versionCode, releaseNotes, sendNotification: sendNotif })
+        .catch(() => {});
     }
 
     res.status(201).json({
@@ -1086,6 +1090,10 @@ const registerApkRelease = async (req, res, next) => {
         configVersion: config.remoteConfigVersion,
         data: { target, versionName: releaseEntry.versionName, versionCode: vCode, updateType: releaseEntry.releaseType },
       });
+      const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';
+      require('../notification/notification-service')
+        .dispatchReleaseUpdatePush({ target, kind: 'apk', versionName: releaseEntry.versionName, versionCode: vCode, releaseNotes: releaseEntry.releaseNotes, sendNotification: sendNotif })
+        .catch(() => {});
     }
 
     res.status(201).json({
@@ -1229,6 +1237,12 @@ const updateReleaseStatus = async (req, res, next) => {
       configVersion: config.remoteConfigVersion,
       data: { target, versionName: item.versionName, versionCode: item.versionCode, updateType: item.releaseType, status },
     });
+    if (status === 'published') {
+      const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';
+      require('../notification/notification-service')
+        .dispatchReleaseUpdatePush({ target, kind: 'apk', versionName: item.versionName, versionCode: item.versionCode, releaseNotes: item.releaseNotes, sendNotification: sendNotif })
+        .catch(() => {});
+    }
 
     res.status(200).json({
       success: true,

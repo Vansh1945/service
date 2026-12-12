@@ -23,7 +23,7 @@ const getPersistentDeviceId = () => {
 };
 
 export const NotificationProvider = ({ children }) => {
-    const { token, isAuthenticated, role: userRole, isAdmin, setIsDeepLink, setIntendedRoute, API } = useAuth();
+    const { token, isAuthenticated, user, role: userRole, isAdmin, setIsDeepLink, setIntendedRoute, API } = useAuth();
     const navigate = useNavigate();
     const [fcmToken, setFcmToken] = useState(null);
     const [notificationPermission, setNotificationPermission] = useState(
@@ -159,10 +159,11 @@ export const NotificationProvider = ({ children }) => {
     const saveTokenToBackend = async (newToken, authToken) => {
         if (!newToken || !authToken) return;
 
-        // Skip API call if this exact FCM token is already registered
-        const alreadySaved = localStorage.getItem('fcmToken');
-        if (alreadySaved === newToken) {
-            console.log('[FCM] Token unchanged, skipping save.');
+        // Scope saved-token cache by user role + id so switching accounts on the same device re-registers ownership
+        const tokenCacheKey = `${userRole || 'user'}:${user?._id || user?.id || ''}:${newToken}`;
+        const alreadySaved = localStorage.getItem('fcmTokenRegistrationKey');
+        if (alreadySaved === tokenCacheKey) {
+            console.log('[FCM] Token unchanged for current user, skipping save.');
             return;
         }
 
@@ -174,10 +175,11 @@ export const NotificationProvider = ({ children }) => {
                 token: newToken,
                 deviceId: getPersistentDeviceId(),
                 platform: platformLabel,
-                appVersion: '1.0.0'
+                appVersion: '1.0.3'
             });
             if (res.data?.success) {
-                localStorage.setItem("fcmToken", newToken);
+                localStorage.setItem('fcmToken', newToken);
+                localStorage.setItem('fcmTokenRegistrationKey', tokenCacheKey);
                 console.log('[FCM] Token saved to backend successfully.');
             }
         } catch (err) {
@@ -314,9 +316,13 @@ export const NotificationProvider = ({ children }) => {
                     }
                 },
                 onNotificationAction: (data) => {
-                    const rawTarget = data?.url || data?.route;
+                    if (data?.type === 'app_update' || data?.type === 'ota_update') {
+                        window.dispatchEvent(new CustomEvent('appUpdateReceived', { detail: data }));
+                        return;
+                    }
+                    const rawTarget = data?.url || data?.route || data?.targetUrl;
                     if (!rawTarget) return;
-                    const safeTarget = resolveSafeDeepLink(rawTarget, userRole || 'customer');
+                    const safeTarget = resolveSafeDeepLink(rawTarget, userRole || (APP_TARGET === 'provider' ? 'provider' : 'customer'));
                     setIsDeepLink?.(true);
                     if (!isAuthenticated) {
                         setIntendedRoute?.(safeTarget);
@@ -385,7 +391,8 @@ export const NotificationProvider = ({ children }) => {
     }, [isAuthenticated, userRole, isAdmin]);
 
     useEffect(() => {
-        if (!token) return;
+        // Web SDK onMessage is for browser/PWA only; Capacitor Android uses PushNotifications listeners
+        if (!token || isNativePlatform()) return;
 
         const unsubscribe = onMessage(messaging, (payload) => {
             console.log('[FCM] Foreground message received:', payload);

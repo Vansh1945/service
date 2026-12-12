@@ -85,6 +85,19 @@ const sendPushNotification = async (tokens, payload) => {
 
         // Build message payload with notification fields to ensure background delivery
         const isBookingAlert = dataPayload.isBookingAlert === 'true';
+        const notifTypeLower = String(dataPayload.notificationType || dataPayload.type || '').toLowerCase();
+        let androidChannelId = 'raj_general';
+        if (isBookingAlert || notifTypeLower.includes('booking')) {
+            androidChannelId = 'raj_bookings';
+        } else if (/payment|wallet|payout|withdraw|refund|commission|invoice/.test(notifTypeLower)) {
+            androidChannelId = 'raj_payments';
+        } else if (/maintenance|app_update|ota_update|update/.test(notifTypeLower)) {
+            androidChannelId = 'raj_updates';
+        } else if (/account|approval|verify|kyc|security|password|suspend|block/.test(notifTypeLower)) {
+            androidChannelId = 'raj_account';
+        } else if (/offer|promo|referral|discount/.test(notifTypeLower)) {
+            androidChannelId = 'raj_offers';
+        }
         const message = {
             notification: {
                 title: payload.title || '',
@@ -98,7 +111,7 @@ const sendPushNotification = async (tokens, payload) => {
                 notification: {
                     sound: 'default',
                     priority: 'high',
-                    channelId: isBookingAlert ? 'raj_bookings' : 'raj_general'
+                    channelId: androidChannelId
                 }
             },
             // Web push config with notification options for background display
@@ -846,6 +859,87 @@ const scheduleNotification = async (payload) => {
     }
 };
 
+/**
+ * Dispatch an automatic Android push notification when a verified APK or OTA update is published.
+ * Targets ONLY native Android devices registered for the matching role ('customer' or 'provider').
+ */
+const dispatchReleaseUpdatePush = async ({
+    target,
+    kind = 'apk',
+    versionName = '',
+    versionCode = 1,
+    releaseNotes = '',
+    sendNotification = true,
+}) => {
+    if (!sendNotification || !['customer', 'provider'].includes(target)) {
+        return { skipped: true };
+    }
+    try {
+        const Model = target === 'provider' ? Provider : User;
+        const docs = await Model.find({
+            'fcmDevices.0': { $exists: true },
+        })
+            .select('fcmDevices')
+            .lean();
+
+        const tokenSet = new Set();
+        const platformRegex = new RegExp(`^Android\\s*\\(${target}\\)|^Android$`, 'i');
+        for (const doc of docs) {
+            for (const dev of doc.fcmDevices || []) {
+                if (dev?.isActive !== false && dev?.token && platformRegex.test(dev.platform || '')) {
+                    tokenSet.add(dev.token);
+                }
+            }
+        }
+
+        const tokens = Array.from(tokenSet);
+        if (tokens.length === 0) {
+            return { sent: 0, totalTokens: 0 };
+        }
+
+        const isOta = kind === 'ota';
+        const title = isOta ? 'App Update Ready' : 'New App Update Available';
+        const verLabel = versionName ? `v${versionName}` : `Build ${versionCode}`;
+        const body = isOta
+            ? `A new update (${verLabel}) is available. Open the app to apply the latest improvements.`
+            : `Version ${verLabel} is now available. Update your app to enjoy the latest features and improvements.`;
+
+        const idempotencyKey = `release_push:${target}:${kind}:${versionCode}`;
+        const route = target === 'provider' ? '/provider/dashboard' : '/customer/services';
+
+        let accepted = 0;
+        let failed = 0;
+        for (let i = 0; i < tokens.length; i += 500) {
+            const batch = tokens.slice(i, i + 500);
+            const resp = await sendPushNotification(batch, {
+                title,
+                body,
+                role: target,
+                route,
+                url: route,
+                data: {
+                    type: isOta ? 'ota_update' : 'app_update',
+                    target,
+                    kind,
+                    versionName: String(versionName || ''),
+                    versionCode: String(versionCode),
+                    releaseNotes: String(releaseNotes || '').slice(0, 300),
+                    idempotencyKey,
+                },
+            });
+            if (resp) {
+                accepted += resp.successCount || 0;
+                failed += resp.failureCount || 0;
+            }
+        }
+
+        return { totalTokens: tokens.length, accepted, failed, idempotencyKey };
+    } catch (error) {
+        console.error('[NotificationService.dispatchReleaseUpdatePush] Error:', error);
+        return { error: error.message };
+    }
+};
+
 module.exports = {
     APPROVED_CAMPAIGN_VARS,
     sanitizeCampaignUrl,
@@ -859,6 +953,7 @@ module.exports = {
     notifyAllAdmins,
     sendBroadcastNotification,
     sendTestBroadcast,
-    scheduleNotification
+    scheduleNotification,
+    dispatchReleaseUpdatePush
 };
 

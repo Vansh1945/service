@@ -9,7 +9,8 @@ const passwordSchema = z.string()
 
 const loginSchema = z.object({
   email: z.string().email("Please provide a valid email address"),
-  password: z.string().min(1, "Password is required")
+  password: z.string().min(1, "Password is required"),
+  appTarget: z.enum(['web', 'customer', 'provider']).optional()
 });
 
 const addressSchema = z.object({
@@ -68,7 +69,8 @@ const resendOTPSchema = z.object({
 
 const firebaseLoginSchema = z.object({
   firebaseToken: z.string().min(1, "Firebase token is required"),
-  role: z.enum(['customer', 'provider']).optional().default('customer')
+  role: z.enum(['customer', 'provider']).optional().default('customer'),
+  appTarget: z.enum(['web', 'customer', 'provider']).optional()
 });
 
 module.exports = {

@@ -76,8 +76,18 @@ export const isPathAllowedInAppTarget = (pathname = '/') => {
 
   const cleanPath = pathname.split('?')[0].split('#')[0];
 
-  // Admin routes are web-only
-  if (cleanPath.startsWith('/admin')) return false;
+  // Admin and public marketing website routes are web-only
+  if (
+    cleanPath.startsWith('/admin') ||
+    cleanPath === '/about' ||
+    cleanPath === '/careers' ||
+    cleanPath === '/contact' ||
+    cleanPath === '/download-app' ||
+    cleanPath === '/apps' ||
+    cleanPath.startsWith('/download')
+  ) {
+    return false;
+  }
 
   if (isCustomerTarget) {
     if (cleanPath.startsWith('/provider') || cleanPath.startsWith('/register-provider')) {

@@ -1,10 +1,15 @@
 const crypto = require('crypto');
 const fs = require('fs');
-const path = require('path');
+const mongoose = require('mongoose');
 const { SystemConfig } = require('./system-setting-model');
 const { getCachedConfig, clearSystemConfigCache } = require('./system-setting-controller');
 const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
 const { ALLOWED_APP_IDS, isSafeUrl, recordConfigAudit } = require('./remote-config-service');
+const {
+  uploadApkToGridFS,
+  openGridFSDownloadStream,
+  checkApkAvailability,
+} = require('../../shared/services/apk-storage-service');
 
 const VALID_OTA_TARGETS = ['customer', 'provider'];
 
@@ -199,18 +204,36 @@ const publishOtaBundle = async (req, res, next) => {
       sha256 = crypto.createHash('sha256').update(buf).digest('hex');
       bundleSize = buf.length;
 
-      const otaDir = path.join(__dirname, '../../uploads/ota', target);
-      fs.mkdirSync(otaDir, { recursive: true });
-      const fileName = `ota-${target}-v${requestedVersion}-${sha256.slice(0, 8)}.zip`;
-      const finalPath = path.join(otaDir, fileName);
-      fs.renameSync(tempPath, finalPath);
-      bundleUrl = `/downloads/ota/${target}/${fileName}`;
+      if (mongoose.connection.readyState !== 1) {
+        return res.status(503).json({
+          success: false,
+          message: 'Persistent OTA storage (MongoDB GridFS) is currently unavailable.',
+        });
+      }
+      const gridResult = await uploadApkToGridFS(
+        tempPath,
+        target,
+        requestedVersion,
+        { sha256, appId: ALLOWED_APP_IDS[target] },
+        'otas'
+      );
+      bundleUrl = `/api/system-setting/ota/download/${target}/${gridResult.storageKey}`;
     } else {
       if (!bundleUrl || !isSafeUrl(bundleUrl)) {
         return res.status(400).json({ success: false, message: 'Valid HTTPS bundleUrl is required.' });
       }
       if (!/^[a-f0-9]{64}$/.test(sha256)) {
         return res.status(400).json({ success: false, message: 'Valid 64-char SHA-256 hex digest is required.' });
+      }
+      const extCheck = await checkApkAvailability({ apkUrl: bundleUrl });
+      if (!extCheck.available) {
+        return res.status(400).json({
+          success: false,
+          message: `External OTA bundleUrl could not be verified (${extCheck.reason || 'Unreachable'}).`,
+        });
+      }
+      if (!bundleSize && extCheck.size > 0) {
+        bundleSize = extCheck.size;
       }
     }
 
@@ -295,6 +318,10 @@ const publishOtaBundle = async (req, res, next) => {
       configVersion: config.remoteConfigVersion,
       data: { target, bundleVersion: requestedVersion, minNativeVersionCode },
     });
+    const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';
+    require('../notification/notification-service')
+      .dispatchReleaseUpdatePush({ target, kind: 'ota', versionCode: requestedVersion, releaseNotes, sendNotification: sendNotif })
+      .catch(() => {});
 
     res.status(201).json({
       success: true,
@@ -302,10 +329,48 @@ const publishOtaBundle = async (req, res, next) => {
       data: entry,
     });
   } catch (error) {
+    global.logger.error(`[OtaController.publishOtaBundle] ${error.message}`, error);
+    next(error);
+  } finally {
     if (tempPath && fs.existsSync(tempPath)) {
       fs.unlink(tempPath, () => {});
     }
-    global.logger.error(`[OtaController.publishOtaBundle] ${error.message}`, error);
+  }
+};
+
+/**
+ * Public OTA Bundle Download Endpoint (Persistent GridFS 'otas' bucket)
+ * GET /api/system-setting/ota/download/:target/:fileId
+ */
+const downloadOtaBundle = async (req, res, next) => {
+  try {
+    const target = String(req.params.target || '').trim().toLowerCase();
+    const fileId = String(req.params.fileId || '').trim();
+    if (!VALID_OTA_TARGETS.includes(target) || !fileId) {
+      return res.status(400).json({ success: false, message: 'Invalid OTA download parameters.' });
+    }
+    const grid = await openGridFSDownloadStream(fileId, 'otas');
+    if (!grid) {
+      return res.status(404).json({ success: false, message: 'OTA bundle file not found on storage.' });
+    }
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="ota-${target}.zip"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    if (grid.size > 0) {
+      res.setHeader('Content-Length', String(grid.size));
+    }
+    req.on('close', () => {
+      if (!res.writableEnded) grid.stream.destroy();
+    });
+    grid.stream.on('error', (err) => {
+      if (!res.headersSent) {
+        res.status(502).json({ success: false, message: `Failed to stream OTA bundle: ${err.message}` });
+      }
+    });
+    return grid.stream.pipe(res);
+  } catch (error) {
+    global.logger.error(`[OtaController.downloadOtaBundle] ${error.message}`, error);
     next(error);
   }
 };
@@ -418,6 +483,7 @@ module.exports = {
   signOtaManifest,
   verifyOtaSignature,
   getOtaManifest,
+  downloadOtaBundle,
   recordOtaTelemetry,
   publishOtaBundle,
   rollbackOtaBundle,

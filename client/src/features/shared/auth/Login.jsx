@@ -21,7 +21,8 @@ import { login, firebaseLogin } from '../../../services/AuthService';
 import { signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../../../../firebase";
 import Processing from '../../../components/ui/Processing';
-import { isProviderTarget, isRoleAllowedInAppTarget } from '../../../config/appTarget';
+import { APP_TARGET, isCustomerTarget, isNativePlatform, isProviderTarget, isRoleAllowedInAppTarget } from '../../../config/appTarget';
+import { resolveBrandingForTarget } from '../../../utils/remoteConfigCache';
 
 // ─── Static sub-components (defined OUTSIDE to avoid remount) ──────────────
 
@@ -109,7 +110,9 @@ const BenefitsSection = ({ systemSettings = {} }) => (
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { loginUser, showToast, isAuthenticated, role, user, systemSettings = {} } = useAuth();
+  const { loginUser, showToast, isAuthenticated, role, user, systemSettings = {}, remoteConfig } = useAuth();
+  const isNativeRoleApp = isNativePlatform() || isCustomerTarget || isProviderTarget;
+  const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
 
   const [formData, setFormData] = useState({
     email: '',
@@ -148,7 +151,7 @@ const LoginPage = () => {
         if (result) {
           setIsLoading(true);
           const firebaseToken = await result.user.getIdToken();
-          const response = await firebaseLogin({ firebaseToken, role: 'customer' });
+          const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
           const data = response.data;
           if (data.token && data.user) {
             showToast('Welcome back.', 'success');
@@ -182,12 +185,22 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await login(formData);
+      const response = await login({ ...formData, appTarget: APP_TARGET });
       const data = response.data;
 
       if (data.token && data.user) {
+        const userRole = data.user.role || 'customer';
+        if (!isRoleAllowedInAppTarget(userRole)) {
+          showToast(
+            isCustomerTarget
+              ? 'This app is for customers only. Please use the Provider App to access your provider account.'
+              : 'This app is for service providers only. Please use the Customer App to access your customer account.',
+            'error'
+          );
+          return;
+        }
         showToast('Welcome back.', 'success');
-        loginUser(data.token, data.user.role || 'customer', data.user, null, rememberMe);
+        loginUser(data.token, userRole, data.user, null, rememberMe);
       } else {
         throw new Error('The email/phone or password you entered is incorrect.');
       }
@@ -208,7 +221,7 @@ const LoginPage = () => {
         const result = await signInWithPopup(auth, provider);
         const firebaseToken = await result.user.getIdToken();
 
-        const response = await firebaseLogin({ firebaseToken, role: 'customer' });
+        const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer' });
         const data = response.data;
 
         if (data.token && data.user) {
@@ -225,7 +238,12 @@ const LoginPage = () => {
       }
     } catch (err) {
       console.error(err);
-      showToast(err.response?.data?.message || 'The email/phone or password you entered is incorrect.', 'error');
+      const msg =
+        err.response?.data?.message ||
+        (err.code === 'auth/popup-closed-by-user'
+          ? 'Google sign-in was cancelled.'
+          : 'Unable to sign in with Google right now. Please try again.');
+      showToast(msg, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -237,22 +255,37 @@ const LoginPage = () => {
     <div className="min-h-screen bg-gray-50 pt-20 pb-14 px-4 flex items-center">
       <div className="max-w-7xl mx-auto w-full">
 
-        {/* Mobile Header (Hidden on LG) */}
-        <div className="lg:hidden text-center mb-6">
+        {/* Mobile / Native Branded Header */}
+        <div className={`${isNativeRoleApp ? 'text-center mb-6' : 'lg:hidden text-center mb-6'}`}>
+          {isNativeRoleApp && (resolvedBrand.logo || resolvedBrand.icon) && (
+            <img
+              src={resolvedBrand.logo || resolvedBrand.icon}
+              alt={resolvedBrand.appName}
+              className="w-16 h-16 mx-auto mb-3 rounded-2xl object-contain bg-white border border-gray-200 p-1.5 shadow-sm"
+            />
+          )}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 rounded-full mb-3">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-bold text-primary">Secure Access</span>
+            <span className="text-xs font-bold text-primary">
+              {isProviderTarget ? 'Provider Login' : isCustomerTarget ? 'Customer Login' : 'Secure Access'}
+            </span>
           </div>
           <h1 className="text-2xl font-bold text-secondary leading-tight">
-            Login to <span className="text-primary">{systemSettings.companyName || "Raj Electrical Services"}</span>
+            {isNativeRoleApp ? (
+              <span className="text-primary">{resolvedBrand.appName}</span>
+            ) : (
+              <>Login to <span className="text-primary">{systemSettings.companyName || "Raj Electrical Services"}</span></>
+            )}
           </h1>
         </div>
 
-        <div className="lg:flex lg:flex-row lg:gap-14 lg:items-center">
-          {/* Left: Benefits - Visible on desktop */}
-          <div className="hidden lg:block lg:flex-1">
-            <BenefitsSection systemSettings={systemSettings} />
-          </div>
+        <div className={isNativeRoleApp ? 'max-w-md mx-auto w-full' : 'lg:flex lg:flex-row lg:gap-14 lg:items-center'}>
+          {/* Left: Benefits - Visible on desktop website only */}
+          {!isNativeRoleApp && (
+            <div className="hidden lg:block lg:flex-1">
+              <BenefitsSection systemSettings={systemSettings} />
+            </div>
+          )}
 
           {/* Right: Login Card */}
           <div className="w-full lg:flex-1 mt-6 lg:mt-12">
@@ -344,7 +377,7 @@ const LoginPage = () => {
                   </button>
                 </form>
 
-                <div className="text-center pt-2">
+                <div className="text-center pt-2 space-y-2">
                   <p className="text-sm text-gray-500">
                     Don't have an account?{' '}
                     <Link
@@ -354,6 +387,13 @@ const LoginPage = () => {
                       {isProviderTarget ? "Register as Provider" : "Create an account"}
                     </Link>
                   </p>
+                  {isNativeRoleApp && (
+                    <div className="flex items-center justify-center gap-3 text-[11px] text-gray-400 pt-1">
+                      <Link to="/privacy-policy" className="hover:text-primary hover:underline">Privacy Policy</Link>
+                      <span>•</span>
+                      <Link to="/terms-and-conditions" className="hover:text-primary hover:underline">Terms &amp; Conditions</Link>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

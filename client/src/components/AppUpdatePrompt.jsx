@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { Download, RefreshCw, ShieldAlert, X, ExternalLink } from 'lucide-react';
 import { APP_TARGET, isNativePlatform } from '../config/appTarget';
 import { useAuth } from '../context/auth';
+import { resolveBrandingForTarget } from '../utils/remoteConfigCache';
 
 const DISMISSED_VERSION_KEY = 'raj_dismissed_update_version';
 
@@ -66,11 +67,17 @@ const AppUpdatePrompt = () => {
     const onOnline = () => {
       refreshRemoteConfig?.(APP_TARGET);
     };
+    const onAppUpdateEvent = () => {
+      readInstalledVersion();
+      refreshRemoteConfig?.(APP_TARGET);
+    };
     window.addEventListener('online', onOnline);
+    window.addEventListener('appUpdateReceived', onAppUpdateEvent);
 
     return () => {
       stateHandle.then((h) => h.remove()).catch(() => {});
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('appUpdateReceived', onAppUpdateEvent);
     };
   }, [isTargetNativeApp, readInstalledVersion, refreshRemoteConfig]);
 
@@ -85,6 +92,8 @@ const AppUpdatePrompt = () => {
 
   const release = remoteConfig.appReleases[APP_TARGET];
   if (!release) return null;
+  const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
+  const formattedSize = release.apkSize ? `${(Number(release.apkSize) / (1024 * 1024)).toFixed(2)} MB` : '';
 
   const installedCode = Number(installedInfo.versionCode || 1);
   const latestCode = Number(release.latestVersionCode || 1);
@@ -125,15 +134,23 @@ const AppUpdatePrompt = () => {
       <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isMandatory ? 'bg-danger-light text-danger' : 'bg-primary/10 text-primary'}`}>
-              {isMandatory ? <ShieldAlert className="w-6 h-6" /> : <RefreshCw className="w-6 h-6" />}
-            </div>
+            {resolvedBrand.logo || resolvedBrand.icon ? (
+              <img
+                src={resolvedBrand.logo || resolvedBrand.icon}
+                alt={resolvedBrand.appName}
+                className="w-11 h-11 rounded-xl border border-border bg-white object-contain p-1 shrink-0"
+              />
+            ) : (
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${isMandatory ? 'bg-danger-light text-danger' : 'bg-primary/10 text-primary'}`}>
+                {isMandatory ? <ShieldAlert className="w-6 h-6" /> : <RefreshCw className="w-6 h-6" />}
+              </div>
+            )}
             <div>
               <h3 className="text-lg font-bold text-neutral-900 font-poppins">
                 {isMandatory ? 'Update Required' : 'New Update Available'}
               </h3>
               <p className="text-xs text-text-muted">
-                Installed: v{installedInfo.versionName} (Build {installedCode}) → Latest: v{release.latestVersionName} (Build {latestCode})
+                Installed: v{installedInfo.versionName} (Build {installedCode}) → Latest: v{release.latestVersionName} (Build {latestCode}){formattedSize ? ` • ${formattedSize}` : ''}
               </p>
             </div>
           </div>

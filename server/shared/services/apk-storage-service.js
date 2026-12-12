@@ -345,15 +345,15 @@ const checkApkAvailability = async (releaseItem = {}) => {
   };
 };
 
-const getGridFSBucket = () => {
+const getGridFSBucket = (bucketName = 'apks') => {
   if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
-    throw new Error('MongoDB connection is not ready for GridFS APK storage.');
+    throw new Error('MongoDB connection is not ready for GridFS storage.');
   }
-  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'apks' });
+  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName });
 };
 
-const findGridFSFile = async (storageKey) => {
-  const bucket = getGridFSBucket();
+const findGridFSFile = async (storageKey, bucketName = 'apks') => {
+  const bucket = getGridFSBucket(bucketName);
   if (mongoose.Types.ObjectId.isValid(storageKey)) {
     const byId = await bucket.find({ _id: new mongoose.Types.ObjectId(storageKey) }).limit(1).toArray();
     if (byId.length > 0) return byId[0];
@@ -362,15 +362,19 @@ const findGridFSFile = async (storageKey) => {
   return byName[0] || null;
 };
 
-const uploadApkToGridFS = async (localFilePath, target, versionCode, metadata = {}) => {
-  const bucket = getGridFSBucket();
-  const storageKey = `${buildApkStorageKey(target, versionCode)}#${Date.now()}`;
+const uploadApkToGridFS = async (localFilePath, target, versionCode, metadata = {}, bucketName = 'apks') => {
+  const bucket = getGridFSBucket(bucketName);
+  const ext = bucketName === 'otas' ? 'zip' : 'apk';
+  const storageKey =
+    bucketName === 'otas'
+      ? `otas/${target}/${Number(versionCode) || 1}/ota-${target}-v${Number(versionCode) || 1}.zip#${Date.now()}`
+      : `${buildApkStorageKey(target, versionCode)}#${Date.now()}`;
   const expectedSize = fs.statSync(localFilePath).size;
 
   const fileId = await new Promise((resolve, reject) => {
     const readStream = fs.createReadStream(localFilePath);
     const uploadStream = bucket.openUploadStream(storageKey, {
-      contentType: 'application/vnd.android.package-archive',
+      contentType: ext === 'zip' ? 'application/zip' : 'application/vnd.android.package-archive',
       metadata: {
         target: String(target),
         versionCode: Number(versionCode),
@@ -385,7 +389,7 @@ const uploadApkToGridFS = async (localFilePath, target, versionCode, metadata = 
   });
 
   // Verify stored file is readable, matches exact byte size, and matches SHA-256
-  const fileDoc = await findGridFSFile(String(fileId));
+  const fileDoc = await findGridFSFile(String(fileId), bucketName);
   if (!fileDoc || Number(fileDoc.length) !== expectedSize) {
     throw new Error(`GridFS verification failed: expected ${expectedSize} bytes, got ${fileDoc?.length || 0} bytes.`);
   }
@@ -400,7 +404,7 @@ const uploadApkToGridFS = async (localFilePath, target, versionCode, metadata = 
     });
     if (actualSha.toLowerCase() !== String(metadata.sha256).toLowerCase()) {
       await bucket.delete(fileDoc._id).catch(() => {});
-      throw new Error('GridFS integrity verification failed: stored SHA-256 does not match uploaded APK.');
+      throw new Error('GridFS integrity verification failed: stored SHA-256 does not match uploaded file.');
     }
   }
 
@@ -413,10 +417,10 @@ const uploadApkToGridFS = async (localFilePath, target, versionCode, metadata = 
   };
 };
 
-const openGridFSDownloadStream = async (storageKey) => {
-  const fileDoc = await findGridFSFile(storageKey);
+const openGridFSDownloadStream = async (storageKey, bucketName = 'apks') => {
+  const fileDoc = await findGridFSFile(storageKey, bucketName);
   if (!fileDoc) return null;
-  const bucket = getGridFSBucket();
+  const bucket = getGridFSBucket(bucketName);
   return {
     stream: bucket.openDownloadStream(fileDoc._id),
     size: Number(fileDoc.length),
