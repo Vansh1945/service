@@ -18,6 +18,22 @@ const supersedeOtherPublishedApkReleases = (history = [], activeReleaseId) => {
     }
   });
 };
+
+const saveSystemConfigWithRetry = async (mutateFn, maxRetries = 3) => {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const freshConfig = await getOrCreateConfig();
+    await mutateFn(freshConfig);
+    try {
+      await freshConfig.save();
+      return freshConfig;
+    } catch (err) {
+      if (err?.name === 'VersionError' && attempt < maxRetries) {
+        continue;
+      }
+      throw err;
+    }
+  }
+};
 const {
   isR2Configured,
   isCloudinaryConfigured,
@@ -830,111 +846,122 @@ const uploadApkRelease = async (req, res, next) => {
     }
 
     let releaseEntry;
-    if (existingRepairItem) {
-      Object.assign(existingRepairItem, {
-        appLabel: verification.appLabel || existingRepairItem.appLabel,
-        versionName,
-        versionCode,
-        minSdkVersion: verification.minSdkVersion || 24,
-        targetSdkVersion: verification.targetSdkVersion || 35,
-        apkUrl,
-        apkSize: verification.apkSize,
-        sha256: verification.sha256,
-        signingCertFingerprint: verification.signingCertFingerprint || existingRepairItem.signingCertFingerprint || '',
-        storageProvider,
-        storageKey,
-        storageAvailable: true,
-        lastStorageVerifiedAt,
-        storageError: '',
-        verified: Boolean(verification.isSigned),
-      });
-      releaseEntry = existingRepairItem;
-      if (existingRepairItem.status === 'published') {
-        Object.assign(config.appReleases[target], {
+    const savedConfig = await saveSystemConfigWithRetry((freshConfig) => {
+      if (!freshConfig.appReleases) freshConfig.appReleases = {};
+      if (!freshConfig.appReleases[target]) {
+        freshConfig.appReleases[target] = { appId: ALLOWED_APP_IDS[target], history: [] };
+      }
+      if (!Array.isArray(freshConfig.appReleases[target].history)) {
+        freshConfig.appReleases[target].history = [];
+      }
+
+      const freshRepairItem = repairReleaseId
+        ? freshConfig.appReleases[target].history.find((h) => h.releaseId === repairReleaseId)
+        : null;
+
+      if (freshRepairItem) {
+        Object.assign(freshRepairItem, {
+          appLabel: verification.appLabel || freshRepairItem.appLabel,
+          versionName,
+          versionCode,
+          minSdkVersion: verification.minSdkVersion || 24,
+          targetSdkVersion: verification.targetSdkVersion || 35,
           apkUrl,
           apkSize: verification.apkSize,
           sha256: verification.sha256,
-          signingCertFingerprint: existingRepairItem.signingCertFingerprint,
+          signingCertFingerprint: verification.signingCertFingerprint || freshRepairItem.signingCertFingerprint || '',
           storageProvider,
           storageKey,
           storageAvailable: true,
           lastStorageVerifiedAt,
           storageError: '',
+          verified: Boolean(verification.isSigned),
+        });
+        releaseEntry = freshRepairItem;
+        if (freshRepairItem.status === 'published') {
+          Object.assign(freshConfig.appReleases[target], {
+            apkUrl,
+            apkSize: verification.apkSize,
+            sha256: verification.sha256,
+            signingCertFingerprint: freshRepairItem.signingCertFingerprint,
+            storageProvider,
+            storageKey,
+            storageAvailable: true,
+            lastStorageVerifiedAt,
+            storageError: '',
+          });
+        }
+      } else {
+        const releaseId = `rel_${target}_${versionCode}_${crypto.randomBytes(4).toString('hex')}`;
+        releaseEntry = {
+          releaseId,
+          target,
+          appId: ALLOWED_APP_IDS[target],
+          appLabel: verification.appLabel || (target === 'customer' ? 'Raj Electrical Services' : 'Raj Electrical Partner'),
+          versionName,
+          versionCode,
+          minSupportedVersionCode,
+          minSdkVersion: verification.minSdkVersion || 24,
+          targetSdkVersion: verification.targetSdkVersion || 35,
+          releaseNotes,
+          releaseType,
+          apkUrl,
+          playStoreUrl,
+          apkSize: verification.apkSize,
+          sha256: verification.sha256,
+          signingCertFingerprint: verification.signingCertFingerprint || req.body.signingCertFingerprint || '',
+          storageProvider,
+          storageKey,
+          storageAvailable: true,
+          lastStorageVerifiedAt,
+          storageError: '',
+          releaseDate: new Date(),
+          status: publishNow ? 'published' : 'draft',
+          verified: Boolean(verification.isSigned),
+          uploadedBy: req.admin?.email || 'Admin',
+          publishedAt: publishNow ? new Date() : null,
+        };
+        freshConfig.appReleases[target].history.unshift(releaseEntry);
+      }
+
+      const effectivePublish = publishNow || Boolean(freshRepairItem && freshRepairItem.status === 'published');
+      if (effectivePublish) {
+        supersedeOtherPublishedApkReleases(freshConfig.appReleases[target].history, releaseEntry.releaseId);
+        Object.assign(freshConfig.appReleases[target], {
+          appId: ALLOWED_APP_IDS[target],
+          appLabel: releaseEntry.appLabel,
+          latestVersionName: versionName,
+          latestVersionCode: versionCode,
+          minSupportedVersionCode: releaseEntry.minSupportedVersionCode || minSupportedVersionCode,
+          minSdkVersion: releaseEntry.minSdkVersion,
+          targetSdkVersion: releaseEntry.targetSdkVersion,
+          releaseDate: releaseEntry.releaseDate,
+          releaseNotes: releaseEntry.releaseNotes,
+          apkUrl,
+          playStoreUrl: releaseEntry.playStoreUrl,
+          apkSize: verification.apkSize,
+          sha256: verification.sha256,
+          signingCertFingerprint: releaseEntry.signingCertFingerprint,
+          storageProvider,
+          storageKey,
+          storageAvailable: true,
+          lastStorageVerifiedAt,
+          storageError: '',
+          updateType: releaseEntry.releaseType || releaseType,
         });
       }
-    } else {
-      const releaseId = `rel_${target}_${versionCode}_${crypto.randomBytes(4).toString('hex')}`;
-      releaseEntry = {
-        releaseId,
+
+      freshConfig.markModified('appReleases');
+      recordConfigAudit(freshConfig, {
+        changedSetting: `appReleases.${target}.${publishNow ? 'publish' : 'draft'}`,
+        description: `${target === 'customer' ? 'Customer' : 'Provider'} App v${versionName} (Build ${versionCode}) ${publishNow ? 'verified & published' : 'uploaded as draft'}`,
+        previousValue: { versionCode: currentLatestCode },
+        newValue: { releaseId: releaseEntry.releaseId, versionName, versionCode, apkSize: verification.apkSize, sha256: verification.sha256, status: releaseEntry.status },
         target,
-        appId: ALLOWED_APP_IDS[target],
-        appLabel: verification.appLabel || (target === 'customer' ? 'Raj Electrical Services' : 'Raj Electrical Partner'),
-        versionName,
-        versionCode,
-        minSupportedVersionCode,
-        minSdkVersion: verification.minSdkVersion || 24,
-        targetSdkVersion: verification.targetSdkVersion || 35,
-        releaseNotes,
-        releaseType,
-        apkUrl,
-        playStoreUrl,
-        apkSize: verification.apkSize,
-        sha256: verification.sha256,
-        signingCertFingerprint: verification.signingCertFingerprint || req.body.signingCertFingerprint || '',
-        storageProvider,
-        storageKey,
-        storageAvailable: true,
-        lastStorageVerifiedAt,
-        storageError: '',
-        releaseDate: new Date(),
-        status: publishNow ? 'published' : 'draft',
-        verified: Boolean(verification.isSigned),
-        uploadedBy: req.admin?.email || 'Admin',
-        publishedAt: publishNow ? new Date() : null,
-      };
-      config.appReleases[target].history.unshift(releaseEntry);
-    }
-
-    const releaseId = releaseEntry.releaseId;
-    const effectivePublish = publishNow || Boolean(existingRepairItem && existingRepairItem.status === 'published');
-
-    if (effectivePublish) {
-      supersedeOtherPublishedApkReleases(config.appReleases[target].history, releaseId);
-      Object.assign(config.appReleases[target], {
-        appId: ALLOWED_APP_IDS[target],
-        appLabel: releaseEntry.appLabel,
-        latestVersionName: versionName,
-        latestVersionCode: versionCode,
-        minSupportedVersionCode: releaseEntry.minSupportedVersionCode || minSupportedVersionCode,
-        minSdkVersion: releaseEntry.minSdkVersion,
-        targetSdkVersion: releaseEntry.targetSdkVersion,
-        releaseDate: releaseEntry.releaseDate,
-        releaseNotes: releaseEntry.releaseNotes,
-        apkUrl,
-        playStoreUrl: releaseEntry.playStoreUrl,
-        apkSize: verification.apkSize,
-        sha256: verification.sha256,
-        signingCertFingerprint: releaseEntry.signingCertFingerprint,
-        storageProvider,
-        storageKey,
-        storageAvailable: true,
-        lastStorageVerifiedAt,
-        storageError: '',
-        updateType: releaseEntry.releaseType || releaseType,
+        admin: req.admin,
       });
-    }
-
-    config.markModified('appReleases');
-    recordConfigAudit(config, {
-      changedSetting: `appReleases.${target}.${publishNow ? 'publish' : 'draft'}`,
-      description: `${target === 'customer' ? 'Customer' : 'Provider'} App v${versionName} (Build ${versionCode}) ${publishNow ? 'verified & published' : 'uploaded as draft'}`,
-      previousValue: { versionCode: currentLatestCode },
-      newValue: { releaseId, versionName, versionCode, apkSize: verification.apkSize, sha256: verification.sha256, status: releaseEntry.status },
-      target,
-      admin: req.admin,
     });
 
-    await config.save();
     clearSystemConfigCache();
 
     if (publishNow) {
@@ -942,7 +969,7 @@ const uploadApkRelease = async (req, res, next) => {
         eventType: 'release.published',
         target,
         scope: 'release',
-        configVersion: config.remoteConfigVersion,
+        configVersion: savedConfig.remoteConfigVersion,
         data: { target, versionName, versionCode, updateType: releaseType },
       });
       const sendNotif = req.body.sendNotification !== false && req.body.sendNotification !== 'false';

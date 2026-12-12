@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, Users, Smartphone, Download, Bell, ShieldAlert,
-  RefreshCw, Clock, CheckCircle2, ArrowUpRight, ArrowDownRight,
+  RefreshCw, Clock, ArrowUpRight, ArrowDownRight,
   ExternalLink, Layers, Wifi
 } from 'lucide-react';
 import {
@@ -21,7 +21,6 @@ import {
   ClearFiltersButton,
 } from '../../../components/shared';
 import StatCard from '../../../components/ui/StatCard';
-import StatusBadge from '../../../components/ui/StatusBadge';
 import EmptyState from '../../../components/ui/EmptyState';
 import { toast } from '../../../components/ui/Toast';
 import { useSocket } from '../../../socket/SocketContext';
@@ -206,7 +205,7 @@ const AppAnalyticsPage = () => {
     if (!subscribeEvent) return;
     const handleRealtime = () => fetchActiveTabData(true);
     const unsubEvent = subscribeEvent('analytics.updated', handleRealtime);
-    const unsubSync = onSyncRequired ? onSyncRequired(handleRealtime) : () => {};
+    const unsubSync = onSyncRequired ? onSyncRequired(handleRealtime) : () => { };
     return () => {
       unsubEvent?.();
       unsubSync?.();

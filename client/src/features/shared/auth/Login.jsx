@@ -244,7 +244,9 @@ const LoginPage = () => {
         err.response?.data?.message ||
         (err.code === 'auth/popup-closed-by-user'
           ? 'Google sign-in was cancelled.'
-          : 'Unable to sign in with Google right now. Please try again.');
+          : err.code === 'auth/unauthorized-domain'
+            ? 'This domain is not authorized for Google Sign-In in Firebase Console.'
+            : 'Unable to sign in with Google right now. Please try again.');
       showToast(msg, 'error');
     } finally {
       setIsLoading(false);

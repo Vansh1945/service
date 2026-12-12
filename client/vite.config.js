@@ -40,11 +40,12 @@ export default defineConfig(({ mode }) => {
       })
     },
 
-    // ── Build: rewrite the emitted SW file with values injected ──
-    generateBundle(options, bundle) {
-      const swAsset = bundle['firebase-messaging-sw.js']
-      if (swAsset && swAsset.type === 'asset') {
-        swAsset.source = injectEnv(String(swAsset.source), env)
+    // ── Build: rewrite the emitted dist/firebase-messaging-sw.js with values injected ──
+    closeBundle() {
+      const outSwPath = path.resolve(__dirname, outDir, 'firebase-messaging-sw.js')
+      if (fs.existsSync(outSwPath)) {
+        const content = fs.readFileSync(outSwPath, 'utf-8')
+        fs.writeFileSync(outSwPath, injectEnv(content, env), 'utf-8')
       }
     }
   }
@@ -58,17 +59,16 @@ export default defineConfig(({ mode }) => {
       ...(!isNativeTarget ? [
         swEnvPlugin,
         VitePWA({
-          strategies: 'injectManifest',
-          srcDir: 'public',
-          filename: 'firebase-messaging-sw.js',
           registerType: 'autoUpdate',
           manifestFilename: 'manifest.json',
           devOptions: {
             enabled: false,
             type: 'classic'
           },
-          injectManifest: {
-            injectionPoint: undefined
+          workbox: {
+            globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
+            navigateFallbackDenylist: [/^\/api/, /^\/firebase-messaging-sw\.js$/],
+            maximumFileSizeToCacheInBytes: 10 * 1024 * 1024
           },
           includeAssets: ['apple-touch-icon.png', 'masked-icon.svg'],
           manifest: {
