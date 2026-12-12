@@ -15,7 +15,7 @@ import {
     readCachedSystemSettings,
     writeSystemSettingsCache
 } from "../utils/systemSettingsCache";
-import { APP_TARGET } from "../config/appTarget";
+import { APP_TARGET, isRoleAllowedInAppTarget } from "../config/appTarget";
 import { applyThemeSettings, initThemePreferenceObserver } from "../utils/themeManager";
 import {
     readCachedRemoteConfig,
@@ -111,8 +111,10 @@ export const AuthProvider = ({ children }) => {
         }
     });
 
-    // Detect layout branding role reactively from loc.pathname
+    // Detect layout branding role reactively from APP_TARGET (native) or loc.pathname (web)
     const currentBrandingRole = useMemo(() => {
+        if (APP_TARGET === 'customer') return 'customer';
+        if (APP_TARGET === 'provider') return 'provider';
         let currentRole = localStorage.getItem("installRole");
         if (loc.pathname.startsWith("/admin")) {
             currentRole = "admin";
@@ -297,6 +299,14 @@ export const AuthProvider = ({ children }) => {
             const decodedToken = jwtDecode(newToken);
             const finalRole = (userData?.isAdmin || decodedToken.isAdmin) ? 'admin' : newRole;
 
+            if (!isRoleAllowedInAppTarget(finalRole)) {
+                throw new Error(
+                    APP_TARGET === 'customer'
+                        ? 'This app is for Customers only. Please use the Raj Electrical Partner app or web portal.'
+                        : 'This app is for Service Providers only. Please use the Raj Electrical Services app or web portal.'
+                );
+            }
+
             const userObj = {
                 ...userData,
                 _id: decodedToken.id,
@@ -351,8 +361,7 @@ export const AuthProvider = ({ children }) => {
 
     // Logout function
     const logoutUser = (showNotification = true) => {
-        // Trigger backend logout to clear HttpOnly cookie
-        AuthService.logoutApi({}).catch(() => {});
+        const currentFcmToken = localStorage.getItem("fcmToken");
 
         // Erase auth cookies securely
         eraseCookie("token");
@@ -360,14 +369,15 @@ export const AuthProvider = ({ children }) => {
         eraseCookie("role");
         eraseCookie("user");
 
-        // Selective localStorage clear — preserve device identity and PWA keys
+        // Selective localStorage clear — preserve device identity, remote config cache, and PWA keys
         const preserved = {};
         const keysToPreserve = [
             "persistentDeviceId",
             "tempFcmToken",
             "fcmToken",
             "installMode",
-            "installRole"
+            "installRole",
+            "raj_public_remote_config_v1"
         ];
 
         for (let i = 0; i < localStorage.length; i++) {
@@ -396,10 +406,9 @@ export const AuthProvider = ({ children }) => {
         }
         navigate('/login');
 
-        // Execute backend logout API in the background to clear HttpOnly refresh cookie
-        const currentFcmToken = localStorage.getItem("fcmToken");
+        // Execute backend logout API in the background to clear HttpOnly refresh cookie & disassociate FCM token
         AuthService.logoutApi({
-            fcmToken: currentFcmToken
+            fcmToken: currentFcmToken || undefined
         }).catch(e => {
             console.warn("Backend background logout failed:", e);
         });

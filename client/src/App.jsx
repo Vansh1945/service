@@ -51,7 +51,7 @@ import LoadingSpinner from "./components/ui/Loader";
 import { TopProgressBar } from "./components/ui/Processing";
 import RefundPolicy from "./features/shared/static/RefundPolicy";
 
-// Lazy-load wrapper: auto-reloads page once on chunk load failure (stale deployment)
+// Lazy-load wrapper: auto-reloads page once on chunk load failure on web (stale deployment)
 function lazyWithRetry(importFn, key = 'chunk_reload') {
   return lazy(async () => {
     try {
@@ -60,13 +60,15 @@ function lazyWithRetry(importFn, key = 'chunk_reload') {
       sessionStorage.removeItem(key);
       return module;
     } catch (error) {
-      const hasReloaded = sessionStorage.getItem(key);
-      if (!hasReloaded) {
-        sessionStorage.setItem(key, 'true');
-        window.location.reload();
-        return new Promise(() => { }); // Never resolves — page is reloading
+      if (!isNativePlatform()) {
+        const hasReloaded = sessionStorage.getItem(key);
+        if (!hasReloaded) {
+          sessionStorage.setItem(key, 'true');
+          window.location.reload();
+          return new Promise(() => { }); // Never resolves — page is reloading
+        }
+        sessionStorage.removeItem(key);
       }
-      sessionStorage.removeItem(key);
       throw error; // If reload didn't fix it, throw original error
     }
   });
@@ -396,7 +398,20 @@ const App = () => {
 
   // Fetch dynamic branding settings and apply dynamically based on current route context
   useEffect(() => {
-    // Detect standalone display mode and persist install role if missing
+    if (isNativePlatform()) {
+      const nativeRole = isProviderTarget ? 'provider' : 'customer';
+      const resolvedFavicon = activeBranding?.favicon || activeBranding?.icon || activeBranding?.logo || globalSettings?.logo || FALLBACK_ASSETS.FAVICON;
+      applyDocumentSettings({
+        companyName: activeBranding?.appName || globalSettings?.companyName || (isProviderTarget ? 'Raj Electrical Partner' : 'Raj Electrical Services'),
+        shortName: activeBranding?.shortName || globalSettings?.companyName || 'Raj Service',
+        favicon: resolvedFavicon,
+        description: activeBranding?.description || globalSettings?.tagline || '',
+        icon: activeBranding?.icon || activeBranding?.logo || globalSettings?.logo || FALLBACK_ASSETS.APP_ICON,
+      }, isDashboardRoute);
+      return;
+    }
+
+    // Detect standalone display mode and persist install role if missing (Web/PWA only)
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
     if (isStandalone && !localStorage.getItem("installRole")) {
       const detectedRole = loc.pathname.startsWith("/provider") ? "provider" : "customer";
@@ -437,8 +452,9 @@ const App = () => {
     applyDocumentSettings(settings, isDashboardRoute);
   }, [globalSettings, activeBranding, loc.pathname, isAuthenticated, userRole, isDashboardRoute]);
 
-  // PWA version update check
+  // PWA version update check (Web/PWA only — never reload native Capacitor WebView)
   useEffect(() => {
+    if (isNativePlatform() || !isWebTarget) return;
     let timer;
     let currentRole = null;
     if (loc.pathname.startsWith("/admin")) {
@@ -721,7 +737,7 @@ const App = () => {
       </SocketProvider>
 
       {/* Show Footer for public routes and customer dashboard */}
-      {(!isMaintenanceBlocked && (!isDashboardRoute || location.pathname === '/customer/services')) && <Footer />}
+      {(!isMaintenanceBlocked && (!isDashboardRoute || loc.pathname === '/customer/services')) && <Footer />}
 
       {/* 🔔 Premium Hard Update Reload Prompt Banner Dialog */}
       {showUpdatePrompt && (

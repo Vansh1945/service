@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Palette, PackageCheck, AlertTriangle, History, Save, RotateCcw,
-  UploadCloud, Trash2, RefreshCw, Building2, ExternalLink, Share2,
+  UploadCloud, Trash2, RefreshCw, Building2, ExternalLink,
   ChevronDown, ChevronUp, Sparkles
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
@@ -12,12 +12,10 @@ import ThemeTab from './components/app-management/ThemeTab';
 import AppReleasesTab from './components/app-management/AppReleasesTab';
 import MaintenanceFeaturesTab from './components/app-management/MaintenanceFeaturesTab';
 import AuditHistoryTab from './components/app-management/AuditHistoryTab';
-import SeoSharingTab from './components/app-management/SeoSharingTab';
 
 const TABS = [
   { id: 'branding', label: 'Branding', icon: Building2, desc: 'Two master assets (Company Logo & App Icon), app display names, and optional advanced overrides' },
   { id: 'appearance', label: 'Appearance', icon: Palette, desc: 'Global Light & Dark theme tokens and optional per-panel color overrides' },
-  { id: 'seo', label: 'Sharing & SEO', icon: Share2, desc: 'Automatic Open Graph link previews and optional SEO title/description overrides' },
   { id: 'releases', label: 'App Releases', icon: PackageCheck, desc: 'Customer & Provider Android APKs, OTA live updates, and native build prep' },
   { id: 'maintenance', label: 'Maintenance', icon: AlertTriangle, desc: 'Independent scheduled & immediate maintenance per target channel' },
   { id: 'history', label: 'History', icon: History, desc: 'Configuration audit trail by domain and safe version rollback' },
@@ -514,17 +512,6 @@ const Branding = () => {
             onReset={() => handleResetSection('theme', 'all')}
             saving={saving}
             hasUnsavedChanges={hasUnsavedChanges}
-          />
-        )}
-
-        {activeTab === 'seo' && (
-          <SeoSharingTab
-            seoSettings={config.seoSettings}
-            companyName={config.companyName}
-            configVersion={config.configVersion || 1}
-            onChange={(next) => markDirty({ ...config, seoSettings: next })}
-            onSave={() => savePayload({ target: 'all', scope: 'seo', seoSettings: config.seoSettings }, 'Updated Social Sharing & SEO')}
-            saving={saving}
           />
         )}
 

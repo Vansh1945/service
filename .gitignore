@@ -15,6 +15,8 @@ server/serviceAccountKey.json
 .DS_Store
 dist/
 build/
+releases/**/*.apk
+releases/*.apk
 FUTURE_FEATURES_PLAN.md
 AI_FEATURES_PLAN.md
 widral.md

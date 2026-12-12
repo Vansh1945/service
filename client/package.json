@@ -22,6 +22,8 @@
     "ota:all": "npm run ota:customer && npm run ota:provider",
     "android:customer:bundle": "node scripts/cap-target.mjs customer bundle",
     "android:provider:bundle": "node scripts/cap-target.mjs provider bundle",
+    "android:signing:setup": "node scripts/android-signing.mjs setup",
+    "android:signing:check": "node scripts/android-signing.mjs check all",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test src/__tests__/",

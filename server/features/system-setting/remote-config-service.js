@@ -695,24 +695,38 @@ const verifyApkFile = (filePath, expectedTarget, expectedCertFingerprint = '') =
           }
         }
 
+        const apksignerJar = path.join(buildToolsDir, latest, 'lib', 'apksigner.jar');
         const apksigner = path.join(buildToolsDir, latest, process.platform === 'win32' ? 'apksigner.bat' : 'apksigner');
-        if (fs.existsSync(apksigner)) {
+        if (fs.existsSync(apksignerJar) || fs.existsSync(apksigner)) {
           try {
-            const verifyOut = execFileSync(apksigner, ['verify', '--print-certs', filePath], {
-              encoding: 'utf-8',
-              timeout: 45000,
-              stdio: ['ignore', 'pipe', 'pipe'],
-              shell: process.platform === 'win32',
-            });
+            const verifyOut = fs.existsSync(apksignerJar)
+              ? execFileSync('java', ['-jar', apksignerJar, 'verify', '--print-certs', '-v', filePath], {
+                  encoding: 'utf-8',
+                  timeout: 45000,
+                  stdio: ['ignore', 'pipe', 'pipe'],
+                })
+              : execFileSync(apksigner, ['verify', '--print-certs', '-v', filePath], {
+                  encoding: 'utf-8',
+                  timeout: 45000,
+                  stdio: ['ignore', 'pipe', 'pipe'],
+                  shell: process.platform === 'win32',
+                });
             const shaMatch =
-              verifyOut.match(/V\d+\s+Signer:\s+certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/i) ||
+              verifyOut.match(/V\d+(?:\.\d+)?\s+Signer:\s+certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/i) ||
               verifyOut.match(/Signer #1 certificate SHA-256 digest:\s*([0-9a-fA-F:]+)/i);
             if (shaMatch) {
               signingCertFingerprint = shaMatch[1].replace(/:/g, '').toUpperCase();
               isSigned = true;
             }
           } catch (err) {
-            const detail = err?.stderr ? String(err.stderr).trim().split(/\r?\n/)[0] : err?.message;
+            if (err?.code === 'ENOENT') {
+              throw new Error('APK verification tool (java/apksigner) is unavailable on this server.');
+            }
+            const stderrText = err?.stderr ? String(err.stderr).trim() : '';
+            const detail = stderrText ? stderrText.split(/\r?\n/)[0] : err?.message;
+            if (/not found|is not recognized|cannot find/i.test(detail || '')) {
+              throw new Error(`APK verification tool unavailable: ${detail}`);
+            }
             throw new Error(`APK signature verification failed: ${detail || 'unsigned or tampered APK.'}`);
           }
         }

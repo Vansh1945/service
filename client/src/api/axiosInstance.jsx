@@ -93,6 +93,7 @@ const eraseCookie = (name) => {
 const api = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URL || (window.location.origin + "/api"),
     withCredentials: true,
+    timeout: 20000,
 });
 
 // Add a request interceptor to include the auth token and prevent duplicates

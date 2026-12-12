@@ -47,8 +47,16 @@ public class MainActivity extends BridgeActivity {
         int minNative = prefs.getInt(OtaUpdaterPlugin.KEY_ACTIVE_MIN_NATIVE, 1);
         long installedNative = OtaUpdaterPlugin.getInstalledVersionCode(this);
 
-        if (!activePath.isEmpty() && installedNative >= minNative && new File(activePath, "index.html").exists()) {
-            this.bridge.setServerBasePath(activePath);
+        if (this.bridge != null && !activePath.isEmpty() && installedNative >= minNative && new File(activePath, "index.html").exists()) {
+            try {
+                this.bridge.setServerBasePath(activePath);
+            } catch (Exception e) {
+                prefs.edit()
+                    .remove(OtaUpdaterPlugin.KEY_ACTIVE_PATH)
+                    .putInt(OtaUpdaterPlugin.KEY_ACTIVE_VERSION, 1)
+                    .putString(OtaUpdaterPlugin.KEY_LAST_FAILURE, "Failed to load OTA bundle: " + e.getMessage())
+                    .apply();
+            }
         }
     }
 }
