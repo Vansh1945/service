@@ -4,6 +4,18 @@ const mongoose = require('mongoose');
 const startCronJobs = () => {
     console.log('[CronScheduler] Initializing background tasks...');
 
+    // Reconcile any overdue scheduled/active maintenance immediately after startup/restart
+    setTimeout(async () => {
+        try {
+            if (mongoose.connection.readyState === 1) {
+                const { reconcileMaintenanceLifecycle } = require('../../features/system-setting/maintenance-service');
+                await reconcileMaintenanceLifecycle('startup');
+            }
+        } catch (err) {
+            console.error('[CronScheduler] Startup maintenance reconciliation error:', err.message);
+        }
+    }, 3000);
+
     cron.schedule('* * * * *', async () => {
         try {
             if (mongoose.connection.readyState !== 1) {
@@ -49,6 +61,14 @@ const startCronJobs = () => {
             if (!lockAcquired) {
                 // Another backend instance already claimed cron execution for this cycle
                 return;
+            }
+
+            // 0. Maintenance Lifecycle Reconciliation (1h reminders, auto-activate, auto-expire)
+            try {
+                const { reconcileMaintenanceLifecycle } = require('../../features/system-setting/maintenance-service');
+                await reconcileMaintenanceLifecycle('cron');
+            } catch (maintErr) {
+                console.error('[CronScheduler] Maintenance lifecycle error:', maintErr.message);
             }
 
             // 1. SLA Checks

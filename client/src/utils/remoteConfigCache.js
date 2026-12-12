@@ -58,6 +58,24 @@ export const resolveBrandingForTarget = (remoteConfig, target = APP_TARGET, isDa
   const v = cfg.configVersion || 1;
 
   // 3-tier resolution: 1) target override -> 2) global master asset -> 3) bundled fallback
+  const companyName = cfg.companyName || 'Raj Electrical Services';
+  const defaultAppName =
+    target === 'provider'
+      ? `${companyName} Partner`
+      : target === 'admin'
+        ? `${companyName} Admin`
+        : companyName;
+  const resolvedAppName = targetBranding.appName || defaultAppName;
+  const deriveShortName = (full) => {
+    if (target === 'provider') return 'Raj Partner';
+    if (target === 'admin') return 'Raj Admin';
+    const words = String(full || '').trim().split(/\s+/);
+    if (words.length >= 2 && `${words[0]} ${words[1]}`.length <= 14) {
+      return `${words[0]} ${words[1]}`;
+    }
+    return String(full || 'Raj Services').slice(0, 12);
+  };
+
   const masterLogo = cfg.logo || '/icon-192.png';
   const masterIcon = cfg.derivedIcons?.icon512 || cfg.appIcon || cfg.logo || '/icon-192.png';
   const masterFavicon = cfg.derivedIcons?.favicon || cfg.favicon || cfg.appIcon || cfg.logo || '/favicon.ico';
@@ -70,8 +88,8 @@ export const resolveBrandingForTarget = (remoteConfig, target = APP_TARGET, isDa
   return {
     target,
     configVersion: v,
-    appName: targetBranding.appName || cfg.companyName || 'Raj Electrical Services',
-    shortName: targetBranding.shortName || cfg.companyName || 'Raj Services',
+    appName: resolvedAppName,
+    shortName: targetBranding.shortName || deriveShortName(resolvedAppName),
     tagline: targetBranding.tagline || cfg.tagline || '',
     logo: withVersionCacheBust(activeModeLogo, v),
     headerLogo: withVersionCacheBust(targetBranding.headerLogo || activeModeLogo, v),

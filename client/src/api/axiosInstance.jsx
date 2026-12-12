@@ -201,6 +201,9 @@ api.interceptors.response.use(
         if (['post', 'put', 'patch', 'delete'].includes(response.config.method)) {
             pendingRequests.delete(getRequestKey(response.config));
         }
+        if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('raj:server-recovered'));
+        }
         if (response.data && response.config.responseType !== 'blob' && response.config.responseType !== 'arraybuffer') {
             response.data = optimizeCloudinaryUrls(response.data);
         }
@@ -216,6 +219,23 @@ api.interceptors.response.use(
 
         if (error.config && ['post', 'put', 'patch', 'delete'].includes(error.config.method)) {
             pendingRequests.delete(getRequestKey(error.config));
+        }
+
+        // Distinguish Maintenance 503 vs genuine Backend Outage (502/503/504/Network/Timeout)
+        if (typeof window !== 'undefined') {
+            const status = error.response?.status;
+            if (status === 503 && error.response?.data?.maintenance) {
+                window.dispatchEvent(new CustomEvent('raj:maintenance-active', { detail: error.response.data }));
+            } else if (
+                status === 502 ||
+                status === 504 ||
+                (status === 503 && !error.response?.data?.maintenance) ||
+                (!error.response && (error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK' || error.message === 'Network Error'))
+            ) {
+                window.dispatchEvent(new CustomEvent('raj:server-outage', {
+                    detail: { isOffline: typeof navigator !== 'undefined' && !navigator.onLine, status }
+                }));
+            }
         }
 
         // Attach normalized error object to error instance for caller consumption

@@ -348,10 +348,16 @@ const buildPublicConfig = (doc, target = 'web') => {
       : [];
     const latestPublished = publishedHistory.sort((a, b) => (b.versionCode || 0) - (a.versionCode || 0))[0] || null;
     const resolvedApkUrl = latestPublished?.apkUrl || r.apkUrl || '';
+    const resolvedStorageAvailable =
+      latestPublished ? latestPublished.storageAvailable !== false : r.storageAvailable !== false;
 
     return {
       appId: ALLOWED_APP_IDS[appTarget],
-      hasPublishedRelease: Boolean(latestPublished || resolvedApkUrl.trim()),
+      hasPublishedRelease: Boolean((latestPublished || resolvedApkUrl.trim()) && resolvedStorageAvailable),
+      storageAvailable: resolvedStorageAvailable,
+      storageProvider: latestPublished?.storageProvider || r.storageProvider || '',
+      lastStorageVerifiedAt: latestPublished?.lastStorageVerifiedAt || r.lastStorageVerifiedAt || null,
+      storageError: latestPublished?.storageError || r.storageError || '',
       appLabel: latestPublished?.appLabel || r.appLabel || '',
       latestVersionName: latestPublished?.versionName || r.latestVersionName || '',
       latestVersionCode: Number(latestPublished?.versionCode || r.latestVersionCode || 0),
@@ -361,7 +367,7 @@ const buildPublicConfig = (doc, target = 'web') => {
       releaseDate: latestPublished?.releaseDate || r.releaseDate || null,
       releaseNotes: latestPublished?.releaseNotes || r.releaseNotes || '',
       apkUrl: resolvedApkUrl,
-      downloadEndpoint: resolvedApkUrl ? `/api/system-setting/releases/download/${appTarget}` : '',
+      downloadEndpoint: resolvedApkUrl && resolvedStorageAvailable ? `/api/system-setting/releases/download/${appTarget}` : '',
       playStoreUrl: latestPublished?.playStoreUrl || r.playStoreUrl || '',
       apkSize: Number(latestPublished?.apkSize || r.apkSize || 0),
       sha256: latestPublished?.sha256 || r.sha256 || '',
@@ -413,6 +419,17 @@ const buildPublicConfig = (doc, target = 'web') => {
         whatsapp: doc.whatsappNumber || '',
       },
     },
+    maintenanceSchedules: (Array.isArray(doc.maintenanceSchedules) ? doc.maintenanceSchedules : [])
+      .filter((s) => ['scheduled', 'active'].includes(s.status))
+      .map((s) => ({
+        scheduleId: s.scheduleId,
+        targets: s.targets || [],
+        mode: s.mode,
+        status: s.status,
+        message: s.message,
+        scheduledStart: s.scheduledStart,
+        expectedEnd: s.expectedEnd,
+      })),
     serverTime: new Date().toISOString(),
     themeSettings: {
       light: doc.themeSettings?.light || {},

@@ -90,7 +90,7 @@ const AppUpdatePrompt = () => {
   const latestCode = Number(release.latestVersionCode || 1);
   const minSupportedCode = Number(release.minSupportedVersionCode || 1);
 
-  const hasDownloadLink = Boolean(release.apkUrl || release.playStoreUrl);
+  const hasDownloadLink = Boolean((release.apkUrl && release.storageAvailable !== false) || release.playStoreUrl);
   if (!hasDownloadLink) return null;
 
   const isMandatory = installedCode < minSupportedCode || (release.updateType === 'mandatory' && installedCode < latestCode);

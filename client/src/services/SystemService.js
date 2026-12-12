@@ -195,6 +195,26 @@ export const updateReleaseStatus = (target, releaseId, data) => {
     return axiosInstance.patch(`/system-setting/admin/releases/${target}/${releaseId}/status`, data);
 };
 
+export const verifyReleaseStorage = (target) => {
+    return axiosInstance.post(`/system-setting/admin/releases/${target}/verify-storage`);
+};
+
+export const createMaintenanceSchedule = (data) => {
+    return axiosInstance.post("/system-setting/admin/maintenance/schedule", data);
+};
+
+export const updateMaintenanceSchedule = (scheduleId, data) => {
+    return axiosInstance.patch(`/system-setting/admin/maintenance/${scheduleId}`, data);
+};
+
+export const cancelMaintenanceSchedule = (scheduleId) => {
+    return axiosInstance.post(`/system-setting/admin/maintenance/${scheduleId}/cancel`);
+};
+
+export const completeMaintenanceSchedule = (scheduleId) => {
+    return axiosInstance.post(`/system-setting/admin/maintenance/${scheduleId}/complete`);
+};
+
 // OTA Live Update Management APIs
 export const publishOtaBundle = (formData) => {
     return axiosInstance.post("/system-setting/admin/ota/publish", formData, {

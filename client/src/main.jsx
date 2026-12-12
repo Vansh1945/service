@@ -9,7 +9,6 @@ import { NotificationProvider } from "../src/context/NotificationContext";
 import { HelmetProvider } from "react-helmet-async";
 import { initWebVitals } from "../firebase";
 import "./index.css";
-import "leaflet/dist/leaflet.css";
 
 // Initialize Sentry for React Frontend Error Monitoring
 if (import.meta.env.VITE_SENTRY_DSN) {
@@ -19,12 +18,11 @@ if (import.meta.env.VITE_SENTRY_DSN) {
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false }),
     ],
-    tracesSampleRate: 1.0,
-    replaysSessionSampleRate: 0.1,
+    tracesSampleRate: 0.2,
+    replaysSessionSampleRate: 0.05,
     replaysOnErrorSampleRate: 1.0,
     environment: import.meta.env.MODE || 'production',
   });
-  console.log('[Sentry React] Initialized successfully.');
 }
 
 // Initialize Real User Performance Web Vitals tracking

@@ -9,7 +9,7 @@ const SeoSharingTab = ({ seoSettings = {}, companyName = 'Raj Electrical Service
   const [uploading, setUploading] = useState(false);
 
   const siteUrl = (seoSettings.siteUrl || 'https://rajelectricalservices.vercel.app').replace(/\/+$/, '');
-  const backendOrigin = (import.meta.env.VITE_BACKEND_URL || 'https://raj-electrical-services.onrender.com').replace(/\/api\/?$/, '');
+  const backendOrigin = (import.meta.env.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com').replace(/\/api\/?$/, '');
 
   const updateField = (field, value) => {
     onChange({ ...seoSettings, [field]: value });

@@ -53,7 +53,27 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Handle standard static asset fetches
+  // Cache-first with runtime populate for immutable hashed /assets/ and public branding/service images (never /api/)
+  const isImmutableAsset = url.origin === self.location.origin && url.pathname.startsWith('/assets/');
+  const isPublicImage = url.hostname === 'res.cloudinary.com' && url.pathname.includes('/image/upload/');
+
+  if (isImmutableAsset || isPublicImage) {
+    e.respondWith(
+      caches.match(e.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(e.request).then((networkRes) => {
+          if (networkRes && networkRes.status === 200) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+          }
+          return networkRes;
+        }).catch(() => new Response('', { status: 408, statusText: 'Fetch Failed' }));
+      })
+    );
+    return;
+  }
+
+  // Standard static asset fallback
   e.respondWith(
     caches.match(e.request).then(res => {
       if (res) return res;

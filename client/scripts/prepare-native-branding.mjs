@@ -60,9 +60,8 @@ const parseEnvFile = (filePath) => {
 };
 
 const resolveBackendUrl = () => {
-  const prodEnv = parseEnvFile(path.join(clientRoot, '.env.production'));
-  const devEnv = parseEnvFile(path.join(clientRoot, '.env'));
-  const url = (process.env.VITE_BACKEND_URL || prodEnv.VITE_BACKEND_URL || devEnv.VITE_BACKEND_URL || '').trim();
+  const dotEnv = parseEnvFile(path.join(clientRoot, '.env'));
+  const url = (process.env.VITE_BACKEND_URL || dotEnv.VITE_BACKEND_URL || '').trim();
   return url.startsWith('https://') ? url.replace(/\/+$/, '') : '';
 };
 

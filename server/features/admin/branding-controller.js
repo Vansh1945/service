@@ -352,16 +352,49 @@ const getBrandingManifest = async (req, res, next) => {
       } else if (clientOrigin) {
         formatted = `${clientOrigin}${url.startsWith('/') ? '' : '/'}${url}`;
       }
-      const version = config?.appVersions?.[role] || 1;
-      return formatted.includes('?') ? `${formatted}&v=${version}` : `${formatted}?v=${version}`;
+      const version = config?.remoteConfigVersion || config?.appVersions?.[role] || 1;
+      return formatted.includes('?') ? `${formatted}&cv=${version}` : `${formatted}?cv=${version}`;
     };
 
-    const appName = branding?.appName || (role === 'admin' ? 'Raj Electrical Admin' : role === 'provider' ? 'Raj Electrical Provider' : 'Raj Electrical Customer');
-    const shortName = branding?.shortName || (role === 'admin' ? 'Admin' : role === 'provider' ? 'Provider' : 'Raj Service');
-    const description = branding?.description || (role === 'admin' ? 'Raj Electrical Admin Panel' : `${shortName} App`);
+    const companyName = config?.companyName || 'Raj Electrical Services';
+    const defaultAppName =
+      role === 'admin'
+        ? `${companyName} Admin`
+        : role === 'provider'
+          ? `${companyName} Partner`
+          : companyName;
+    const appName = branding?.appName || defaultAppName;
 
-    const logoUrl = branding?.logo || '/icon-192.png';
-    const iconUrl = branding?.icon || logoUrl;
+    const deriveShortName = (full, r) => {
+      if (r === 'admin') return 'Raj Admin';
+      if (r === 'provider') return 'Raj Partner';
+      const words = String(full || '').trim().split(/\s+/);
+      if (words.length >= 2 && `${words[0]} ${words[1]}`.length <= 14) {
+        return `${words[0]} ${words[1]}`;
+      }
+      return String(full || 'Raj Service').slice(0, 12);
+    };
+    const shortName = branding?.shortName || deriveShortName(appName, role);
+    const description =
+      branding?.description ||
+      config?.tagline ||
+      (role === 'admin' ? `${companyName} Admin Panel` : `${appName} — Certified Electrical Services`);
+
+    const masterLogo = config?.logo || '/icon-192.png';
+    const baseLogo = branding?.logo || masterLogo;
+    const icon192 = branding?.icon || config?.derivedIcons?.icon192 || config?.appIcon || baseLogo || '/icon-192.png';
+    const icon512 = branding?.icon || config?.derivedIcons?.icon512 || config?.appIcon || baseLogo || '/icon-512.png';
+    const maskable192 = branding?.icon || config?.derivedIcons?.maskable192 || icon192;
+    const maskable512 = branding?.icon || config?.derivedIcons?.maskable512 || icon512;
+
+    const themeColor =
+      config?.themeSettings?.targetOverrides?.[role]?.light?.primary ||
+      config?.themeSettings?.light?.primary ||
+      '#0D9488';
+    const backgroundColor =
+      config?.themeSettings?.targetOverrides?.[role]?.light?.background ||
+      config?.themeSettings?.light?.background ||
+      '#FFFFFF';
 
     const getStartUrl = () => {
       const path = role === 'admin' ? '/admin/dashboard' : role === 'provider' ? '/provider/dashboard' : '/customer/services';
@@ -380,27 +413,29 @@ const getBrandingManifest = async (req, res, next) => {
       scope: clientOrigin ? `${clientOrigin}${scopeUrl}` : scopeUrl,
       display: "standalone",
       orientation: "portrait",
+      theme_color: themeColor,
+      background_color: backgroundColor,
       icons: [
         {
-          src: formatIconUrl(iconUrl),
+          src: formatIconUrl(icon192),
           sizes: "192x192",
           type: "image/png",
           purpose: "any"
         },
         {
-          src: formatIconUrl(iconUrl),
+          src: formatIconUrl(icon512),
           sizes: "512x512",
           type: "image/png",
           purpose: "any"
         },
         {
-          src: formatIconUrl(iconUrl),
+          src: formatIconUrl(maskable192),
           sizes: "192x192",
           type: "image/png",
           purpose: "maskable"
         },
         {
-          src: formatIconUrl(iconUrl),
+          src: formatIconUrl(maskable512),
           sizes: "512x512",
           type: "image/png",
           purpose: "maskable"
@@ -410,8 +445,9 @@ const getBrandingManifest = async (req, res, next) => {
       id: `com.rajelectrical.${role}`
     };
 
-    // Set JSON content type and wide CORS headers for PWA browser update compliance
-    res.setHeader('Content-Type', 'application/json');
+    // Set manifest content type, safe revalidation cache, and CORS headers
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=60, must-revalidate');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.status(200).send(JSON.stringify(manifest, null, 2));
   } catch (error) {

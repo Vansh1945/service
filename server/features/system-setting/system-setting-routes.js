@@ -146,7 +146,14 @@ router.post('/admin/remote-config/upload-asset', adminAuthMiddleware, adminActio
 router.post('/admin/releases/inspect-apk', adminAuthMiddleware, adminActionLimiter, uploadApkFile, handleUploadErrors, remoteConfigController.inspectApkRelease);
 router.post('/admin/releases/upload-apk', adminAuthMiddleware, adminActionLimiter, uploadApkFile, handleUploadErrors, remoteConfigController.uploadApkRelease);
 router.post('/admin/releases/register', adminAuthMiddleware, adminActionLimiter, remoteConfigController.registerApkRelease);
+router.post('/admin/releases/:target/verify-storage', adminAuthMiddleware, adminActionLimiter, remoteConfigController.verifyReleaseStorage);
 router.patch('/admin/releases/:target/:releaseId/status', adminAuthMiddleware, adminActionLimiter, remoteConfigController.updateReleaseStatus);
+
+// MAINTENANCE LIFECYCLE ROUTES (ADMIN ONLY)
+router.post('/admin/maintenance/schedule', adminAuthMiddleware, adminActionLimiter, remoteConfigController.createMaintenanceSchedule);
+router.patch('/admin/maintenance/:scheduleId', adminAuthMiddleware, adminActionLimiter, remoteConfigController.updateMaintenanceSchedule);
+router.post('/admin/maintenance/:scheduleId/cancel', adminAuthMiddleware, adminActionLimiter, remoteConfigController.cancelMaintenanceSchedule);
+router.post('/admin/maintenance/:scheduleId/complete', adminAuthMiddleware, adminActionLimiter, remoteConfigController.completeMaintenanceSchedule);
 
 // OTA LIVE UPDATE MANAGEMENT ROUTES
 router.post('/admin/ota/publish', adminOrOtaDeployAuth, adminActionLimiter, uploadOtaBundle, handleUploadErrors, otaController.publishOtaBundle);

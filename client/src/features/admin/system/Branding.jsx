@@ -1,24 +1,23 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Palette, PackageCheck, AlertTriangle, History, Save, RotateCcw,
+  PackageCheck, AlertTriangle, History, Save, RotateCcw,
   UploadCloud, Trash2, RefreshCw, Building2, ExternalLink,
   ChevronDown, ChevronUp, Sparkles
 } from 'lucide-react';
 import { toast } from '../../../components/ui/Toast';
 import { useConfirm } from '../../../context/ConfirmContext';
 import * as SystemService from '../../../services/SystemService';
-import ThemeTab from './components/app-management/ThemeTab';
+import { resolveBrandingForTarget } from '../../../utils/remoteConfigCache';
 import AppReleasesTab from './components/app-management/AppReleasesTab';
 import MaintenanceFeaturesTab from './components/app-management/MaintenanceFeaturesTab';
 import AuditHistoryTab from './components/app-management/AuditHistoryTab';
 
 const TABS = [
-  { id: 'branding', label: 'Branding', icon: Building2, desc: 'Two master assets (Company Logo & App Icon), app display names, and optional advanced overrides' },
-  { id: 'appearance', label: 'Appearance', icon: Palette, desc: 'Global Light & Dark theme tokens and optional per-panel color overrides' },
-  { id: 'releases', label: 'App Releases', icon: PackageCheck, desc: 'Customer & Provider Android APKs, OTA live updates, and native build prep' },
+  { id: 'branding', label: 'Branding', icon: Building2, desc: 'Company Logo, optional Default App Icon, and Customer & Provider App Names' },
+  { id: 'releases', label: 'App Management', icon: PackageCheck, desc: 'Customer & Provider Android APK uploads, verification, sharing, and downloads' },
   { id: 'maintenance', label: 'Maintenance', icon: AlertTriangle, desc: 'Independent scheduled & immediate maintenance per target channel' },
-  { id: 'history', label: 'History', icon: History, desc: 'Configuration audit trail by domain and safe version rollback' },
+  { id: 'history', label: 'History', icon: History, desc: 'Configuration audit trail and safe settings rollback' },
 ];
 
 const AssetCard = ({ label, subtext, value, onUpload, onRemove, uploading }) => (
@@ -91,7 +90,6 @@ const Branding = () => {
   const [uploadingKey, setUploadingKey] = useState(null);
   const [config, setConfig] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-  const [appOverrideTarget, setAppOverrideTarget] = useState('customer');
   const [showAdvancedOverrides, setShowAdvancedOverrides] = useState(false);
 
   const loadConfig = useCallback(async () => {
@@ -223,8 +221,6 @@ const Branding = () => {
   };
 
   const activeTabMeta = TABS.find((t) => t.id === activeTab);
-  const overrideKey = `${appOverrideTarget}Branding`;
-  const overrideData = config[overrideKey] || {};
 
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6">
@@ -309,19 +305,30 @@ const Branding = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <AssetCard
-                  label="1. Master Company Logo"
-                  subtext="Used in Headers, Footers, Login/Register, Loading, Maintenance & Previews"
+                  label="1. Company Logo"
+                  subtext="Used in Headers, Login, Loading, Maintenance, Social Cards & auto-derived icons"
                   value={config.logo}
                   uploading={uploadingKey === 'general.logo'}
                   onUpload={(e) =>
-                    handleAssetUpload('general', 'logo', e, (data) => markDirty({ ...config, logo: data.url }))
+                    handleAssetUpload('general', 'logo', e, (data) =>
+                      markDirty({
+                        ...config,
+                        logo: data.url,
+                        ...( !config.appIcon && data.derivedIcons
+                          ? {
+                              favicon: data.derivedIcons.favicon || config.favicon,
+                              derivedIcons: data.derivedIcons,
+                            }
+                          : {}),
+                      })
+                    )
                   }
                   onRemove={() => markDirty({ ...config, logo: '' })}
                 />
                 <AssetCard
-                  label="2. Master App Icon"
-                  subtext="Auto-derives Browser Favicon, PWA 192/512 Icons & Android Launcher Prep"
-                  value={config.appIcon || config.favicon}
+                  label="2. Default App Icon (Optional)"
+                  subtext="Optional square icon override — auto-derived from Company Logo if omitted"
+                  value={config.appIcon || ''}
                   uploading={uploadingKey === 'general.appIcon'}
                   onUpload={(e) =>
                     handleAssetUpload('general', 'appIcon', e, (data) =>
@@ -337,34 +344,30 @@ const Branding = () => {
                 />
               </div>
 
-              {config.derivedIcons?.favicon && (
+              {(config.derivedIcons?.favicon || config.logo) && (
                 <div className="rounded-xl border border-border bg-surface-muted p-3 flex flex-wrap items-center gap-4 text-xs text-text-secondary">
                   <span className="inline-flex items-center gap-1 font-semibold text-primary">
                     <Sparkles className="w-3.5 h-3.5" /> Auto-Derived Assets Ready:
                   </span>
                   <span>Favicon (64px)</span>
-                  <span>• PWA Icon (192px &amp; 512px)</span>
-                  <span>• Monochrome Notification Icon (96px)</span>
+                  <span>• Apple Touch (180px)</span>
+                  <span>• PWA Icons (192px, 512px &amp; Maskable)</span>
+                  <span>• Monochrome Notification (96px)</span>
                 </div>
               )}
             </div>
 
-            {/* Application Display Names */}
+            {/* Essential Application Display Names */}
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-neutral-900 border-b border-border pb-2">Application Display Names</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="border-b border-border pb-2">
+                <h3 className="text-sm font-bold text-neutral-900">Application Display Names</h3>
+                <p className="text-xs text-text-muted mt-0.5">
+                  Inherits <strong>{config.companyName}</strong> from System Configuration when left blank.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Website Display Name</label>
-                  <input
-                    type="text"
-                    value={config.webBranding?.appName || ''}
-                    placeholder={config.companyName}
-                    onChange={(e) => updateTargetBranding('web', 'appName', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Customer App Display Name</label>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Customer App Name</label>
                   <input
                     type="text"
                     value={config.customerBranding?.appName || ''}
@@ -374,16 +377,44 @@ const Branding = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Provider App Display Name</label>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">Provider App Name</label>
                   <input
                     type="text"
                     value={config.providerBranding?.appName || ''}
-                    placeholder={config.companyName}
+                    placeholder={`${config.companyName} Partner`}
                     onChange={(e) => updateTargetBranding('provider', 'appName', e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Live Branding Preview */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-bold text-neutral-900 border-b border-border pb-2">Live Branding Preview</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {['web', 'customer', 'provider'].map((previewTarget) => {
+                  const resolved = resolveBrandingForTarget(config, previewTarget);
+                  const label = previewTarget === 'web' ? 'Website & PWA' : previewTarget === 'customer' ? 'Customer App' : 'Provider App';
+                  return (
+                    <div key={previewTarget} className="rounded-xl border border-border bg-surface-muted p-3.5 flex items-center gap-3">
+                      <img
+                        src={resolved.icon}
+                        alt={`${label} icon`}
+                        className="w-11 h-11 rounded-xl border border-border bg-surface object-contain p-1 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-primary">{label}</div>
+                        <div className="text-xs font-bold text-neutral-900 truncate">{resolved.appName}</div>
+                        <div className="text-[11px] text-text-muted truncate">Short: {resolved.shortName}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-text-muted">
+                In-app, Website, and PWA branding updates go live immediately on publish. Native Android launcher icons, app labels, and splash screens require rebuilding signed APKs via <code className="bg-surface-muted px-1 rounded">npm run android:release:all</code>.
+              </p>
             </div>
 
             {/* Collapsed Optional Advanced Branding Overrides */}
@@ -394,8 +425,8 @@ const Branding = () => {
                 className="w-full px-4 py-3 bg-surface-muted flex items-center justify-between text-left"
               >
                 <div>
-                  <div className="text-sm font-bold text-neutral-900">Advanced Branding Overrides (Optional)</div>
-                  <div className="text-[11px] text-text-muted">Only customize if a specific app needs a different logo or dark-mode logo</div>
+                  <div className="text-sm font-bold text-neutral-900">Advanced Overrides (Optional)</div>
+                  <div className="text-[11px] text-text-muted">Website display name, PWA short names, and target-specific icon/logo overrides</div>
                 </div>
                 {showAdvancedOverrides ? <ChevronUp className="w-4 h-4 text-text-muted" /> : <ChevronDown className="w-4 h-4 text-text-muted" />}
               </button>
@@ -403,69 +434,54 @@ const Branding = () => {
               {showAdvancedOverrides && (
                 <div className="p-4 space-y-4 border-t border-border">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-flex rounded-xl border border-border bg-surface-muted p-1">
-                      {[
-                        { id: 'web', label: 'Website' },
-                        { id: 'customer', label: 'Customer App' },
-                        { id: 'provider', label: 'Provider App' },
-                      ].map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          onClick={() => setAppOverrideTarget(t.id)}
-                          className={`px-3 py-1 rounded-lg text-xs font-semibold ${
-                            appOverrideTarget === t.id ? 'bg-primary text-primary-foreground' : 'text-text-secondary'
-                          }`}
-                        >
-                          {t.label}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="text-xs font-semibold text-text-muted">
+                      Leave empty to inherit the Default App Icon (or auto-derived Company Logo).
+                    </span>
                     <button
                       type="button"
-                      onClick={() => handleResetSection('branding', appOverrideTarget)}
+                      onClick={() => handleResetSection('branding', 'all')}
                       disabled={saving}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-neutral-700 hover:bg-surface-muted"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> Reset {appOverrideTarget} to Global Default
+                      <RotateCcw className="w-3.5 h-3.5" /> Reset Custom Icons
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-neutral-700">Target-Specific Logo</span>
-                        <OverrideBadge isOverridden={Boolean(overrideData.logo)} />
+                        <span className="text-xs font-semibold text-neutral-700">Customer Custom App Icon</span>
+                        <OverrideBadge isOverridden={Boolean(config.customerBranding?.icon)} />
                       </div>
                       <AssetCard
-                        label={`${appOverrideTarget.toUpperCase()} Custom Logo`}
-                        subtext="Leave empty to use Master Company Logo"
-                        value={overrideData.logo}
-                        uploading={uploadingKey === `${appOverrideTarget}.logo`}
+                        label="Customer Custom Icon"
+                        subtext="Optional square icon override for Customer App"
+                        value={config.customerBranding?.icon}
+                        uploading={uploadingKey === 'customer.icon'}
                         onUpload={(e) =>
-                          handleAssetUpload(appOverrideTarget, 'logo', e, (data) =>
-                            updateTargetBranding(appOverrideTarget, 'logo', data.url)
+                          handleAssetUpload('customer', 'icon', e, (data) =>
+                            updateTargetBranding('customer', 'icon', data.url)
                           )
                         }
-                        onRemove={() => updateTargetBranding(appOverrideTarget, 'logo', '')}
+                        onRemove={() => updateTargetBranding('customer', 'icon', '')}
                       />
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-neutral-700">Dark-Mode Logo Override</span>
-                        <OverrideBadge isOverridden={Boolean(overrideData.darkLogo)} />
+                        <span className="text-xs font-semibold text-neutral-700">Provider Custom App Icon</span>
+                        <OverrideBadge isOverridden={Boolean(config.providerBranding?.icon)} />
                       </div>
                       <AssetCard
-                        label={`${appOverrideTarget.toUpperCase()} Dark Mode Logo`}
-                        subtext="Leave empty to use default logo"
-                        value={overrideData.darkLogo}
-                        uploading={uploadingKey === `${appOverrideTarget}.darkLogo`}
+                        label="Provider Custom Icon"
+                        subtext="Optional square icon override for Provider App"
+                        value={config.providerBranding?.icon}
+                        uploading={uploadingKey === 'provider.icon'}
                         onUpload={(e) =>
-                          handleAssetUpload(appOverrideTarget, 'darkLogo', e, (data) =>
-                            updateTargetBranding(appOverrideTarget, 'darkLogo', data.url)
+                          handleAssetUpload('provider', 'icon', e, (data) =>
+                            updateTargetBranding('provider', 'icon', data.url)
                           )
                         }
-                        onRemove={() => updateTargetBranding(appOverrideTarget, 'darkLogo', '')}
+                        onRemove={() => updateTargetBranding('provider', 'icon', '')}
                       />
                     </div>
                   </div>
@@ -488,41 +504,29 @@ const Branding = () => {
                         favicon: config.favicon,
                         derivedIcons: config.derivedIcons,
                       },
-                      webBranding: config.webBranding,
                       customerBranding: config.customerBranding,
                       providerBranding: config.providerBranding,
                     },
-                    'Updated master branding assets and display names'
+                    'Updated company branding and application names'
                   )
                 }
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                {saving ? 'Publishing...' : 'Save & Publish Branding'}
+                {saving ? 'Saving...' : 'Save Branding'}
               </button>
             </div>
           </div>
-        )}
-
-        {activeTab === 'appearance' && (
-          <ThemeTab
-            themeSettings={config.themeSettings}
-            onChange={(next) => markDirty({ ...config, themeSettings: next })}
-            onSave={() => savePayload({ target: 'all', scope: 'theme', themeSettings: config.themeSettings }, 'Published appearance theme colors')}
-            onReset={() => handleResetSection('theme', 'all')}
-            saving={saving}
-            hasUnsavedChanges={hasUnsavedChanges}
-          />
         )}
 
         {activeTab === 'releases' && (
           <AppReleasesTab
             appReleases={config.appReleases}
             otaUpdates={config.otaUpdates}
-            nativeBrandingPrep={config.nativeBrandingPrep}
-            onChangeNativePrep={(next) => markDirty({ ...config, nativeBrandingPrep: next })}
-            onSaveNativePrep={() => savePayload({ target: 'all', scope: 'native', nativeBrandingPrep: config.nativeBrandingPrep }, 'Saved native build prep')}
-            saving={saving}
+            customerBranding={config.customerBranding}
+            providerBranding={config.providerBranding}
+            companyName={config.companyName}
+            masterIcon={config.derivedIcons?.icon512 || config.appIcon || config.logo}
             onReload={loadConfig}
           />
         )}
@@ -530,19 +534,8 @@ const Branding = () => {
         {activeTab === 'maintenance' && (
           <MaintenanceFeaturesTab
             maintenanceMode={config.maintenanceMode}
-            onChangeMaintenance={(next) => markDirty({ ...config, maintenanceMode: next })}
-            onSave={() =>
-              savePayload(
-                {
-                  target: 'all',
-                  scope: 'maintenance',
-                  maintenanceMode: config.maintenanceMode,
-                },
-                'Updated independent maintenance settings'
-              )
-            }
-            saving={saving}
-            hasUnsavedChanges={hasUnsavedChanges}
+            maintenanceSchedules={config.maintenanceSchedules || []}
+            onReload={loadConfig}
           />
         )}
 

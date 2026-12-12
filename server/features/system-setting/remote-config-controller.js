@@ -10,6 +10,17 @@ const { SystemConfig } = require('./system-setting-model');
 const { clearSystemConfigCache } = require('./system-setting-controller');
 const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
 const {
+  isR2Configured,
+  isCloudinaryConfigured,
+  uploadApkToR2,
+  uploadApkToCloudinary,
+  getCloudinaryDownloadUrl,
+  uploadApkToGridFS,
+  openGridFSDownloadStream,
+  checkApkAvailability,
+  getR2SignedDownloadUrl,
+} = require('../../shared/services/apk-storage-service');
+const {
   VALID_TARGETS,
   ALLOWED_APP_IDS,
   MAINTENANCE_TARGETS,
@@ -67,6 +78,7 @@ const getAdminRemoteConfig = async (req, res, next) => {
         otaUpdates: config.otaUpdates || {},
         seoSettings: config.seoSettings || {},
         maintenanceMode: config.maintenanceMode || {},
+        maintenanceSchedules: config.maintenanceSchedules || [],
         featureFlags: config.featureFlags || {},
         appVersions: config.appVersions || { customer: 1, provider: 1, admin: 1, web: 1 },
         lastPublished: config.lastPublished || {},
@@ -578,13 +590,16 @@ const uploadRemoteConfigAsset = async (req, res, next) => {
       transformation: ext === 'ico' ? undefined : [{ quality: 'auto:good', fetch_format: 'auto' }],
     });
 
-    // Automatically derive favicon, PWA 192/512, and monochrome notification icon from master App Icon
+    // Automatically derive favicon, apple-touch-icon, PWA 192/512, maskable, and monochrome notification icon
     let derivedIcons = null;
-    if (req.body.assetKey === 'appIcon' && ext !== 'ico') {
+    if ((req.body.assetKey === 'appIcon' || req.body.assetKey === 'logo') && ext !== 'ico') {
       derivedIcons = {
-        favicon: cloudinary.url(result.public_id, { width: 64, height: 64, crop: 'fit', format: 'png', secure: true }),
-        icon192: cloudinary.url(result.public_id, { width: 192, height: 192, crop: 'fit', format: 'png', secure: true }),
-        icon512: cloudinary.url(result.public_id, { width: 512, height: 512, crop: 'fit', format: 'png', secure: true }),
+        favicon: cloudinary.url(result.public_id, { width: 64, height: 64, crop: 'pad', background: 'transparent', format: 'png', secure: true }),
+        appleTouchIcon: cloudinary.url(result.public_id, { width: 180, height: 180, crop: 'pad', background: 'white', format: 'png', secure: true }),
+        icon192: cloudinary.url(result.public_id, { width: 192, height: 192, crop: 'pad', background: 'transparent', format: 'png', secure: true }),
+        icon512: cloudinary.url(result.public_id, { width: 512, height: 512, crop: 'pad', background: 'transparent', format: 'png', secure: true }),
+        maskable192: cloudinary.url(result.public_id, { width: 192, height: 192, crop: 'lpad', background: 'white', format: 'png', secure: true }),
+        maskable512: cloudinary.url(result.public_id, { width: 512, height: 512, crop: 'lpad', background: 'white', format: 'png', secure: true }),
         notificationIcon: cloudinary.url(result.public_id, {
           width: 96,
           height: 96,
@@ -620,9 +635,6 @@ const uploadRemoteConfigAsset = async (req, res, next) => {
   }
 };
 
-const isCloudinaryConfigured = () =>
-  Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
-
 /**
  * Inspect an uploaded APK file without publishing or storing it, returning auto-detected metadata.
  */
@@ -646,6 +658,7 @@ const inspectApkRelease = async (req, res) => {
       data: {
         target,
         ...verification,
+        r2Configured: isR2Configured(),
         cloudinaryConfigured: isCloudinaryConfigured(),
       },
     });
@@ -709,92 +722,180 @@ const uploadApkRelease = async (req, res, next) => {
     }
 
     const safeBaseName = `raj-${target}-v${versionName.replace(/[^a-zA-Z0-9._-]/g, '_')}-c${versionCode}-${Date.now()}`;
-    const safeFileName = `${safeBaseName}.apk`;
-    let apkUrl = '';
-    let cloudUploadTempPath = '';
-
-    if (isCloudinaryConfigured()) {
-      try {
-        // Cloudinary blocks raw uploads with `.apk` extension; upload exact bytes as `.zip`
-        // and serve with `.apk` MIME + Content-Disposition via /releases/download/:target.
-        cloudUploadTempPath = `${tempPath}.zip`;
-        fs.copyFileSync(tempPath, cloudUploadTempPath);
-        const uploadResult = await cloudinary.uploader.upload(cloudUploadTempPath, {
-          folder: `apk-releases/${target}`,
-          resource_type: 'raw',
-          public_id: safeBaseName,
-          use_filename: false,
-          overwrite: false,
-        });
-        apkUrl = uploadResult.secure_url;
-      } catch (cloudErr) {
-        if (process.env.NODE_ENV === 'production') {
-          throw new Error(`Cloud APK storage upload failed: ${cloudErr.message}`);
-        }
-        global.logger?.warn?.(`[uploadApkRelease] Cloudinary upload failed in dev (${cloudErr.message}); falling back to local uploads/apk.`);
-      } finally {
-        if (cloudUploadTempPath && fs.existsSync(cloudUploadTempPath)) {
-          fs.unlink(cloudUploadTempPath, () => {});
-        }
-      }
-    }
-
-    if (!apkUrl) {
-      const apkStorageDir = path.join(__dirname, '../../uploads/apk');
-      fs.mkdirSync(apkStorageDir, { recursive: true });
-      const finalPath = path.join(apkStorageDir, safeFileName);
-      fs.renameSync(tempPath, finalPath);
-      apkUrl = `/downloads/apk/${safeFileName}`;
-    }
-
-    const releaseId = `rel_${target}_${versionCode}_${crypto.randomBytes(4).toString('hex')}`;
-    const releaseEntry = {
-      releaseId,
-      target,
-      appId: ALLOWED_APP_IDS[target],
-      appLabel: verification.appLabel || (target === 'customer' ? 'Raj Electrical Services' : 'Raj Electrical Partner'),
-      versionName,
-      versionCode,
-      minSupportedVersionCode,
-      minSdkVersion: verification.minSdkVersion || 24,
-      targetSdkVersion: verification.targetSdkVersion || 35,
-      releaseNotes,
-      releaseType,
-      apkUrl,
-      playStoreUrl,
-      apkSize: verification.apkSize,
-      sha256: verification.sha256,
-      signingCertFingerprint: verification.signingCertFingerprint || req.body.signingCertFingerprint || '',
-      releaseDate: new Date(),
-      status: publishNow ? 'published' : 'draft',
-      verified: Boolean(verification.isSigned),
-      uploadedBy: req.admin?.email || 'Admin',
-      publishedAt: publishNow ? new Date() : null,
-    };
-
+    const repairReleaseId = (req.body.repairReleaseId || '').trim();
     if (!config.appReleases) config.appReleases = {};
     if (!config.appReleases[target]) {
       config.appReleases[target] = { appId: ALLOWED_APP_IDS[target], history: [] };
     }
-    config.appReleases[target].history.unshift(releaseEntry);
 
-    if (publishNow) {
+    const existingRepairItem = repairReleaseId
+      ? config.appReleases[target].history.find((r) => r.releaseId === repairReleaseId)
+      : null;
+
+    if (repairReleaseId && !existingRepairItem) {
+      return res.status(404).json({ success: false, message: 'Release record to repair was not found.' });
+    }
+    if (existingRepairItem) {
+      if (Number(existingRepairItem.versionCode) !== versionCode) {
+        return res.status(400).json({
+          success: false,
+          message: `Replacement APK versionCode (${versionCode}) does not match original release (${existingRepairItem.versionCode}). Upload as a new release with a higher versionCode instead.`,
+        });
+      }
+      if (existingRepairItem.sha256 && existingRepairItem.sha256.toLowerCase() !== verification.sha256.toLowerCase()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Replacement APK SHA-256 checksum differs from the original published binary. Publish a new release with a higher versionCode instead.',
+        });
+      }
+    }
+
+    let apkUrl = '';
+    let storageProvider = '';
+    let storageKey = '';
+    const lastStorageVerifiedAt = new Date();
+
+    if (isR2Configured()) {
+      const r2Result = await uploadApkToR2(tempPath, target, versionCode, {
+        sha256: verification.sha256,
+      });
+      storageProvider = r2Result.storageProvider;
+      storageKey = r2Result.storageKey;
+      apkUrl = `/api/system-setting/releases/download/${target}`;
+    } else if (isCloudinaryConfigured()) {
+      try {
+        const cloudResult = await uploadApkToCloudinary(tempPath, target, versionCode, {
+          sha256: verification.sha256,
+        });
+        storageProvider = cloudResult.storageProvider;
+        storageKey = cloudResult.storageKey;
+        apkUrl = `/api/system-setting/releases/download/${target}`;
+      } catch (cloudErr) {
+        const isPlanOrPolicyRestriction =
+          /file size too large|maximum is|not allowed|413/i.test(cloudErr?.message || '') ||
+          cloudErr?.http_code === 400 ||
+          cloudErr?.http_code === 413;
+        if (isPlanOrPolicyRestriction && require('mongoose').connection.readyState === 1) {
+          global.logger?.warn?.(
+            `[RemoteConfigController.uploadApkRelease] Cloudinary rejected APK (${cloudErr.message}); falling back to MongoDB GridFS.`
+          );
+          const gridResult = await uploadApkToGridFS(tempPath, target, versionCode, {
+            sha256: verification.sha256,
+            appId: ALLOWED_APP_IDS[target],
+          });
+          storageProvider = gridResult.storageProvider;
+          storageKey = gridResult.storageKey;
+          apkUrl = `/api/system-setting/releases/download/${target}`;
+        } else {
+          throw cloudErr;
+        }
+      }
+    } else if (require('mongoose').connection.readyState === 1) {
+      const gridResult = await uploadApkToGridFS(tempPath, target, versionCode, {
+        sha256: verification.sha256,
+        appId: ALLOWED_APP_IDS[target],
+      });
+      storageProvider = gridResult.storageProvider;
+      storageKey = gridResult.storageKey;
+      apkUrl = `/api/system-setting/releases/download/${target}`;
+    } else {
+      return res.status(503).json({
+        success: false,
+        message: 'No persistent APK storage (Cloudflare R2, Cloudinary, or MongoDB GridFS) is currently available.',
+      });
+    }
+
+    let releaseEntry;
+    if (existingRepairItem) {
+      Object.assign(existingRepairItem, {
+        appLabel: verification.appLabel || existingRepairItem.appLabel,
+        versionName,
+        versionCode,
+        minSdkVersion: verification.minSdkVersion || 24,
+        targetSdkVersion: verification.targetSdkVersion || 35,
+        apkUrl,
+        apkSize: verification.apkSize,
+        sha256: verification.sha256,
+        signingCertFingerprint: verification.signingCertFingerprint || existingRepairItem.signingCertFingerprint || '',
+        storageProvider,
+        storageKey,
+        storageAvailable: true,
+        lastStorageVerifiedAt,
+        storageError: '',
+        verified: Boolean(verification.isSigned),
+      });
+      releaseEntry = existingRepairItem;
+      if (existingRepairItem.status === 'published') {
+        Object.assign(config.appReleases[target], {
+          apkUrl,
+          apkSize: verification.apkSize,
+          sha256: verification.sha256,
+          signingCertFingerprint: existingRepairItem.signingCertFingerprint,
+          storageProvider,
+          storageKey,
+          storageAvailable: true,
+          lastStorageVerifiedAt,
+          storageError: '',
+        });
+      }
+    } else {
+      const releaseId = `rel_${target}_${versionCode}_${crypto.randomBytes(4).toString('hex')}`;
+      releaseEntry = {
+        releaseId,
+        target,
+        appId: ALLOWED_APP_IDS[target],
+        appLabel: verification.appLabel || (target === 'customer' ? 'Raj Electrical Services' : 'Raj Electrical Partner'),
+        versionName,
+        versionCode,
+        minSupportedVersionCode,
+        minSdkVersion: verification.minSdkVersion || 24,
+        targetSdkVersion: verification.targetSdkVersion || 35,
+        releaseNotes,
+        releaseType,
+        apkUrl,
+        playStoreUrl,
+        apkSize: verification.apkSize,
+        sha256: verification.sha256,
+        signingCertFingerprint: verification.signingCertFingerprint || req.body.signingCertFingerprint || '',
+        storageProvider,
+        storageKey,
+        storageAvailable: true,
+        lastStorageVerifiedAt,
+        storageError: '',
+        releaseDate: new Date(),
+        status: publishNow ? 'published' : 'draft',
+        verified: Boolean(verification.isSigned),
+        uploadedBy: req.admin?.email || 'Admin',
+        publishedAt: publishNow ? new Date() : null,
+      };
+      config.appReleases[target].history.unshift(releaseEntry);
+    }
+
+    const releaseId = releaseEntry.releaseId;
+    const effectivePublish = publishNow || Boolean(existingRepairItem && existingRepairItem.status === 'published');
+
+    if (effectivePublish) {
       Object.assign(config.appReleases[target], {
         appId: ALLOWED_APP_IDS[target],
         appLabel: releaseEntry.appLabel,
         latestVersionName: versionName,
         latestVersionCode: versionCode,
-        minSupportedVersionCode,
+        minSupportedVersionCode: releaseEntry.minSupportedVersionCode || minSupportedVersionCode,
         minSdkVersion: releaseEntry.minSdkVersion,
         targetSdkVersion: releaseEntry.targetSdkVersion,
         releaseDate: releaseEntry.releaseDate,
-        releaseNotes,
+        releaseNotes: releaseEntry.releaseNotes,
         apkUrl,
-        playStoreUrl,
+        playStoreUrl: releaseEntry.playStoreUrl,
         apkSize: verification.apkSize,
         sha256: verification.sha256,
         signingCertFingerprint: releaseEntry.signingCertFingerprint,
-        updateType: releaseType,
+        storageProvider,
+        storageKey,
+        storageAvailable: true,
+        lastStorageVerifiedAt,
+        storageError: '',
+        updateType: releaseEntry.releaseType || releaseType,
       });
     }
 
@@ -999,6 +1100,21 @@ const updateReleaseStatus = async (req, res, next) => {
       if (item.appId !== ALLOWED_APP_IDS[target]) {
         return res.status(400).json({ success: false, message: 'Package ID mismatch. Cannot publish.' });
       }
+      if (item.verified === false) {
+        return res.status(400).json({ success: false, message: 'Unverified APK cannot be published.' });
+      }
+      const storageCheck = await checkApkAvailability(item);
+      item.storageAvailable = storageCheck.available;
+      item.lastStorageVerifiedAt = storageCheck.checkedAt;
+      item.storageError = storageCheck.available ? '' : storageCheck.reason;
+      if (!storageCheck.available) {
+        config.markModified('appReleases');
+        await config.save();
+        return res.status(400).json({
+          success: false,
+          message: `Cannot publish release: ${storageCheck.reason}. Please repair or re-upload the signed APK.`,
+        });
+      }
       const currentLatest = Number(targetRel.latestVersionCode || 0);
       if (targetRel.apkUrl && item.versionCode < currentLatest) {
         return res.status(400).json({
@@ -1100,6 +1216,68 @@ const updateReleaseStatus = async (req, res, next) => {
 };
 
 /**
+ * Audit storage availability for all release records of a target (customer or provider)
+ * and update storageAvailable / lastStorageVerifiedAt / storageError in MongoDB.
+ */
+const verifyReleaseStorage = async (req, res, next) => {
+  try {
+    const target = (req.params.target || '').trim().toLowerCase();
+    if (!['customer', 'provider'].includes(target)) {
+      return res.status(400).json({ success: false, message: 'Invalid application target.' });
+    }
+
+    const config = await getOrCreateConfig();
+    const targetRel = config.appReleases?.[target];
+    if (!targetRel) {
+      return res.status(404).json({ success: false, message: 'No releases found for target.' });
+    }
+
+    const history = Array.isArray(targetRel.history) ? targetRel.history : [];
+    const results = [];
+    for (const item of history) {
+      const check = await checkApkAvailability(item);
+      item.storageProvider = item.storageProvider || check.storageProvider;
+      item.storageAvailable = check.available;
+      item.lastStorageVerifiedAt = check.checkedAt;
+      item.storageError = check.available ? '' : check.reason;
+      results.push({
+        releaseId: item.releaseId,
+        versionName: item.versionName,
+        versionCode: item.versionCode,
+        status: item.status,
+        available: check.available,
+        storageProvider: check.storageProvider,
+        reason: check.reason,
+      });
+    }
+
+    const activeCheck = await checkApkAvailability(targetRel);
+    targetRel.storageProvider = targetRel.storageProvider || activeCheck.storageProvider;
+    targetRel.storageAvailable = activeCheck.available;
+    targetRel.lastStorageVerifiedAt = activeCheck.checkedAt;
+    targetRel.storageError = activeCheck.available ? '' : activeCheck.reason;
+
+    config.markModified('appReleases');
+    await config.save();
+    clearSystemConfigCache();
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        target,
+        r2Configured: isR2Configured(),
+        activeAvailable: activeCheck.available,
+        activeReason: activeCheck.reason,
+        results,
+      },
+    });
+  } catch (error) {
+    global.logger.error(`[RemoteConfigController.verifyReleaseStorage] ${error.message}`, error);
+    next(error);
+  }
+};
+
+/**
  * Stable public HTTPS endpoint to download the latest verified & published APK for customer or provider.
  */
 const downloadPublishedApk = async (req, res, next) => {
@@ -1112,34 +1290,77 @@ const downloadPublishedApk = async (req, res, next) => {
     const config = await SystemConfig.findOne().lean();
     const rel = config?.appReleases?.[target];
     const publishedList = Array.isArray(rel?.history)
-      ? rel.history.filter((item) => item.status === 'published' && item.verified !== false && item.apkUrl)
+      ? rel.history.filter((item) => item.status === 'published' && item.verified !== false && (item.apkUrl || item.storageKey))
       : [];
     const latestPublished = publishedList.sort((a, b) => (b.versionCode || 0) - (a.versionCode || 0))[0];
 
-    const apkUrl = latestPublished?.apkUrl || rel?.apkUrl || '';
-    const versionName = latestPublished?.versionName || rel?.latestVersionName || '1.0.0';
-    const apkSize = Number(latestPublished?.apkSize || rel?.apkSize || 0);
+    const activeRecord = latestPublished || rel || {};
+    const apkUrl = activeRecord.apkUrl || '';
+    const storageProvider = activeRecord.storageProvider || '';
+    const storageKey = activeRecord.storageKey || '';
+    const apkSize = Number(activeRecord.apkSize || 0);
 
-    if (!apkUrl) {
+    if (!apkUrl && !storageKey) {
       return res.status(404).json({
         success: false,
         message: `No published APK release is currently available for ${target}.`,
       });
     }
 
-    const downloadName = `raj-${target}-v${String(versionName).replace(/[^a-zA-Z0-9._-]/g, '_')}.apk`;
+    const downloadName = `app-${target}-release.apk`;
     const sendApkHeaders = (contentLength) => {
       res.setHeader('Content-Type', 'application/vnd.android.package-archive');
       res.setHeader('Content-Disposition', `attachment; filename="${downloadName}"`);
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.setHeader('Cache-Control', 'no-store');
       if (contentLength && Number(contentLength) > 0) {
         res.setHeader('Content-Length', String(contentLength));
       }
     };
 
+    if (storageProvider === 'gridfs' && storageKey) {
+      const grid = await openGridFSDownloadStream(storageKey);
+      if (!grid) {
+        return res.status(404).json({
+          success: false,
+          message: 'APK binary file not found on storage.',
+        });
+      }
+      sendApkHeaders(grid.size || apkSize);
+      req.on('close', () => {
+        if (!res.writableEnded) grid.stream.destroy();
+      });
+      grid.stream.on('error', (err) => {
+        if (!res.headersSent) {
+          res.status(502).json({ success: false, message: `Failed to stream APK: ${err.message}` });
+        }
+      });
+      return grid.stream.pipe(res);
+    }
+
+    if (storageProvider === 'r2' && storageKey) {
+      const check = await checkApkAvailability({ storageProvider: 'r2', storageKey });
+      if (!check.available) {
+        return res.status(404).json({
+          success: false,
+          message: `APK binary file not found on storage (${check.reason}).`,
+        });
+      }
+      const signedUrl = await getR2SignedDownloadUrl(storageKey, downloadName, 300);
+      return res.redirect(302, signedUrl);
+    }
+
     let fetchUrl = apkUrl;
-    if (isCloudinaryConfigured() && /res\.cloudinary\.com\/[^/]+\/raw\/upload\//i.test(apkUrl)) {
+    if (storageProvider === 'cloudinary' && storageKey && isCloudinaryConfigured()) {
+      const check = await checkApkAvailability({ storageProvider: 'cloudinary', storageKey });
+      if (!check.available) {
+        return res.status(404).json({
+          success: false,
+          message: `APK binary file not found on storage (${check.reason}).`,
+        });
+      }
+      fetchUrl = getCloudinaryDownloadUrl(storageKey);
+    } else if (isCloudinaryConfigured() && /res\.cloudinary\.com\/[^/]+\/raw\/upload\//i.test(apkUrl)) {
       const match = apkUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+)$/i);
       if (match && match[1]) {
         const publicId = decodeURIComponent(match[1]);
@@ -1179,7 +1400,10 @@ const downloadPublishedApk = async (req, res, next) => {
     const safeBase = path.basename(apkUrl);
     const localPath = path.join(__dirname, '../../uploads/apk', safeBase);
     if (!fs.existsSync(localPath)) {
-      return res.status(404).json({ success: false, message: 'APK binary file not found on storage.' });
+      return res.status(404).json({
+        success: false,
+        message: 'APK binary file not found on storage.',
+      });
     }
     const stat = fs.statSync(localPath);
     sendApkHeaders(stat.size || apkSize);
@@ -1187,6 +1411,49 @@ const downloadPublishedApk = async (req, res, next) => {
   } catch (error) {
     global.logger.error(`[RemoteConfigController.downloadPublishedApk] ${error.message}`, error);
     next(error);
+  }
+};
+
+const {
+  reconcileMaintenanceLifecycle,
+  createScheduleEntry,
+  updateScheduleEntry,
+  transitionScheduleStatus,
+} = require('./maintenance-service');
+
+const createMaintenanceSchedule = async (req, res) => {
+  try {
+    const entry = await createScheduleEntry(req.body || {}, req.admin);
+    return res.status(201).json({ success: true, message: 'Maintenance schedule saved.', data: entry });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message || 'Invalid maintenance schedule.' });
+  }
+};
+
+const updateMaintenanceSchedule = async (req, res) => {
+  try {
+    const entry = await updateScheduleEntry(req.params.scheduleId, req.body || {}, req.admin);
+    return res.status(200).json({ success: true, message: 'Maintenance schedule updated.', data: entry });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message || 'Failed to update schedule.' });
+  }
+};
+
+const cancelMaintenanceSchedule = async (req, res) => {
+  try {
+    const entry = await transitionScheduleStatus(req.params.scheduleId, 'cancelled', req.admin);
+    return res.status(200).json({ success: true, message: 'Scheduled maintenance cancelled.', data: entry });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message || 'Failed to cancel schedule.' });
+  }
+};
+
+const completeMaintenanceSchedule = async (req, res) => {
+  try {
+    const entry = await transitionScheduleStatus(req.params.scheduleId, 'completed', req.admin);
+    return res.status(200).json({ success: true, message: 'Maintenance ended and services restored.', data: entry });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message || 'Failed to complete maintenance.' });
   }
 };
 
@@ -1200,5 +1467,11 @@ module.exports = {
   uploadApkRelease,
   registerApkRelease,
   updateReleaseStatus,
+  verifyReleaseStorage,
   downloadPublishedApk,
+  createMaintenanceSchedule,
+  updateMaintenanceSchedule,
+  cancelMaintenanceSchedule,
+  completeMaintenanceSchedule,
+  reconcileMaintenanceLifecycle,
 };

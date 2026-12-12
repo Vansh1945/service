@@ -168,7 +168,18 @@ app.use(helmet({
     }
   }
 }));
-app.use(compression());
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path.includes('/releases/download/') || req.path.endsWith('.apk')) {
+      return false;
+    }
+    const ct = res.getHeader('Content-Type');
+    if (ct && /application\/vnd\.android\.package-archive|image\//i.test(String(ct))) {
+      return false;
+    }
+    return compression.filter(req, res);
+  }
+}));
 
 app.use(express.json({
   limit: '1mb',
@@ -310,11 +321,15 @@ app.use((req, res, next) => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const cache = require('./shared/utils/cache');
+const jwt = require('jsonwebtoken');
+const { SystemConfig } = require('./features/system-setting/system-setting-model');
+const { isTargetInMaintenance } = require('./features/system-setting/remote-config-service');
 
 app.use(async (req, res, next) => {
   // Always allow health checks, test-routes, static assets, downloads, and payment webhooks/verification
   if (
     req.path === '/health' ||
+    req.path === '/api/health' ||
     req.path === '/api/test-route' ||
     req.path.startsWith('/uploads') ||
     req.path.startsWith('/assets') ||
@@ -326,9 +341,6 @@ app.use(async (req, res, next) => {
   }
 
   try {
-    const { SystemConfig } = require('./features/system-setting/system-setting-model');
-    const jwt = require('jsonwebtoken');
-
     let settings = cache.get('system_config');
     if (!settings) {
       settings = await SystemConfig.findOne().lean();
@@ -359,42 +371,49 @@ app.use(async (req, res, next) => {
       try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
         role = decoded.role;
-      } catch (err) { }
+      } catch { }
     }
 
-    const { isTargetInMaintenance } = require('./features/system-setting/remote-config-service');
     const nowMs = Date.now();
+    const origin = (req.headers.origin || '').toLowerCase();
+    const isCapacitorOrigin = origin === 'https://localhost' || origin === 'capacitor://localhost';
 
-    // CUSTOMER MAINTENANCE (checks authoritative server time + scheduledStart/expectedEnd)
-    if (
-      isTargetInMaintenance(settings.maintenanceMode, 'customer', nowMs) &&
-      isTargetInMaintenance(settings.maintenanceMode, 'customerWeb', nowMs) &&
-      role === 'customer'
-    ) {
+    const sendMaintenance503 = (targetKey, roleName) => {
+      const m = settings.maintenanceMode[targetKey] || {};
+      const endMs = m.expectedEnd ? new Date(m.expectedEnd).getTime() : null;
+      const retryAfterSec = endMs && endMs > nowMs ? Math.max(30, Math.ceil((endMs - nowMs) / 1000)) : 300;
+      res.setHeader('Retry-After', String(retryAfterSec));
       return res.status(503).json({
         success: false,
         maintenance: true,
-        role: 'customer',
-        message:
-          settings.maintenanceMode.customer?.message ||
-          settings.maintenanceMode.globalMessage
+        target: targetKey,
+        role: roleName,
+        scheduledStart: m.scheduledStart || null,
+        expectedEnd: m.expectedEnd || null,
+        message: m.message || settings.maintenanceMode.globalMessage,
       });
+    };
+
+    // CUSTOMER MAINTENANCE (uses origin context for Capacitor vs Web, or enforces if either is active)
+    if (role === 'customer') {
+      const androidActive = isTargetInMaintenance(settings.maintenanceMode, 'customer', nowMs);
+      const webActive = isTargetInMaintenance(settings.maintenanceMode, 'customerWeb', nowMs);
+      if (isCapacitorOrigin && androidActive) return sendMaintenance503('customer', 'customer');
+      if (!isCapacitorOrigin && origin && webActive) return sendMaintenance503('customerWeb', 'customer');
+      if (!origin && (androidActive || webActive)) {
+        return sendMaintenance503(androidActive ? 'customer' : 'customerWeb', 'customer');
+      }
     }
 
     // PROVIDER MAINTENANCE
-    if (
-      isTargetInMaintenance(settings.maintenanceMode, 'provider', nowMs) &&
-      isTargetInMaintenance(settings.maintenanceMode, 'providerWeb', nowMs) &&
-      role === 'provider'
-    ) {
-      return res.status(503).json({
-        success: false,
-        maintenance: true,
-        role: 'provider',
-        message:
-          settings.maintenanceMode.provider?.message ||
-          settings.maintenanceMode.globalMessage
-      });
+    if (role === 'provider') {
+      const androidActive = isTargetInMaintenance(settings.maintenanceMode, 'provider', nowMs);
+      const webActive = isTargetInMaintenance(settings.maintenanceMode, 'providerWeb', nowMs);
+      if (isCapacitorOrigin && androidActive) return sendMaintenance503('provider', 'provider');
+      if (!isCapacitorOrigin && origin && webActive) return sendMaintenance503('providerWeb', 'provider');
+      if (!origin && (androidActive || webActive)) {
+        return sendMaintenance503(androidActive ? 'provider' : 'providerWeb', 'provider');
+      }
     }
 
     next();
@@ -409,7 +428,12 @@ app.use(async (req, res, next) => {
 
 // Test & Health routes
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', timestamp: new Date() });
+  const dbReady = require('mongoose').connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({ status: dbReady ? 'OK' : 'DEGRADED', dbReady, timestamp: new Date() });
+});
+app.get('/api/health', (req, res) => {
+  const dbReady = require('mongoose').connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({ status: dbReady ? 'OK' : 'DEGRADED', dbReady, timestamp: new Date() });
 });
 
 // API Routes

@@ -149,6 +149,12 @@ export default defineConfig(({ mode }) => {
     ],
 
     server: {
+      port: 5173,
+      hmr: {
+        protocol: 'ws',
+        host: 'localhost',
+        port: 5173
+      },
       headers: {
         'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'
       }
@@ -192,6 +198,15 @@ export default defineConfig(({ mode }) => {
               }
               if (id.includes('swiper')) {
                 return 'vendor-swiper';
+              }
+              if (id.includes('@turf')) {
+                return 'vendor-turf';
+              }
+              if (id.includes('@sentry')) {
+                return 'vendor-sentry';
+              }
+              if (id.includes('emoji-picker-react')) {
+                return 'vendor-emoji';
               }
             }
           }

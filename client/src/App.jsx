@@ -14,6 +14,8 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import AppUpdatePrompt from "./components/AppUpdatePrompt";
 import MaintenanceScreen from "./components/MaintenanceScreen";
+import UpcomingMaintenanceBanner from "./components/UpcomingMaintenanceBanner";
+import ServerUnavailableScreen from "./components/ServerUnavailableScreen";
 import { SocketProvider, useSocket } from "./socket/SocketContext";
 import { resolveBrandingForTarget } from "./utils/remoteConfigCache";
 import { initOtaLifecycleListeners, checkAndProcessOtaUpdate } from "./services/otaUpdateService";
@@ -266,6 +268,7 @@ const App = () => {
   const loc = useLocation();
   const [showUpdatePrompt, setShowUpdatePrompt] = useState(false);
   const [updateNotes, setUpdateNotes] = useState('');
+  const [serverOutage, setServerOutage] = useState(null);
   const reloadTimerRef = useRef(null);
 
   // Scroll to top and track SPA page view on pathname/search change
@@ -399,7 +402,6 @@ const App = () => {
   // Fetch dynamic branding settings and apply dynamically based on current route context
   useEffect(() => {
     if (isNativePlatform()) {
-      const nativeRole = isProviderTarget ? 'provider' : 'customer';
       const resolvedFavicon = activeBranding?.favicon || activeBranding?.icon || activeBranding?.logo || globalSettings?.logo || FALLBACK_ASSETS.FAVICON;
       applyDocumentSettings({
         companyName: activeBranding?.appName || globalSettings?.companyName || (isProviderTarget ? 'Raj Electrical Partner' : 'Raj Electrical Services'),
@@ -644,6 +646,34 @@ const App = () => {
 
   const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
 
+  useEffect(() => {
+    const onOutage = (e) => {
+      setServerOutage({ isOffline: Boolean(e?.detail?.isOffline) });
+    };
+    const onRecovered = () => setServerOutage(null);
+    const onMaint = () => {
+      setServerOutage(null);
+      refreshRemoteConfig?.(APP_TARGET);
+    };
+    const onOffline = () => setServerOutage({ isOffline: true });
+    const onOnline = () => {
+      refreshRemoteConfig?.(APP_TARGET);
+    };
+
+    window.addEventListener('raj:server-outage', onOutage);
+    window.addEventListener('raj:server-recovered', onRecovered);
+    window.addEventListener('raj:maintenance-active', onMaint);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('raj:server-outage', onOutage);
+      window.removeEventListener('raj:server-recovered', onRecovered);
+      window.removeEventListener('raj:maintenance-active', onMaint);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [refreshRemoteConfig]);
+
   return (
     <Suspense fallback={<LoadingSpinner />}>
       <TopProgressBar />
@@ -687,8 +717,21 @@ const App = () => {
             logo={resolvedBrand.headerLogo}
             onRetry={() => refreshRemoteConfig?.(APP_TARGET)}
           />
+        ) : serverOutage && !loc.pathname.startsWith('/admin') ? (
+          <ServerUnavailableScreen
+            isOffline={serverOutage.isOffline}
+            brandName={resolvedBrand.appName}
+            logo={resolvedBrand.headerLogo}
+            supportContact={remoteConfig?.maintenanceMode?.supportContact}
+            onRetry={() => refreshRemoteConfig?.(APP_TARGET)}
+          />
         ) : (
-        <Routes>
+        <>
+          <UpcomingMaintenanceBanner
+            schedules={remoteConfig?.maintenanceSchedules}
+            target={maintenanceTarget}
+          />
+          <Routes>
           {/* Public routes */}
           <Route path="/" element={isProviderTarget ? <LoginPage /> : <Home />} />
           <Route path="/about" element={<AboutPage />} />
@@ -733,6 +776,7 @@ const App = () => {
           {/* 404 Not Found Route - should be last */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </>
         )}
       </SocketProvider>
 

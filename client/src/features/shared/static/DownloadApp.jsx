@@ -82,10 +82,22 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
     }
   };
 
-  const handleDownloadApk = () => {
+  const handleDownloadApk = async () => {
     if (!isPublished) return;
     setDownloading(true);
     try {
+      const checkRes = await fetch(app.downloadUrl, { method: 'GET', redirect: 'manual' });
+      const contentType = (checkRes.headers.get('content-type') || '').toLowerCase();
+      if (checkRes.type !== 'opaqueredirect' && (!checkRes.ok || contentType.includes('application/json') || contentType.includes('text/html'))) {
+        let errMsg = 'APK binary file is currently unavailable on storage. Please try again later.';
+        if (contentType.includes('application/json')) {
+          const json = await checkRes.json().catch(() => null);
+          if (json?.message) errMsg = json.message;
+        }
+        toast(errMsg, 'error');
+        return;
+      }
+
       const link = document.createElement('a');
       link.href = app.downloadUrl;
       link.download = app.apkFileName;
@@ -93,7 +105,7 @@ const AppReleaseCard = ({ app, isHighlighted, loading, fetchError, showPwaButton
       link.click();
       document.body.removeChild(link);
     } catch {
-      toast('Could not start APK download. Please try again.', 'error');
+      toast('Could not start APK download. Please check your connection and try again.', 'error');
     } finally {
       setTimeout(() => setDownloading(false), 1200);
     }
@@ -352,7 +364,10 @@ const DownloadApp = ({ defaultApp = null }) => {
     const branding = activeConfig?.[`${target}Branding`];
     const masterIcon = activeConfig?.derivedIcons?.icon512 || activeConfig?.appIcon || activeConfig?.logo;
 
-    const hasPublished = Boolean(live?.hasPublishedRelease || (live?.apkUrl && live.apkUrl.trim()));
+    const hasPublished = Boolean(
+      (live?.hasPublishedRelease || (live?.apkUrl && live.apkUrl.trim())) &&
+      live?.storageAvailable !== false
+    );
     const liveNotes = live?.releaseNotes
       ? live.releaseNotes.split('\n').map((l) => l.trim()).filter(Boolean)
       : [];
@@ -367,7 +382,7 @@ const DownloadApp = ({ defaultApp = null }) => {
       releaseDate: live?.releaseDate ? new Date(live.releaseDate).toLocaleDateString() : '',
       minAndroid: live?.minSdkVersion ? `Android API ${live.minSdkVersion}+` : base.minAndroid,
       downloadUrl: hasPublished ? resolveApiDownloadUrl(target) : '',
-      apkFileName: `raj-${target}-v${live?.latestVersionName || '1.0.0'}.apk`,
+      apkFileName: `app-${target}-release.apk`,
       apkSize: formatApkSize(live?.apkSize),
       sha256: live?.sha256 || '',
       playStoreUrl: live?.playStoreUrl || '',

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { prepareNativeBrandingForTarget } from './prepare-native-branding.mjs';
-import { runSigningDiagnostics } from './android-signing.mjs';
+import { runSigningDiagnostics, parsePropertiesFile } from './android-signing.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,25 +66,49 @@ const parseEnvFile = (filePath) => {
   return result;
 };
 
+const CANONICAL_BACKEND_URL = 'https://service-tw5w.onrender.com/api';
+
+let validatedProdEnv = null;
+
 const validateProductionEnv = () => {
   const prodEnvPath = path.join(clientRoot, '.env.production');
-  const dotEnvPath = path.join(clientRoot, '.env');
-  const envPath = fs.existsSync(prodEnvPath) ? prodEnvPath : dotEnvPath;
-  if (!fs.existsSync(envPath)) {
-    throw new Error(`[cap-target] Missing ${dotEnvPath}. Production release builds require .env or .env.production.`);
+  if (fs.existsSync(prodEnvPath)) {
+    throw new Error(`[cap-target] Conflicting ${prodEnvPath} found. Remove client/.env.production so Vite uses client/.env consistently.`);
   }
-  const envVars = { ...parseEnvFile(envPath), ...process.env };
-  const backendUrl = (envVars.VITE_BACKEND_URL || '').trim();
+  const envPath = path.join(clientRoot, '.env');
+  if (!fs.existsSync(envPath)) {
+    throw new Error(`[cap-target] Missing ${envPath}. Production release builds require client/.env.`);
+  }
+  const fileEnv = parsePropertiesFile(envPath);
+  if (process.env.VITE_BACKEND_URL && fileEnv.VITE_BACKEND_URL && process.env.VITE_BACKEND_URL.trim() !== fileEnv.VITE_BACKEND_URL.trim()) {
+    console.warn(
+      `[cap-target] Ignoring stale shell VITE_BACKEND_URL="${process.env.VITE_BACKEND_URL}" in favor of canonical client/.env ("${fileEnv.VITE_BACKEND_URL}").`
+    );
+  }
+  // Use client/.env as the canonical source for build env vars so stale shell variables cannot override them
+  const envVars = { ...process.env, ...fileEnv };
+  const backendUrl = (fileEnv.VITE_BACKEND_URL || '').trim().replace(/\/+$/, '');
+  console.log(`[cap-target] Resolved VITE_BACKEND_URL=${backendUrl || '(empty)'}`);
+
   if (!backendUrl.startsWith('https://') || /localhost|127\.0\.0\.1|192\.168\./i.test(backendUrl)) {
     throw new Error(`[cap-target] Invalid production VITE_BACKEND_URL="${backendUrl}". Must be a public HTTPS URL (no localhost).`);
   }
-  const rzpKey = (envVars.VITE_RAZORPAY_KEY_ID || '').trim();
+  if (/raj-electrical-services\.onrender\.com/i.test(backendUrl)) {
+    throw new Error(`[cap-target] Refusing build with incorrect backend domain "raj-electrical-services.onrender.com". Set VITE_BACKEND_URL=${CANONICAL_BACKEND_URL} in client/.env.`);
+  }
+  if (backendUrl !== CANONICAL_BACKEND_URL && envVars.ALLOW_CUSTOM_BACKEND_URL !== 'true') {
+    throw new Error(`[cap-target] VITE_BACKEND_URL="${backendUrl}" does not match canonical production API "${CANONICAL_BACKEND_URL}". Update client/.env.`);
+  }
+  const rzpKey = (fileEnv.VITE_RAZORPAY_KEY_ID || '').trim();
   if (!rzpKey || rzpKey.includes('REPLACE_')) {
     throw new Error(`[cap-target] VITE_RAZORPAY_KEY_ID is not configured in ${path.basename(envPath)}.`);
   }
   if (rzpKey.startsWith('rzp_test_') && envVars.ALLOW_TEST_RAZORPAY !== 'true') {
     throw new Error('[cap-target] Refusing production release build with Razorpay Test Key (rzp_test_*). Configure rzp_live_* or set ALLOW_TEST_RAZORPAY=true for internal testing.');
   }
+  process.env.VITE_BACKEND_URL = backendUrl;
+  process.env.VITE_RAZORPAY_KEY_ID = rzpKey;
+  validatedProdEnv = { backendUrl, rzpKey };
   console.log(`[cap-target] Production env validated (${path.basename(envPath)}): VITE_BACKEND_URL=${backendUrl}, Razorpay=${rzpKey.slice(0, 10)}...`);
 };
 
@@ -96,6 +120,12 @@ const run = (cmd, cwd = clientRoot) => {
     env: {
       ...process.env,
       VITE_APP_TARGET: target,
+      ...(validatedProdEnv
+        ? {
+            VITE_BACKEND_URL: validatedProdEnv.backendUrl,
+            VITE_RAZORPAY_KEY_ID: validatedProdEnv.rzpKey,
+          }
+        : {}),
     },
   });
 };
@@ -174,6 +204,9 @@ const verifyApkOutput = (variant) => {
           const content = fs.readFileSync(path.join(distDir, file), 'utf-8');
           if (/http:\/\/(localhost|127\.0\.0\.1):5000/i.test(content)) {
             throw new Error(`[cap-target] Production bundle ${file} contains localhost:5000 backend URL!`);
+          }
+          if (/raj-electrical-services\.onrender\.com/i.test(content)) {
+            throw new Error(`[cap-target] Production bundle ${file} contains incorrect backend domain raj-electrical-services.onrender.com!`);
           }
         }
       }
@@ -254,7 +287,7 @@ const verifyApkOutput = (variant) => {
         existingMeta = {};
       }
     }
-    existingMeta[target] = {
+    const entryMeta = {
       target,
       appId: cfg.appId,
       appName: cfg.appName,
@@ -263,13 +296,28 @@ const verifyApkOutput = (variant) => {
       fileName: cfg.apkOutputName,
       finalPath: finalApkPath,
       fileSize: stats.size,
+      buildDate: new Date().toISOString(),
+      buildTimestamp: new Date().toISOString(),
       sha256,
       signingCertFingerprint: certSha256,
-      buildTimestamp: new Date().toISOString(),
+      backendUrl: validatedProdEnv?.backendUrl || CANONICAL_BACKEND_URL,
       sourceRevision: gitCommit,
       verificationStatus: 'VERIFIED_SIGNED',
     };
+    existingMeta[target] = entryMeta;
     fs.writeFileSync(metaPath, JSON.stringify(existingMeta, null, 2) + '\n', 'utf-8');
+
+    const infoPath = path.join(repoRoot, 'releases', 'release-info.json');
+    let existingInfo = {};
+    if (fs.existsSync(infoPath)) {
+      try {
+        existingInfo = JSON.parse(fs.readFileSync(infoPath, 'utf-8'));
+      } catch {
+        existingInfo = {};
+      }
+    }
+    existingInfo[target] = entryMeta;
+    fs.writeFileSync(infoPath, JSON.stringify(existingInfo, null, 2) + '\n', 'utf-8');
     console.log(`[cap-target] Published verified release artifact: ${finalApkPath}`);
   }
 };

@@ -3,7 +3,7 @@ const cache = require('../../shared/utils/cache');
 const { isSafeUrl } = require('./remote-config-service');
 
 const DEFAULT_SITE_URL = 'https://rajelectricalservices.vercel.app';
-const DEFAULT_BACKEND_URL = 'https://raj-electrical-services.onrender.com';
+const DEFAULT_BACKEND_URL = 'https://service-tw5w.onrender.com';
 
 const escapeHtml = (str = '') =>
   String(str)

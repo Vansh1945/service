@@ -3,10 +3,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { parsePropertiesFile } from './android-signing.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const clientRoot = path.resolve(__dirname, '..');
+const repoRoot = path.resolve(clientRoot, '..');
+const CANONICAL_BACKEND_URL = 'https://service-tw5w.onrender.com/api';
 
 const [, , targetArg = 'customer', actionArg = 'build'] = process.argv;
 const target = targetArg.trim().toLowerCase();
@@ -16,16 +19,27 @@ if (!['customer', 'provider'].includes(target)) {
   process.exit(1);
 }
 
-const distDir = path.join(clientRoot, target === 'customer' ? 'dist-customer' : 'dist-provider');
-const otaOutDir = path.join(clientRoot, 'dist-ota');
-fs.mkdirSync(otaOutDir, { recursive: true });
-const zipPath = path.join(otaOutDir, `ota-${target}.zip`);
+const envPath = path.join(clientRoot, '.env');
+const fileEnv = fs.existsSync(envPath) ? parsePropertiesFile(envPath) : {};
+const backendApiUrl = (fileEnv.VITE_BACKEND_URL || CANONICAL_BACKEND_URL).trim().replace(/\/+$/, '');
+if (!backendApiUrl.startsWith('https://') || /localhost|127\.0\.0\.1|raj-electrical-services\.onrender\.com/i.test(backendApiUrl)) {
+  throw new Error(`[ota-bundle] Invalid VITE_BACKEND_URL="${backendApiUrl}" in client/.env. Expected ${CANONICAL_BACKEND_URL}`);
+}
 
-console.log(`[ota-bundle] Building ${target} bundle (${distDir})...`);
+const distDir = path.join(clientRoot, target === 'customer' ? 'dist-customer' : 'dist-provider');
+const otaOutDir = path.join(repoRoot, 'releases', target);
+fs.mkdirSync(otaOutDir, { recursive: true });
+const zipPath = path.join(otaOutDir, `${target}-ota.zip`);
+
+console.log(`[ota-bundle] Building ${target} bundle (${distDir}) with VITE_BACKEND_URL=${backendApiUrl}...`);
 execSync('npx vite build', {
   cwd: clientRoot,
   stdio: 'inherit',
-  env: { ...process.env, VITE_APP_TARGET: target },
+  env: {
+    ...process.env,
+    VITE_APP_TARGET: target,
+    VITE_BACKEND_URL: backendApiUrl,
+  },
 });
 
 if (!fs.existsSync(path.join(distDir, 'index.html'))) {
@@ -49,7 +63,7 @@ console.log(`[ota-bundle] Packaged: ${zipPath} (${zipBuffer.length} bytes)`);
 console.log(`[ota-bundle] SHA-256: ${sha256}`);
 
 if (actionArg === 'publish') {
-  const backendUrl = (process.env.OTA_BACKEND_URL || process.env.VITE_BACKEND_URL || '').replace(/\/api\/?$/, '');
+  const backendUrl = (process.env.OTA_BACKEND_URL || backendApiUrl).replace(/\/api\/?$/, '');
   const deployToken = process.env.OTA_DEPLOY_TOKEN || '';
   const minNativeVersionCode = process.env.OTA_MIN_NATIVE_VERSION_CODE || '1';
   const releaseNotes = process.env.OTA_RELEASE_NOTES || `Automated ${target} OTA update`;
@@ -59,7 +73,7 @@ if (actionArg === 'publish') {
   }
 
   const form = new FormData();
-  form.append('bundle', new Blob([zipBuffer], { type: 'application/zip' }), `ota-${target}.zip`);
+  form.append('bundle', new Blob([zipBuffer], { type: 'application/zip' }), `${target}-ota.zip`);
   form.append('target', target);
   form.append('minNativeVersionCode', String(minNativeVersionCode));
   form.append('releaseNotes', releaseNotes);

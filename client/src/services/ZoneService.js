@@ -1,5 +1,5 @@
 import axiosInstance from "../api/axiosInstance";
-import * as turf from "@turf/turf";
+import { distance, point, polygon, difference, featureCollection, area } from "@turf/turf";
 
 export const createZone = (data) => {
     return axiosInstance.post("/zones/create", data);
@@ -74,12 +74,12 @@ const snapCoordinates = (coords, existingZones, thresholdMeters = 35) => {
     // If closed, snap only up to length - 1, then copy the first snapped coordinate to the last
     const pointsToSnap = isClosed ? coords.slice(0, coords.length - 1) : coords;
 
-    const snapped = pointsToSnap.map(point => {
+    const snapped = pointsToSnap.map(pt => {
         let minDistance = Infinity;
-        let bestPoint = point;
+        let bestPoint = pt;
 
         for (const extP of existingPoints) {
-            const dist = turf.distance(turf.point(point), turf.point(extP), { units: 'kilometers' });
+            const dist = distance(point(pt), point(extP), { units: 'kilometers' });
             if (dist < minDistance) {
                 minDistance = dist;
                 bestPoint = extP;
@@ -145,7 +145,7 @@ export const computeNonOverlappingPolygon = (newCoords, existingZones, editingZo
         newGeojsonCoords.push([newGeojsonCoords[0][0], newGeojsonCoords[0][1]]);
     }
 
-    let currentPoly = turf.polygon([newGeojsonCoords]);
+    let currentPoly = polygon([newGeojsonCoords]);
 
     for (const zone of activeZones) {
         if (!zone.coordinates || zone.coordinates.length < 3) {
@@ -166,12 +166,12 @@ export const computeNonOverlappingPolygon = (newCoords, existingZones, editingZo
             zoneGeojsonCoords.push([zoneGeojsonCoords[0][0], zoneGeojsonCoords[0][1]]);
         }
 
-        const zonePoly = turf.polygon([zoneGeojsonCoords]);
+        const zonePoly = polygon([zoneGeojsonCoords]);
 
         try {
             console.log(`[Turf Clipping] Subtracting zone: ${zone.name}`);
             // Compute difference: currentPoly - zonePoly
-            const diff = turf.difference(turf.featureCollection([currentPoly, zonePoly]));
+            const diff = difference(featureCollection([currentPoly, zonePoly]));
             if (!diff) {
                 console.log(`[Turf Clipping] Zone ${zone.name} completely covers the drawn polygon.`);
                 // Polygon is completely covered by existing active zones
@@ -185,15 +185,15 @@ export const computeNonOverlappingPolygon = (newCoords, existingZones, editingZo
                 let largestPolyCoords = null;
 
                 for (const coords of diff.geometry.coordinates) {
-                    const tempPoly = turf.polygon(coords);
-                    const area = turf.area(tempPoly);
-                    if (area > maxArea) {
-                        maxArea = area;
+                    const tempPoly = polygon(coords);
+                    const polyArea = area(tempPoly);
+                    if (polyArea > maxArea) {
+                        maxArea = polyArea;
                         largestPolyCoords = coords;
                     }
                 }
                 if (largestPolyCoords) {
-                    currentPoly = turf.polygon(largestPolyCoords);
+                    currentPoly = polygon(largestPolyCoords);
                 } else {
                     console.warn(`[Turf Clipping] Failed to extract largest polygon from MultiPolygon`);
                     return null;

@@ -147,50 +147,61 @@ export const AuthProvider = ({ children }) => {
         }
     }, [remoteConfig?.themeSettings, activeThemeTarget]);
 
-    // Lightweight remote config refresh (called on mount, Socket.IO config.updated, app resume, and online recovery)
+    // Lightweight remote config refresh with in-flight deduplication
     const refreshRemoteConfig = useCallback(async (targetOverride) => {
-        try {
-            const target = targetOverride || APP_TARGET;
-            const res = await SystemService.getPublicRemoteConfig(target);
-            if (res.data?.success && res.data?.data) {
-                const cfg = res.data.data;
-                writeCachedRemoteConfig(cfg);
-                setRemoteConfig(cfg);
-                writeSystemSettingsCache(cfg);
-                setSystemSettings((prev) => ({ ...prev, ...cfg }));
-                if (cfg.themeSettings) {
-                    applyThemeSettings(cfg.themeSettings, null, activeThemeTarget);
-                }
-                const resolved = resolveBrandingForTarget(cfg, target);
-                setActiveBranding((prev) => ({ ...(prev || {}), ...resolved, role: target === 'web' ? currentBrandingRole : target }));
-                return cfg;
-            }
-        } catch (err) {
-            // Preserve last known valid cached configuration on network failure
-            console.warn("Remote config refresh failed, preserving cached config:", err?.message);
+        const target = targetOverride || APP_TARGET;
+        if (AuthContext._inFlightRemoteConfig?.[target]) {
+            return AuthContext._inFlightRemoteConfig[target];
         }
-        return null;
-    }, [currentBrandingRole]);
+        const promise = (async () => {
+            try {
+                const res = await SystemService.getPublicRemoteConfig(target);
+                if (res.data?.success && res.data?.data) {
+                    const cfg = res.data.data;
+                    writeCachedRemoteConfig(cfg);
+                    setRemoteConfig(cfg);
+                    writeSystemSettingsCache(cfg);
+                    setSystemSettings((prev) => ({ ...prev, ...cfg }));
+                    if (cfg.themeSettings) {
+                        applyThemeSettings(cfg.themeSettings, null, activeThemeTarget);
+                    }
+                    const resolved = resolveBrandingForTarget(cfg, target);
+                    setActiveBranding((prev) => ({ ...(prev || {}), ...resolved, role: target === 'web' ? currentBrandingRole : target }));
+                    return cfg;
+                }
+            } catch (err) {
+                // Preserve last known valid cached configuration on network failure
+                console.warn("Remote config refresh failed, preserving cached config:", err?.message);
+            } finally {
+                if (AuthContext._inFlightRemoteConfig) {
+                    delete AuthContext._inFlightRemoteConfig[target];
+                }
+            }
+            return null;
+        })();
+        AuthContext._inFlightRemoteConfig = AuthContext._inFlightRemoteConfig || {};
+        AuthContext._inFlightRemoteConfig[target] = promise;
+        return promise;
+    }, [currentBrandingRole, activeThemeTarget]);
 
-    // Unified setting and branding fetcher
+    // Unified setting and branding fetcher (parallelized to eliminate startup waterfall)
     const fetchSystemAndBranding = useCallback(async (targetRole) => {
         const roleToFetch = targetRole || currentBrandingRole;
         try {
-            // Fetch public remote config (branding, theme, maintenance, releases)
-            await refreshRemoteConfig(APP_TARGET);
+            const [, globalRes, brandingRes] = await Promise.allSettled([
+                refreshRemoteConfig(APP_TARGET),
+                SystemService.getSystemSetting(),
+                SystemService.getBrandingSettings(roleToFetch),
+            ]);
 
-            // Fetch system settings (includes non-sensitive booking/wallet/refund flags)
-            const globalRes = await SystemService.getSystemSetting();
-            if (globalRes.data?.success) {
-                const settingsData = globalRes.data.data;
+            if (globalRes.status === 'fulfilled' && globalRes.value?.data?.success) {
+                const settingsData = globalRes.value.data.data;
                 writeSystemSettingsCache(settingsData);
                 setSystemSettings(settingsData);
             }
 
-            // Fetch role specific branding
-            const brandingRes = await SystemService.getBrandingSettings(roleToFetch);
-            if (brandingRes.data?.success) {
-                const brandingData = { ...brandingRes.data.data, role: roleToFetch };
+            if (brandingRes.status === 'fulfilled' && brandingRes.value?.data?.success) {
+                const brandingData = { ...brandingRes.value.data.data, role: roleToFetch };
                 localStorage.setItem(`branding_${roleToFetch}`, JSON.stringify(brandingData));
                 setActiveBranding((prev) => ({ ...(prev || {}), ...brandingData }));
             }

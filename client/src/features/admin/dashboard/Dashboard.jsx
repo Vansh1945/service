@@ -10,6 +10,7 @@ import {
   FiAlertTriangle, FiActivity, FiRefreshCw, FiStar, FiXCircle, FiCheckCircle
 } from 'react-icons/fi';
 import * as AdminService from '../../../services/AdminService';
+import * as SystemService from '../../../services/SystemService';
 import { formatDate, formatCurrency } from '../../../utils/format';
 import { useAdminFilter } from '../../../context/AdminFilterContext';
 import StatCard from '../../../components/ui/StatCard';
@@ -18,7 +19,7 @@ import { PageContainer, PageHeader, Button } from '../../../components/shared';
 // Pure helpers at module scope — created once, never re-allocated
 
 const AdminDashboard = () => {
-  const { user } = useAuth();
+  const { user, remoteConfig, refreshRemoteConfig } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -115,6 +116,54 @@ const AdminDashboard = () => {
           </Button>
         }
       />
+
+      {/* Compact Maintenance Status Indicator (only shown when scheduled or active) */}
+      {(() => {
+        const maint = (remoteConfig?.maintenanceSchedules || []).find((s) => s.status === 'active' || s.status === 'scheduled');
+        if (!maint) return null;
+        const isActive = maint.status === 'active';
+        const endStr = maint.expectedEnd
+          ? new Date(maint.expectedEnd).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'short', timeStyle: 'short' }) + ' IST'
+          : 'Manual';
+        return (
+          <div className={`mb-5 rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+            isActive ? 'bg-danger-light/30 border-danger/40 text-neutral-900' : 'bg-warning-light/40 border-warning/40 text-neutral-900'
+          }`}>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <FiAlertTriangle className={`w-4 h-4 shrink-0 ${isActive ? 'text-danger' : 'text-warning'}`} />
+              <span className="font-bold uppercase">{isActive ? 'Maintenance Active' : 'Scheduled Maintenance'}:</span>
+              <span>{(maint.targets || []).join(', ')}</span>
+              <span className="text-text-muted">• Expected End: {endStr}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {isActive && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await SystemService.completeMaintenanceSchedule(maint.scheduleId);
+                      toast('Maintenance ended and services restored.', 'success');
+                      refreshRemoteConfig?.();
+                    } catch (err) {
+                      toast(err.response?.data?.message || 'Failed to end maintenance', 'error');
+                    }
+                  }}
+                  className="px-3 py-1 rounded-lg bg-success text-white font-semibold hover:opacity-90"
+                >
+                  End Maintenance
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => navigate('/admin/branding')}
+                className="px-3 py-1 rounded-lg border border-border bg-surface font-semibold hover:bg-surface-muted"
+              >
+                Manage
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* LIVE COMMAND CENTER */}
 

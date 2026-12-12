@@ -240,6 +240,7 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
   const [selectedLog, setSelectedLog] = useState(null);
   const [rollbackSnap, setRollbackSnap] = useState(null);
   const [selectedDomains, setSelectedDomains] = useState(ROLLBACK_DOMAINS.map((d) => d.id));
+  const [showRestoreSection, setShowRestoreSection] = useState(false);
 
   const formatDateTime = (ts) => {
     if (!ts) return '—';
@@ -410,9 +411,7 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border text-[11px] uppercase tracking-wider text-text-muted bg-surface-muted/40">
-                <th className="py-2.5 px-3 font-semibold">Version</th>
-                <th className="py-2.5 px-3 font-semibold">Category</th>
-                <th className="py-2.5 px-3 font-semibold">Change Description</th>
+                <th className="py-2.5 px-3 font-semibold">What Changed</th>
                 <th className="py-2.5 px-3 font-semibold">Affected App</th>
                 <th className="py-2.5 px-3 font-semibold">Updated By</th>
                 <th className="py-2.5 px-3 font-semibold">Date &amp; Time</th>
@@ -422,26 +421,17 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
             <tbody className="divide-y divide-border text-xs">
               {paginatedLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-text-muted">
+                  <td colSpan={5} className="p-8 text-center text-text-muted">
                     No configuration changes match your filters.
                   </td>
                 </tr>
               ) : (
                 paginatedLogs.map((log, idx) => {
-                  const category = inferCategory(log);
                   const targetLabel = TARGET_LABELS[log.target || 'all'] || log.target;
                   const changeCount = Array.isArray(log.changes) ? log.changes.length : 0;
                   return (
                     <tr key={`${log.configVersion}-${idx}`} className="hover:bg-surface-muted/30 transition-colors">
-                      <td className="py-2.5 px-3 font-mono font-bold text-primary whitespace-nowrap">
-                        v{log.configVersion ?? '—'}
-                      </td>
-                      <td className="py-2.5 px-3 whitespace-nowrap">
-                        <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-muted text-text-main border border-border">
-                          {category}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 text-text-main max-w-xs">
+                      <td className="py-2.5 px-3 text-text-main max-w-sm">
                         <div className="font-medium leading-snug">{formatDescription(log)}</div>
                         {changeCount > 0 && (
                           <span className="text-[11px] text-text-muted">
@@ -503,19 +493,24 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
         )}
       </div>
 
-      {/* Available Rollback Snapshots */}
+      {/* Collapsed Restore Previous Settings */}
       <div className="rounded-xl border border-border bg-surface overflow-hidden">
-        <div className="px-4 py-3 border-b border-border bg-surface-muted flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setShowRestoreSection((p) => !p)}
+          className="w-full px-4 py-3 border-b border-border bg-surface-muted flex items-center justify-between text-left"
+        >
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-              Available Rollback Snapshots ({snapshots.length})
+              Restore Previous Settings ({snapshots.length})
             </h4>
             <p className="text-[11px] text-text-muted mt-0.5">
-              Restore an entire snapshot or choose a specific domain without affecting unrelated settings.
+              Safely roll back branding or maintenance settings without affecting APK releases or financial records.
             </p>
           </div>
-        </div>
-        {snapshots.length === 0 ? (
+          <ChevronRight className={`w-4 h-4 text-text-muted transition-transform ${showRestoreSection ? 'rotate-90' : ''}`} />
+        </button>
+        {showRestoreSection && (snapshots.length === 0 ? (
           <p className="p-4 text-xs text-text-muted">
             No snapshots saved yet. Snapshots are created automatically before configuration updates.
           </p>
@@ -550,13 +545,16 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
               </div>
             ))}
           </div>
-        )}
+        ))}
       </div>
 
       {/* View Details Dialog */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div
+            className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-border bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+            style={{ backgroundColor: 'var(--color-surface, #ffffff)' }}
+          >
             <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-surface-muted/40">
               <div>
                 <h4 className="text-sm font-bold text-text-main flex items-center gap-2">
@@ -670,8 +668,11 @@ const AuditHistoryTab = ({ auditLogs = [], snapshots = [], currentConfig = {}, o
 
       {/* Domain-Scoped Rollback Confirmation Dialog */}
       {rollbackSnap && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div
+            className="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-2xl border border-border bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+            style={{ backgroundColor: 'var(--color-surface, #ffffff)' }}
+          >
             <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-surface-muted/40">
               <div>
                 <h4 className="text-sm font-bold text-text-main flex items-center gap-2">

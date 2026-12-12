@@ -35,27 +35,27 @@
     },
     {
       "src": "/logo.png",
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/settings/branding-logo?role=customer"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/settings/branding-logo?role=customer"
     },
     {
       "src": "/favicon.ico",
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/settings/branding-favicon?role=customer"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/settings/branding-favicon?role=customer"
     },
     {
       "src": "/icon-192.png",
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/settings/branding-logo?role=customer"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/settings/branding-logo?role=customer"
     },
     {
       "src": "/icon-512.png",
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/settings/branding-logo?role=customer"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/settings/branding-logo?role=customer"
     },
     {
       "src": "/sitemap.xml",
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/seo/sitemap.xml"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/seo/sitemap.xml"
     },
     {
       "src": "/api/(.*)",
-      "dest": "https://raj-electrical-services.onrender.com/api/$1"
+      "dest": "https://service-tw5w.onrender.com/api/$1"
     },
     {
       "src": "/(.*)",
@@ -66,7 +66,7 @@
           "value": ".*(WhatsApp|facebookexternalhit|Facebot|TelegramBot|LinkedInBot|Twitterbot|Slackbot|Discordbot).*"
         }
       ],
-      "dest": "https://raj-electrical-services.onrender.com/api/system-setting/seo/render?path=/$1"
+      "dest": "https://service-tw5w.onrender.com/api/system-setting/seo/render?path=/$1"
     },
     {
       "src": "/(.*)",
