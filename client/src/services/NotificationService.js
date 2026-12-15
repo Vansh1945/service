@@ -1,4 +1,5 @@
 import axiosInstance from "../api/axiosInstance";
+import { APP_TARGET } from "../config/appTarget";
 
 // All roles (Customer, Provider, Admin)
 export const getNotifications = (params) => {
@@ -68,7 +69,8 @@ export const getAnalytics = (id) => {
 };
 
 export const markClicked = (id) => {
-    const token = localStorage.getItem('fcmToken');
+    const fcmKey = APP_TARGET === 'web' ? 'fcmToken' : `fcmToken_${APP_TARGET}`;
+    const token = localStorage.getItem(fcmKey) || localStorage.getItem('fcmToken');
     const deviceId = localStorage.getItem('persistentDeviceId');
     return axiosInstance.patch(`/notifications/clicked/${id}`, { token, deviceId });
 };

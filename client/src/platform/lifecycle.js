@@ -23,6 +23,7 @@ export const syncNativeStatusBar = async () => {
     const isDark =
       document.documentElement.classList.contains('dark') ||
       document.documentElement.dataset.theme === 'dark';
+    await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
     await StatusBar.setBackgroundColor({ color: isDark ? '#0f172a' : '#ffffff' });
   } catch {
@@ -94,8 +95,26 @@ export const useNativeAppLifecycle = ({
     });
 
     // 2. Native App Links / Deep Links (cold & warm start)
-    const handleIncomingUrl = (rawUrl) => {
+    const handleIncomingUrl = async (rawUrl) => {
       if (!rawUrl) return;
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.host === 'auth-callback' || parsed.pathname === '/auth-callback') {
+          try {
+            const { Browser } = await import('@capacitor/browser');
+            await Browser.close();
+          } catch {}
+          const firebaseToken = parsed.searchParams.get('firebaseToken');
+          const authError = parsed.searchParams.get('authError');
+          window.dispatchEvent(
+            new CustomEvent('raj:native-google-token', {
+              detail: { firebaseToken, authError },
+            })
+          );
+          return;
+        }
+      } catch {}
+
       const targetPath = resolveSafeDeepLink(rawUrl, userRole || 'customer');
       setIsDeepLink?.(true);
       if (!isAuthenticated) {

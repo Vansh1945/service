@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { getToken, onMessage } from 'firebase/messaging';
-import { messaging } from '../../firebase';
+import { messaging, getMessagingInstance } from '../../firebase';
 import { useAuth } from './auth';
 import { useNavigate } from 'react-router-dom';
 import { getSocket } from '../socket/socket';
@@ -155,19 +155,31 @@ export const NotificationProvider = ({ children }) => {
         };
     }, []);
 
+    const fcmKey = APP_TARGET === 'web' ? 'fcmToken' : `fcmToken_${APP_TARGET}`;
+    const fcmRegKey = APP_TARGET === 'web' ? 'fcmTokenRegistrationKey' : `fcmTokenRegistrationKey_${APP_TARGET}`;
+    const tempFcmKey = APP_TARGET === 'web' ? 'tempFcmToken' : `tempFcmToken_${APP_TARGET}`;
+
     // Save token to backend
     const saveTokenToBackend = async (newToken, authToken) => {
         if (!newToken || !authToken) return;
 
-        // Scope saved-token cache by user role + id so switching accounts on the same device re-registers ownership
-        const tokenCacheKey = `${userRole || 'user'}:${user?._id || user?.id || ''}:${newToken}`;
-        const alreadySaved = localStorage.getItem('fcmTokenRegistrationKey');
+        // Scope saved-token cache by app target + user role + id so switching accounts on the same device re-registers ownership
+        const tokenCacheKey = `${APP_TARGET}:${userRole || 'user'}:${user?._id || user?.id || ''}:${newToken}`;
+        const alreadySaved = localStorage.getItem(fcmRegKey);
         if (alreadySaved === tokenCacheKey) {
             console.log('[FCM] Token unchanged for current user, skipping save.');
             return;
         }
 
         try {
+            let appVersion = '1.0.3';
+            if (isNativePlatform()) {
+                try {
+                    const { App: CapApp } = await import('@capacitor/app');
+                    const info = await CapApp.getInfo();
+                    if (info?.version) appVersion = info.version;
+                } catch {}
+            }
             const platformLabel = isNativePlatform()
                 ? `Android (${APP_TARGET})`
                 : (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Mobile Web' : 'Desktop Web');
@@ -175,11 +187,11 @@ export const NotificationProvider = ({ children }) => {
                 token: newToken,
                 deviceId: getPersistentDeviceId(),
                 platform: platformLabel,
-                appVersion: '1.0.3'
+                appVersion
             });
             if (res.data?.success) {
-                localStorage.setItem('fcmToken', newToken);
-                localStorage.setItem('fcmTokenRegistrationKey', tokenCacheKey);
+                localStorage.setItem(fcmKey, newToken);
+                localStorage.setItem(fcmRegKey, tokenCacheKey);
                 console.log('[FCM] Token saved to backend successfully.');
             }
         } catch (err) {
@@ -188,13 +200,18 @@ export const NotificationProvider = ({ children }) => {
     };
 
     const initFCMToken = async (authToken) => {
+        if (isNativePlatform()) return;
         try {
+            if (typeof Notification === 'undefined') return;
             const permission = Notification.permission;
             setNotificationPermission(permission);
 
             if (permission !== 'granted') return;
 
-            const currentToken = await getToken(messaging, {
+            const activeMessaging = messaging || (await getMessagingInstance());
+            if (!activeMessaging) return;
+
+            const currentToken = await getToken(activeMessaging, {
                 vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY
             });
 
@@ -204,7 +221,7 @@ export const NotificationProvider = ({ children }) => {
                     await saveTokenToBackend(currentToken, authToken);
                 } else {
                     // Anonymous support: cache locally until user logs in
-                    localStorage.setItem('tempFcmToken', currentToken);
+                    localStorage.setItem(tempFcmKey, currentToken);
                 }
             } else {
                 console.warn('[FCM] No token available.');
@@ -304,7 +321,7 @@ export const NotificationProvider = ({ children }) => {
                     if (token) {
                         saveTokenToBackend(nativeToken, token);
                     } else {
-                        localStorage.setItem('tempFcmToken', nativeToken);
+                        localStorage.setItem(tempFcmKey, nativeToken);
                     }
                 },
                 onForegroundNotification: (notification) => {
@@ -350,10 +367,10 @@ export const NotificationProvider = ({ children }) => {
     // Attach anonymous token to user account post-login
     useEffect(() => {
         if (isAuthenticated && token) {
-            const tempToken = localStorage.getItem('tempFcmToken') || fcmToken;
+            const tempToken = localStorage.getItem(tempFcmKey) || fcmToken;
             if (tempToken) {
                 saveTokenToBackend(tempToken, token);
-                localStorage.removeItem('tempFcmToken');
+                localStorage.removeItem(tempFcmKey);
             }
         }
     }, [isAuthenticated, token, fcmToken]);
@@ -398,7 +415,14 @@ export const NotificationProvider = ({ children }) => {
         // Web SDK onMessage is for browser/PWA only; Capacitor Android uses PushNotifications listeners
         if (!token || isNativePlatform()) return;
 
-        const unsubscribe = onMessage(messaging, (payload) => {
+        let cancelled = false;
+        let unsubscribe = () => {};
+
+        const attachOnMessage = async () => {
+            const activeMessaging = messaging || (await getMessagingInstance());
+            if (!activeMessaging || cancelled) return;
+
+            unsubscribe = onMessage(activeMessaging, (payload) => {
             console.log('[FCM] Foreground message received:', payload);
 
             const payloadData = payload.data || {};
@@ -455,7 +479,11 @@ export const NotificationProvider = ({ children }) => {
                 return;
             }
 
-            // If this is a duplicate FCM notification event, suppress repeating audio/vibrate
+            if (payloadData.type === 'app_update' || payloadData.type === 'ota_update') {
+                window.dispatchEvent(new CustomEvent('appUpdateReceived', { detail: payloadData }));
+            }
+
+            // If this is a duplicate FCM notification event, suppress repeating audio/vibrate/system popup
             if (!isDup) {
                 // Handle dedicated provider booking alert sound/vibrate in foreground
                 const isBookingAlert = payloadData.isBookingAlert === 'true';
@@ -481,32 +509,39 @@ export const NotificationProvider = ({ children }) => {
                     const soundUrl = payloadData.soundUrl || '/assets/sounds/notification.mp3';
                     playNormalNotificationSound(soundUrl);
                 }
+
+                if (Notification.permission === 'granted') {
+                    const fgImage = payloadData.imageUrl || payloadData.image || payloadNotif.image || '';
+                    const notif = new Notification(title, {
+                        body: body,
+                        icon: payloadData.icon || '/icon-192.png',
+                        badge: payloadData.badge || '/icon-192.png',
+                        ...(fgImage ? { image: fgImage } : {}),
+                        tag: String(notifKey || bookingKey || payloadData.type || 'general'),
+                        data: { url: targetRoute, role: requiredRole, entityId: entityId, notificationId: payloadData.notificationId || null }
+                    });
+
+                    notif.onclick = () => {
+                        stopBookingAlert();
+                        if (payloadData.notificationId) {
+                            NotificationService.markClicked(payloadData.notificationId).catch(err => {
+                                console.error('[FCM Foreground] Click event tracking failed:', err);
+                            });
+                        }
+                        handleNavigation();
+                        notif.close();
+                    };
+                }
             } else {
                 console.log('[FCM] Duplicate notification sound/alert suppressed for key:', notifKey);
             }
-
-            if (Notification.permission === 'granted') {
-                const notif = new Notification(title, {
-                    body: body,
-                    icon: '/icon-192.png',
-                    badge: '/icon-192.png',
-                    data: { url: targetRoute, role: requiredRole, entityId: entityId, notificationId: payloadData.notificationId || null }
-                });
-
-                notif.onclick = () => {
-                    stopBookingAlert();
-                    if (payloadData.notificationId) {
-                        NotificationService.markClicked(payloadData.notificationId).catch(err => {
-                            console.error('[FCM Foreground] Click event tracking failed:', err);
-                        });
-                    }
-                    handleNavigation();
-                    notif.close();
-                };
-            }
         });
+        };
+
+        attachOnMessage();
 
         return () => {
+            cancelled = true;
             unsubscribe();
             if (activeAudioRef.current) {
                 try {

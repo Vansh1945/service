@@ -323,7 +323,9 @@ const BookingConfirmation = () => {
         isLoading: false,
         autoClose: 2000
       });
-      axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }).catch(err => console.error(err));
+      if (bookingDetails?.provider && ['accepted', 'ontheway', 'arrived', 'workstarted', 'completed'].includes(bookingDetails?.status)) {
+        axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }, { skipErrorToast: true }).catch(() => {});
+      }
       clearCheckoutSession();
       setTimeout(() => navigate('/customer/bookings'), 2000);
     } catch (error) {
@@ -384,7 +386,9 @@ const BookingConfirmation = () => {
         });
         if (!response.data?.success) throw new Error(response.data?.message || 'Payment failed');
         showToast('Payment successful. Your booking is confirmed.', 'success');
-        axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }).catch(err => console.error(err));
+        if (bookingDetails?.provider && ['accepted', 'ontheway', 'arrived', 'workstarted', 'completed'].includes(bookingDetails?.status)) {
+        axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }, { skipErrorToast: true }).catch(() => {});
+      }
         setTimeout(() => navigate('/customer/bookings'), 2000);
         return;
       }
@@ -434,7 +438,9 @@ const BookingConfirmation = () => {
 
             clearCheckoutSession();
             showToast('Payment successful. Your booking is confirmed.', 'success');
-            axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }).catch(err => console.error(err));
+            if (bookingDetails?.provider && ['accepted', 'ontheway', 'arrived', 'workstarted', 'completed'].includes(bookingDetails?.status)) {
+        axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }, { skipErrorToast: true }).catch(() => {});
+      }
             setTimeout(() => navigate('/customer/bookings'), 2000);
           } catch (verificationError) {
             console.error(verificationError);
@@ -536,7 +542,9 @@ const BookingConfirmation = () => {
       });
       clearCheckoutSession();
       showToast('Cash payment has been recorded.', 'success');
-      axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }).catch(err => console.error(err));
+      if (bookingDetails?.provider && ['accepted', 'ontheway', 'arrived', 'workstarted', 'completed'].includes(bookingDetails?.status)) {
+        axiosInstance.post('/chat/create-room', { bookingId: bookingDetails._id }, { skipErrorToast: true }).catch(() => {});
+      }
       setTimeout(() => navigate('/customer/bookings'), 2000);
     } catch {
       showToast("We couldn't confirm the cash payment right now. Please try again.", 'error');

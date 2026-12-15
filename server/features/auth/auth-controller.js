@@ -22,17 +22,26 @@ const getCookieOptions = () => {
   };
 };
 
+const getRefreshCookieName = (appTarget) => {
+  const t = String(appTarget || '').trim().toLowerCase();
+  if (t === 'customer') return 'refreshToken_customer';
+  if (t === 'provider') return 'refreshToken_provider';
+  return 'refreshToken';
+};
+
 const extractRefreshToken = (req) => {
-  let token = req.cookies?.refreshToken;
+  const reqAppTarget = String(req.body?.appTarget || req.query?.appTarget || req.headers['x-app-target'] || '').trim().toLowerCase();
+  const cookieName = getRefreshCookieName(reqAppTarget);
+  let token = req.cookies?.[cookieName];
   if (!token && req.headers?.cookie) {
     const cookies = req.headers.cookie.split(';').reduce((acc, c) => {
       const [k, v] = c.trim().split('=');
       if (k && v) acc[k] = decodeURIComponent(v);
       return acc;
     }, {});
-    token = cookies.refreshToken;
+    token = cookies[cookieName] || (cookieName === 'refreshToken' ? cookies.refreshToken : undefined);
   }
-  return token || req.body?.refreshToken;
+  return { token: token || req.body?.refreshToken, cookieName };
 };
 
 const extractDeviceInfo = (req) => {
@@ -336,7 +345,7 @@ exports.Login = async (req, res, next) => {
     });
 
     if (refreshTokenRaw) {
-      res.cookie('refreshToken', refreshTokenRaw, getCookieOptions());
+      res.cookie(getRefreshCookieName(reqAppTarget), refreshTokenRaw, getCookieOptions());
     }
 
     res.status(200).json({
@@ -646,6 +655,12 @@ exports.firebaseLogin = async (req, res, next) => {
 
     if (role === 'provider') {
       userType = 'provider';
+      if (emailNorm && (reqAppTarget === 'customer' || reqAppTarget === 'provider')) {
+        const isAdminEmail = await Admin.exists({ email: emailNorm });
+        if (isAdminEmail) {
+          return res.status(403).json({ success: false, message: 'Admin accounts cannot sign in to the Provider App.' });
+        }
+      }
       user = emailNorm ? await Provider.findOne({ email: emailNorm }) : null;
       if (!user && phone_number) {
         user = await Provider.findOne({ phone: phone_number.replace(/^\+91/, '') });
@@ -655,6 +670,12 @@ exports.firebaseLogin = async (req, res, next) => {
       }
     } else {
       userType = 'customer';
+      if (emailNorm && (reqAppTarget === 'customer' || reqAppTarget === 'provider')) {
+        const isAdminEmail = await Admin.exists({ email: emailNorm });
+        if (isAdminEmail) {
+          return res.status(403).json({ success: false, message: 'Admin accounts cannot sign in to the Customer App.' });
+        }
+      }
       user = emailNorm ? await User.findOne({ email: emailNorm }) : null;
       if (!user && phone_number) {
         user = await User.findOne({ phone: phone_number.replace(/^\+91/, '') });
@@ -680,23 +701,24 @@ exports.firebaseLogin = async (req, res, next) => {
     if (userType === 'provider' && user.blockedTill && new Date(user.blockedTill) > new Date()) {
       return res.status(403).json({ success: false, message: `Your provider account has been blocked by the administrator until ${new Date(user.blockedTill).toLocaleDateString()}.` });
     }
+    let settings = null;
     try {
       const { SystemConfig } = require('../system-setting/system-setting-model');
       const { isTargetInMaintenance } = require('../system-setting/remote-config-service');
-      const s = await SystemConfig.findOne();
+      settings = await SystemConfig.findOne();
       const origin = String(req.headers.origin || '').toLowerCase();
       const isCapOrigin = reqAppTarget === 'customer' || reqAppTarget === 'provider' || origin === 'https://localhost' || origin === 'capacitor://localhost';
       const nowMs = Date.now();
       if (userType === 'customer') {
         const targetKey = isCapOrigin ? 'customer' : 'customerWeb';
-        if (isTargetInMaintenance(s?.maintenanceMode, targetKey, nowMs)) {
-          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: s.maintenanceMode[targetKey]?.message || s.maintenanceMode.globalMessage });
+        if (isTargetInMaintenance(settings?.maintenanceMode, targetKey, nowMs)) {
+          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: settings.maintenanceMode[targetKey]?.message || settings.maintenanceMode.globalMessage });
         }
       }
       if (userType === 'provider') {
         const targetKey = isCapOrigin ? 'provider' : 'providerWeb';
-        if (isTargetInMaintenance(s?.maintenanceMode, targetKey, nowMs)) {
-          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: s.maintenanceMode[targetKey]?.message || s.maintenanceMode.globalMessage });
+        if (isTargetInMaintenance(settings?.maintenanceMode, targetKey, nowMs)) {
+          return res.status(503).json({ success: false, maintenance: true, target: targetKey, message: settings.maintenanceMode[targetKey]?.message || settings.maintenanceMode.globalMessage });
         }
       }
     } catch (e) { }
@@ -713,8 +735,6 @@ exports.firebaseLogin = async (req, res, next) => {
     if (picture && !user.profilePicUrl) user.profilePicUrl = picture;
 
     // 5. Generate tokens
-    const { SystemConfig } = require('../system-setting/system-setting-model');
-    const settings = await SystemConfig.findOne();
     const sessionTimeoutHours = settings?.securitySettings?.sessionTimeoutHours || 24;
 
     const accessToken = jwt.sign(
@@ -749,7 +769,7 @@ exports.firebaseLogin = async (req, res, next) => {
     };
 
     if (refreshTokenRaw) {
-      res.cookie('refreshToken', refreshTokenRaw, getCookieOptions());
+      res.cookie(getRefreshCookieName(reqAppTarget), refreshTokenRaw, getCookieOptions());
     }
 
     return res.status(200).json({ success: true, message: 'Login successful', token: accessToken, user: userData });
@@ -766,7 +786,7 @@ exports.firebaseLogin = async (req, res, next) => {
 // ─────────────────────────────────────────────────────────────────────────────
 exports.refreshAccessToken = async (req, res, next) => {
   try {
-    const refreshToken = extractRefreshToken(req);
+    const { token: refreshToken, cookieName } = extractRefreshToken(req);
     if (!refreshToken) {
       return res.status(400).json({ success: false, message: 'Refresh token required' });
     }
@@ -793,13 +813,13 @@ exports.refreshAccessToken = async (req, res, next) => {
     }
 
     if (!user) {
-      res.clearCookie('refreshToken', getCookieOptions());
+      res.clearCookie(cookieName, getCookieOptions());
       return res.status(401).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
     const targetToken = user.refreshTokens.find(t => t.tokenHash === tokenHash);
     if (!targetToken) {
-      res.clearCookie('refreshToken', getCookieOptions());
+      res.clearCookie(cookieName, getCookieOptions());
       return res.status(401).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
@@ -809,13 +829,13 @@ exports.refreshAccessToken = async (req, res, next) => {
       // Security measure: Revoke all refresh tokens for this user upon reuse of an old/stolen token
       user.refreshTokens.forEach(t => { t.isValid = false; });
       await user.save();
-      res.clearCookie('refreshToken', getCookieOptions());
+      res.clearCookie(cookieName, getCookieOptions());
       return res.status(401).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
     // EXPIRATION CHECK
     if (new Date(targetToken.expiresAt) <= now) {
-      res.clearCookie('refreshToken', getCookieOptions());
+      res.clearCookie(cookieName, getCookieOptions());
       return res.status(401).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
@@ -843,7 +863,7 @@ exports.refreshAccessToken = async (req, res, next) => {
     if (!updatedUser) {
       // Concurrency race: Another request atomically rotated this token in parallel!
       global.logger.info(`[AuthController.refreshAccessToken] Concurrent refresh request detected for ${userType} ID ${user._id}. Token already rotated.`);
-      res.clearCookie('refreshToken', getCookieOptions());
+      res.clearCookie(cookieName, getCookieOptions());
       return res.status(401).json({ success: false, message: 'Invalid or expired refresh token' });
     }
 
@@ -865,7 +885,7 @@ exports.refreshAccessToken = async (req, res, next) => {
     await updatedUser.save();
 
     if (newRefreshRaw) {
-      res.cookie('refreshToken', newRefreshRaw, getCookieOptions());
+      res.cookie(cookieName, newRefreshRaw, getCookieOptions());
     }
 
     return res.status(200).json({ success: true, token: accessToken });
@@ -882,7 +902,7 @@ exports.refreshAccessToken = async (req, res, next) => {
 // ─────────────────────────────────────────────────────────────────────────────
 exports.logout = async (req, res, next) => {
   try {
-    const refreshToken = extractRefreshToken(req);
+    const { token: refreshToken, cookieName } = extractRefreshToken(req);
     const { fcmToken, allDevices = false } = req.body;
     const collections = [{ model: User }, { model: Provider }, { model: Admin }];
 
@@ -920,7 +940,7 @@ exports.logout = async (req, res, next) => {
       }
     }
 
-    res.clearCookie('refreshToken', getCookieOptions());
+    res.clearCookie(cookieName, getCookieOptions());
 
     return res.status(200).json({ success: true, message: allDevices ? 'Logged out from all devices' : 'Logged out successfully' });
   } catch (err) {

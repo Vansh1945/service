@@ -3,6 +3,12 @@ package com.rajelectrical.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.View;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -14,6 +20,21 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(OtaUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
+
+        // Ensure edge-to-edge on Android 15+ (API 35) respects status bar, cutouts, gesture nav, and IME keyboard
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                );
+                Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                int bottomInset = Math.max(bars.bottom, ime.bottom);
+                v.setPadding(bars.left, bars.top, bars.right, bottomInset);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
 
         SharedPreferences prefs = getSharedPreferences(OtaUpdaterPlugin.PREFS_NAME, Context.MODE_PRIVATE);
         boolean pendingConfirm = prefs.getBoolean(OtaUpdaterPlugin.KEY_PENDING_CONFIRM, false);

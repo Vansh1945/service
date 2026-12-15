@@ -1,29 +1,67 @@
 import React, { useState, useEffect } from 'react';
 import { FiSmartphone, FiDownload, FiX } from 'react-icons/fi';
+import { isNativePlatform, isWebTarget } from '../config/appTarget';
+import { useAuth } from '../context/auth';
+
+const isRunningInstalled = () => {
+  if (typeof window === 'undefined') return true;
+  return (
+    isNativePlatform() ||
+    !isWebTarget ||
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    Boolean(window.navigator.standalone) ||
+    document.referrer.includes('android-app://')
+  );
+};
 
 const PwaInstallBanner = ({ role = 'customer' }) => {
+  const { remoteConfig, systemSettings } = useAuth();
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    // Check if app is running in standalone mode (already installed/PWA)
-    const isStandaloneMode = 
-      window.matchMedia('(display-mode: standalone)').matches || 
-      window.navigator.standalone || 
-      document.referrer.includes('android-app://') ||
-      localStorage.getItem('installMode') === 'standalone';
-
-    // Check if user previously dismissed the install prompt
-    const isDismissed = localStorage.getItem(`pwa_install_dismissed_${role}`);
-
-    if (!isStandaloneMode && !isDismissed) {
-      // Small timeout to let the page load first for a smoother entry
-      const timer = setTimeout(() => {
-        setShowBanner(true);
-      }, 1500);
-      return () => clearTimeout(timer);
-    } else {
+    if (isRunningInstalled()) {
       setShowBanner(false);
+      return;
     }
+
+    const isDismissed = localStorage.getItem(`pwa_install_dismissed_${role}`);
+    if (isDismissed) {
+      setShowBanner(false);
+      return;
+    }
+
+    const isIosSafari =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+      !window.MSStream &&
+      /Safari/.test(navigator.userAgent);
+
+    let timer = null;
+    const maybeShow = () => {
+      if (isRunningInstalled() || localStorage.getItem(`pwa_install_dismissed_${role}`)) return;
+      if (window.deferredInstallPrompt || isIosSafari) {
+        timer = setTimeout(() => {
+          if (!isRunningInstalled()) setShowBanner(true);
+        }, 1500);
+      }
+    };
+
+    maybeShow();
+
+    const onBeforeInstallPrompt = () => maybeShow();
+    const onAppInstalled = () => {
+      setShowBanner(false);
+      localStorage.setItem(`pwa_install_dismissed_${role}`, 'true');
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
   }, [role]);
 
   const handleInstall = () => {
@@ -39,16 +77,23 @@ const PwaInstallBanner = ({ role = 'customer' }) => {
     setShowBanner(false);
   };
 
-  if (!showBanner) return null;
+  if (!showBanner || isRunningInstalled()) return null;
 
-  const appName = role === 'provider' ? 'Raj Partner' : 'Raj Service';
+  const targetBranding = role === 'provider'
+    ? (remoteConfig?.providerBranding || systemSettings?.providerBranding)
+    : (remoteConfig?.customerBranding || systemSettings?.customerBranding);
+  const appName = targetBranding?.shortName || targetBranding?.appName || (role === 'provider' ? 'Raj Partner' : 'Raj Service');
+  const appIcon = targetBranding?.icon || targetBranding?.logo;
 
   // Use Tailwind Config values: primary (teal) and accent (orange)
   const themeColor = role === 'provider' ? 'from-accent to-accent/80' : 'from-primary to-primary/80';
   const buttonBg = role === 'provider' ? 'bg-accent hover:bg-accent/90' : 'bg-primary hover:bg-primary/90';
 
   return (
-    <div className="fixed top-2 left-1/2 transform -translate-x-1/2 z-[999] w-[92%] max-w-lg animate-in slide-in-from-top-6 duration-350 ease-out">
+    <div
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 8px)' }}
+      className="fixed left-1/2 transform -translate-x-1/2 z-[999] w-[92%] max-w-lg animate-in slide-in-from-top-6 duration-350 ease-out"
+    >
       <div className="relative overflow-hidden bg-white/95 backdrop-blur-md border border-slate-100 rounded-2xl shadow-[0_15px_30px_rgba(0,0,0,0.12)] p-4 pr-10 flex flex-col sm:flex-row items-center justify-between gap-4">
 
         {/* Close Button */}
@@ -64,8 +109,12 @@ const PwaInstallBanner = ({ role = 'customer' }) => {
         <div className={`absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b ${themeColor}`} />
 
         <div className="flex items-center gap-3.5 text-left w-full">
-          <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${themeColor} text-white flex items-center justify-center flex-shrink-0 shadow-md`}>
-            <FiSmartphone className="w-5.5 h-5.5 animate-pulse" />
+          <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${themeColor} text-white flex items-center justify-center flex-shrink-0 shadow-md overflow-hidden`}>
+            {appIcon ? (
+              <img src={appIcon} alt={appName} className="w-full h-full object-cover" />
+            ) : (
+              <FiSmartphone className="w-5.5 h-5.5 animate-pulse" />
+            )}
           </div>
           <div className="space-y-0.5 min-w-0 flex-1">
             <h3 className="font-bold text-slate-800 text-sm font-poppins flex items-center gap-1.5 flex-wrap">

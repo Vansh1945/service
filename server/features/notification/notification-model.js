@@ -22,7 +22,13 @@ const notificationSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['booking', 'payment', 'withdrawal', 'system', 'broadcast', 'approved', 'rejected', 'payout', 'payouthold', 'complaint', 'earningreleased'],
+        enum: [
+            'booking', 'payment', 'withdrawal', 'system', 'broadcast',
+            'approved', 'rejected', 'payout', 'payouthold', 'payout_held',
+            'complaint', 'earningreleased', 'refund', 'chat_message',
+            'dispute_raised', 'wallet', 'commission', 'app_update',
+            'ota_update', 'maintenance', 'account'
+        ],
         default: 'system'
     },
     referenceId: {

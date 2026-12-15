@@ -114,6 +114,7 @@ const adminOrOtaDeployAuth = (req, res, next) => {
     const b = Buffer.from(expectedToken);
     if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
       req.admin = { email: 'github-actions@ci', name: 'CI/CD Pipeline' };
+      req.isCiDeployToken = true;
       return next();
     }
     return res.status(401).json({ success: false, message: 'Invalid OTA deploy token.' });
@@ -146,7 +147,7 @@ router.post('/admin/remote-config/rollback', adminAuthMiddleware, adminActionLim
 router.post('/admin/remote-config/upload-asset', adminAuthMiddleware, adminActionLimiter, uploadRemoteAsset, handleUploadErrors, remoteConfigController.uploadRemoteConfigAsset);
 router.post('/admin/releases/inspect-apk', adminAuthMiddleware, adminActionLimiter, uploadApkFile, handleUploadErrors, remoteConfigController.inspectApkRelease);
 router.post('/admin/releases/upload-apk', adminAuthMiddleware, adminActionLimiter, uploadApkFile, handleUploadErrors, remoteConfigController.uploadApkRelease);
-router.post('/admin/releases/register', adminAuthMiddleware, adminActionLimiter, remoteConfigController.registerApkRelease);
+router.post('/admin/releases/register', adminOrOtaDeployAuth, adminActionLimiter, remoteConfigController.registerApkRelease);
 router.post('/admin/releases/:target/verify-storage', adminAuthMiddleware, adminActionLimiter, remoteConfigController.verifyReleaseStorage);
 router.patch('/admin/releases/:target/:releaseId/status', adminAuthMiddleware, adminActionLimiter, remoteConfigController.updateReleaseStatus);
 

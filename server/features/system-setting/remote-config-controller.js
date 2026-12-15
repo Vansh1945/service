@@ -10,6 +10,17 @@ const { SystemConfig } = require('./system-setting-model');
 const { clearSystemConfigCache } = require('./system-setting-controller');
 const { emitConfigUpdated } = require('../../shared/socket/realtime-events');
 
+const normalizeSinglePublishedHistory = (history = []) => {
+  if (!Array.isArray(history)) return false;
+  const published = history.filter((e) => e && e.status === 'published');
+  if (published.length <= 1) return false;
+  const highest = published.reduce((best, cur) =>
+    (Number(cur.versionCode || 0) >= Number(best.versionCode || 0) ? cur : best)
+  );
+  supersedeOtherPublishedApkReleases(history, highest.releaseId);
+  return true;
+};
+
 const supersedeOtherPublishedApkReleases = (history = [], activeReleaseId) => {
   if (!Array.isArray(history)) return;
   history.forEach((entry) => {
@@ -72,6 +83,17 @@ const getOrCreateConfig = async () => {
 const getAdminRemoteConfig = async (req, res, next) => {
   try {
     const config = await getOrCreateConfig();
+    let historyCleaned = false;
+    for (const t of ['customer', 'provider']) {
+      if (config.appReleases?.[t]?.history && normalizeSinglePublishedHistory(config.appReleases[t].history)) {
+        historyCleaned = true;
+      }
+    }
+    if (historyCleaned) {
+      config.markModified('appReleases');
+      await config.save().catch(() => {});
+      clearSystemConfigCache();
+    }
     res.status(200).json({
       success: true,
       data: {
@@ -1014,8 +1036,11 @@ const registerApkRelease = async (req, res, next) => {
       apkSize = 0,
       sha256 = '',
       signingCertFingerprint = '',
-      publishNow = false,
+      publishNow: rawPublishNow = false,
     } = req.body;
+
+    // CI/CD deploy tokens may only create draft releases; production publication requires Admin approval
+    const publishNow = req.isCiDeployToken ? false : Boolean(rawPublishNow);
 
     if (!['customer', 'provider'].includes(target)) {
       return res.status(400).json({ success: false, message: 'Target must be "customer" or "provider".' });

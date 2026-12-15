@@ -1,11 +1,26 @@
 import { initializeApp } from "firebase/app";
-import { getMessaging } from "firebase/messaging";
-import { getAuth } from "firebase/auth";
+import { getMessaging, isSupported as isMessagingSupported } from "firebase/messaging";
+import { getAuth, browserLocalPersistence, setPersistence } from "firebase/auth";
 import { getAnalytics, logEvent, isSupported as isAnalyticsSupported } from "firebase/analytics";
+import { getPerformance, trace as firebaseTrace } from "firebase/performance";
+import { Capacitor } from "@capacitor/core";
+
+const resolveAuthDomain = () => {
+    const envAuthDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
+    if (typeof window === "undefined" || Capacitor.isNativePlatform()) {
+        return envAuthDomain;
+    }
+    const host = window.location.hostname;
+    // Use same-origin /__/auth/* proxy on production web (Vercel) to avoid third-party storage partitioning
+    if (host && host !== "localhost" && host !== "127.0.0.1") {
+        return window.location.host;
+    }
+    return envAuthDomain;
+};
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    authDomain: resolveAuthDomain(),
     projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
     storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
     messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
@@ -16,14 +31,42 @@ const firebaseConfig = {
 // Initialize Firebase — single instance
 const app = initializeApp(firebaseConfig);
 
-// Single messaging instance (reused everywhere)
-const messaging = getMessaging(app);
+// Messaging instance — only initialize in supported browser environments (never in native Capacitor WebView)
+let messaging = null;
+if (
+    typeof window !== "undefined" &&
+    !Capacitor.isNativePlatform() &&
+    "Notification" in window &&
+    "serviceWorker" in navigator &&
+    "PushManager" in window
+) {
+    try {
+        messaging = getMessaging(app);
+    } catch (err) {
+        console.warn("[Firebase Messaging] Init skipped:", err?.message);
+    }
+}
 
-// Auth instance
+export const getMessagingInstance = async () => {
+    if (messaging) return messaging;
+    if (typeof window === "undefined" || Capacitor.isNativePlatform()) return null;
+    try {
+        const supported = await isMessagingSupported();
+        if (supported) {
+            messaging = getMessaging(app);
+            return messaging;
+        }
+    } catch { }
+    return null;
+};
+
+// Auth instance with explicit local persistence
 const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => { });
 
-// Initialize Firebase Analytics safely
+// Initialize Firebase Analytics & Performance Monitoring safely (Spark free plan)
 let analytics = null;
+let perf = null;
 if (typeof window !== "undefined" && firebaseConfig.measurementId) {
     isAnalyticsSupported().then((supported) => {
         if (supported) {
@@ -34,6 +77,22 @@ if (typeof window !== "undefined" && firebaseConfig.measurementId) {
         console.warn("[Firebase Analytics] Analytics initialization warning:", err.message);
     });
 }
+if (typeof window !== "undefined" && !Capacitor.isNativePlatform()) {
+    try {
+        perf = getPerformance(app);
+    } catch {}
+}
+
+export const startPerfTrace = (traceName) => {
+    try {
+        if (!perf || !traceName) return null;
+        const t = firebaseTrace(perf, traceName);
+        t.start();
+        return t;
+    } catch {
+        return null;
+    }
+};
 
 /**
  * Unified Single-Page Application (SPA) Page View Tracker
@@ -139,4 +198,4 @@ export const initWebVitals = () => {
 };
 
 export { app, messaging, auth, analytics };
-
+

@@ -481,6 +481,15 @@ const sendNotification = async (userIdOrOpts, role, title, message, type = 'syst
         const resolvedEventId = uEventId || titleToEventIdMap[uTitle] || uTitle || null;
         const generatedUrl = finalUrl !== '/' ? finalUrl : computeNotificationUrl(uRole, uType, finalTitle, finalMessage, resolvedEventId, uRefId);
 
+        const ALLOWED_TYPES = new Set([
+            'booking', 'payment', 'withdrawal', 'system', 'broadcast',
+            'approved', 'rejected', 'payout', 'payouthold', 'payout_held',
+            'complaint', 'earningreleased', 'refund', 'chat_message',
+            'dispute_raised', 'wallet', 'commission', 'app_update',
+            'ota_update', 'maintenance', 'account'
+        ]);
+        const safeType = ALLOWED_TYPES.has(uType) ? uType : 'system';
+
         if (uId) {
             let Model;
             if (uRole === 'admin') Model = Admin;
@@ -507,7 +516,7 @@ const sendNotification = async (userIdOrOpts, role, title, message, type = 'syst
                     role: uRole,
                     title: finalTitle,
                     message: finalMessage,
-                    type: uType,
+                    type: safeType,
                     referenceId: uRefId,
                     url: generatedUrl,
                     idempotencyKey: uIdempotencyKey || null
@@ -535,7 +544,7 @@ const sendNotification = async (userIdOrOpts, role, title, message, type = 'syst
                 }
             }
 
-            const isBookingAlert = role === 'provider' && (resolvedEventId === 'booking_created' || resolvedEventId === 'provider_assigned' || resolvedEventId === 'emergency_booking');
+            const isBookingAlert = uRole === 'provider' && (resolvedEventId === 'booking_created' || resolvedEventId === 'provider_assigned' || resolvedEventId === 'emergency_booking');
 
             // Resolve correct sound URL
             let soundUrl = '/assets/sounds/notification.mp3';

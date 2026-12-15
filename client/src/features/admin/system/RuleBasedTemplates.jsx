@@ -71,6 +71,8 @@ const RuleBasedTemplates = () => {
         };
     }, []);
 
+    const [customEventMode, setCustomEventMode] = useState(false);
+
     const [templateForm, setTemplateForm] = useState({
         eventId: '',
         title: '',
@@ -259,8 +261,10 @@ const RuleBasedTemplates = () => {
                 },
                 isActive: item.isActive !== false
             });
+            setCustomEventMode(Boolean(item.eventId && !ALL_EVENTS.includes(item.eventId)));
             setTemplateModal({ open: true, item, isEdit: true });
         } else {
+            setCustomEventMode(false);
             setTemplateForm({
                 eventId: '',
                 title: '',
@@ -530,11 +534,41 @@ const RuleBasedTemplates = () => {
             >
                 <form onSubmit={handleTemplateSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
                     <div>
-                        <label className="block text-xs font-bold text-gray-600 uppercase mb-1">Event Trigger ID *</label>
+                        <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-bold text-gray-600 uppercase">Event Trigger ID *</label>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const nextCustom = !customEventMode;
+                                    setCustomEventMode(nextCustom);
+                                    if (nextCustom && ALL_EVENTS.includes(templateForm.eventId)) {
+                                        setTemplateForm(prev => ({ ...prev, eventId: '' }));
+                                    }
+                                }}
+                                className="text-[11px] font-bold text-primary hover:underline"
+                            >
+                                {customEventMode ? 'Choose from Presets' : '+ Add Custom Event ID'}
+                            </button>
+                        </div>
+                        {customEventMode ? (
+                            <input
+                                type="text"
+                                value={templateForm.eventId}
+                                onChange={(e) => setTemplateForm(prev => ({ ...prev, eventId: e.target.value.replace(/\s+/g, '_').toLowerCase() }))}
+                                placeholder="e.g. custom_promo_alert or kyc_reminder"
+                                className="w-full px-3 py-2 border rounded-xl text-sm font-semibold bg-white"
+                                required
+                            />
+                        ) : (
                         <select
                             value={templateForm.eventId}
                             onChange={(e) => {
                                 const selectedEventId = e.target.value;
+                                if (selectedEventId === '__custom__') {
+                                    setCustomEventMode(true);
+                                    setTemplateForm(prev => ({ ...prev, eventId: '' }));
+                                    return;
+                                }
                                 const existing = templates.find(t => t.eventId === selectedEventId);
                                 if (existing && (!templateModal.isEdit || templateModal.item?._id !== existing._id)) {
                                     const targetAud = existing.targetAudience || {};
@@ -566,6 +600,7 @@ const RuleBasedTemplates = () => {
                             required
                         >
                             <option value="">-- Select Event ID --</option>
+                            <option value="__custom__">+ Custom Event ID (Enter your own)</option>
                             {ALL_EVENTS.map(evtId => {
                                 const isConfigured = templates.some(t => t.eventId === evtId && (!templateModal.item || templateModal.item._id !== t._id));
                                 return (
@@ -575,6 +610,7 @@ const RuleBasedTemplates = () => {
                                 );
                             })}
                         </select>
+                        )}
                     </div>
 
                     <div>

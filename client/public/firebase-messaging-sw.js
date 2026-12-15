@@ -60,11 +60,13 @@ messaging.onBackgroundMessage((payload) => {
     // Resolve dynamic branding company logo/icon or fall back to standard assets
     const icon = data.icon || data.logo || '/icon-192.png';
     const badge = data.badge || data.icon || data.logo || '/icon-192.png';
+    const image = data.imageUrl || data.image || undefined;
 
     const notificationOptions = {
         body,
         icon,
         badge,
+        ...(image ? { image } : {}),
         tag: data.bookingId || data.chatId || data.type || 'general',
         data: data,
         vibrate: [200, 100, 200],
@@ -72,7 +74,7 @@ messaging.onBackgroundMessage((payload) => {
         actions: [
             {
                 action: 'open',
-                title: 'Open App'
+                title: data.ctaText ? String(data.ctaText).slice(0, 32) : 'Open App'
             }
         ]
     };

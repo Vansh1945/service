@@ -250,17 +250,15 @@ const bookingSchema = new Schema({
     verifiedAt: {
       type: Date,
       default: null
-    },
-    checkoutSessionId: {
-      type: String,
-      default: null,
-      index: true
-    },
-    idempotencyKey: {
-      type: String,
-      default: null,
-      index: true
     }
+  },
+
+  // Top-level checkout & idempotency keys (omitted when absent so sparse/partial unique index never collides on null)
+  checkoutSessionId: {
+    type: String
+  },
+  idempotencyKey: {
+    type: String
   },
 
   // Cancellation tracking  progress
@@ -1404,10 +1402,34 @@ bookingSchema.methods.recalculateFinancials = async function (options = {}) {
 };
 
 bookingSchema.index({ customer: 1, checkoutSessionId: 1 }, { sparse: true });
-bookingSchema.index({ customer: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+bookingSchema.index(
+  { customer: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } }
+);
 bookingSchema.index({ provider: 1, status: 1, createdAt: -1 });
 bookingSchema.index({ isDeleted: 1, deletedAt: -1 });
 
 const Booking = mongoose.model('Booking', bookingSchema);
+
+// Automatically migrate legacy sparse customer_1_idempotencyKey_1 index (which collided on null) to partialFilterExpression
+mongoose.connection.once('open', async () => {
+  try {
+    const indexes = await Booking.collection.indexes();
+    const legacyIdx = indexes.find(
+      (idx) => idx.name === 'customer_1_idempotencyKey_1' && !idx.partialFilterExpression
+    );
+    if (legacyIdx) {
+      await Booking.collection.dropIndex('customer_1_idempotencyKey_1');
+      await Booking.syncIndexes();
+      if (global.logger) {
+        global.logger.info('[BookingModel] Migrated customer_1_idempotencyKey_1 index to partialFilterExpression.');
+      }
+    }
+  } catch (err) {
+    if (global.logger) {
+      global.logger.warn('[BookingModel] Index migration check skipped: ' + err.message);
+    }
+  }
+});
 
 module.exports = Booking;

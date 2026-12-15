@@ -1979,7 +1979,13 @@ class ProviderService {
         try {
             const providerId = req.providerId;
             const PaymentService = require('../payment/payment-service');
-            await PaymentService.syncProviderEarnings(providerId);
+            // Throttle earnings sync per provider to avoid blocking every dashboard load
+            const syncCache = ProviderService._earningsSyncTimestamps || (ProviderService._earningsSyncTimestamps = new Map());
+            const lastSyncedAt = syncCache.get(String(providerId)) || 0;
+            if (Date.now() - lastSyncedAt > 60 * 1000) {
+                syncCache.set(String(providerId), Date.now());
+                await PaymentService.syncProviderEarnings(providerId);
+            }
             const { startDate, endDate, period = 'daily' } = req.query;
 
             // Default range for analytics (like last 7 days if not provided)

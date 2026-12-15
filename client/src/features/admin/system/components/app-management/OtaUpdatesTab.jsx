@@ -10,6 +10,7 @@ const OtaUpdatesTab = ({ otaUpdates = {}, onReload }) => {
   const [bundleFile, setBundleFile] = useState(null);
   const [minNativeVersionCode, setMinNativeVersionCode] = useState('1');
   const [releaseNotes, setReleaseNotes] = useState('');
+  const [sendNotification, setSendNotification] = useState(true);
   const [publishing, setPublishing] = useState(false);
 
   const channel = otaUpdates?.[target] || {};
@@ -38,6 +39,7 @@ const OtaUpdatesTab = ({ otaUpdates = {}, onReload }) => {
       fd.append('target', target);
       fd.append('minNativeVersionCode', minNativeVersionCode);
       fd.append('releaseNotes', releaseNotes);
+      fd.append('sendNotification', String(sendNotification));
 
       const res = await SystemService.publishOtaBundle(fd);
       toast(res.data?.message || 'OTA bundle published!', 'success');
@@ -159,7 +161,16 @@ const OtaUpdatesTab = ({ otaUpdates = {}, onReload }) => {
             />
           </div>
         </div>
-        <div className="flex justify-end">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={sendNotification}
+              onChange={(e) => setSendNotification(e.target.checked)}
+              className="rounded border-border text-primary focus:ring-primary"
+            />
+            Send automatic push notification to {target} devices
+          </label>
           <button
             type="submit"
             disabled={publishing}

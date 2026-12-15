@@ -64,7 +64,11 @@ const createBookingSchema = z.object({
   providerBonus: z.number().min(0).optional(),
   bookingPriority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
   providerResponseDeadline: z.union([z.string(), z.date()]).optional(),
-  trustedProviderOnly: z.boolean().optional()
+  trustedProviderOnly: z.boolean().optional(),
+  idempotencyKey: z.string().nullable().optional(),
+  checkoutSessionId: z.string().nullable().optional(),
+  checkoutBookingId: z.string().nullable().optional(),
+  existingBookingId: z.string().nullable().optional()
 });
 
 const confirmBookingSchema = z.object({

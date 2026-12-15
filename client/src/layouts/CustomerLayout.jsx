@@ -118,21 +118,21 @@ const CustomerLayout = () => {
 
     return (
         <div className="min-h-screen bg-background lg:pb-0">
-            {/* Desktop Header */}
-            <header className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-neutral-100 shadow-sm transition-all duration-300">
+            {/* Desktop / Mobile Header */}
+            <header className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-neutral-100 shadow-sm transition-all duration-300 pt-safe">
                 <div className="w-full px-3 sm:px-4 lg:px-5">
-                    <div className="flex items-center justify-between h-16 md:h-20">
+                    <div className="flex items-center justify-between min-h-[4rem] md:h-20 py-1.5 md:py-0 gap-2">
                         {/* Left Logo */}
-                        <div className="flex items-center space-x-3 min-w-0 pr-2">
-                            <Link to="/customer/services" className="flex items-center space-x-2.5 min-w-0 group">
+                        <div className="flex items-center space-x-2.5 min-w-0 flex-1">
+                            <Link to="/customer/services" className="flex items-center space-x-2 min-w-0 group">
                                 {logo ? (
-                                    <img src={logo} alt={companyName} loading="eager" decoding="async" className="flex-shrink-0 h-9 md:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
+                                    <img src={logo} alt={companyName} loading="eager" decoding="async" className="flex-shrink-0 h-8 sm:h-9 md:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105" />
                                 ) : (
-                                    <FaBolt className="h-9 w-auto text-primary transition-transform duration-300 group-hover:rotate-12" />
+                                    <FaBolt className="flex-shrink-0 h-8 sm:h-9 w-auto text-primary transition-transform duration-300 group-hover:rotate-12" />
                                 )}
                                 <div className="flex flex-col min-w-0">
-                                    <span className="font-bold text-sm sm:text-base md:text-lg text-secondary truncate leading-tight tracking-tight">{companyName}</span>
-                                    <span className="text-[9px] font-extrabold uppercase tracking-widest text-primary truncate">{appName}</span>
+                                    <span className="font-bold text-xs sm:text-sm md:text-lg text-secondary leading-tight tracking-tight line-clamp-2">{companyName}</span>
+                                    <span className="text-[9px] font-extrabold uppercase tracking-wider text-primary leading-tight">{appName}</span>
                                 </div>
                             </Link>
                         </div>
@@ -193,8 +193,8 @@ const CustomerLayout = () => {
             </header>
 
             {/* Main Content */}
-            <main className="min-h-[calc(100vh-80px)] pt-16 md:pt-20 pb-20 md:pb-6">
-                <div className="block md:hidden sticky top-16 z-40 px-4 py-3.5 bg-background border-b border-neutral-100 shadow-sm">
+            <main className="min-h-[calc(100vh-80px)] pt-[calc(4rem+env(safe-area-inset-top,0px))] md:pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-safe-nav md:pb-6">
+                <div className="block md:hidden sticky top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 px-4 py-3 bg-background border-b border-neutral-100 shadow-sm">
                     <SearchBar />
                 </div>
                 <div className="w-full pt-1 pb-4">
@@ -203,7 +203,7 @@ const CustomerLayout = () => {
             </main>
 
             {/* Mobile Bottom Navigation */}
-            <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-neutral-100 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] flex justify-around items-center h-16 px-2">
+            <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-neutral-100 shadow-[0_-4px_16px_rgba(0,0,0,0.04)] flex justify-around items-center min-h-[4rem] px-2 pb-safe">
                 <Link to="/customer/services" className={`flex flex-col items-center justify-center flex-1 h-full py-2 transition-all relative ${isActiveRoute('/customer/services') ? 'text-primary' : 'text-neutral-400'}`} onClick={() => setMobileMenuOpen(false)}>
                     <FiShoppingBag className="w-5 h-5" />
                     <span className="text-[10px] mt-0.5 font-semibold">Home</span>
@@ -239,7 +239,7 @@ const CustomerLayout = () => {
             {mobileMenuOpen && (
                 <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
                     <div className="absolute inset-0 bg-black/25 transition-opacity duration-300" onClick={() => setMobileMenuOpen(false)} />
-                    <div className="relative bg-white rounded-t-[24px] shadow-2xl border-t border-neutral-100 max-h-[85vh] overflow-y-auto z-10 transition-transform duration-300 transform translate-y-0 pb-6 px-4">
+                    <div className="relative bg-white rounded-t-[24px] shadow-2xl border-t border-neutral-100 max-h-[85vh] overflow-y-auto z-10 transition-transform duration-300 transform translate-y-0 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] px-4">
                         {/* Drag handle */}
                         <div className="flex items-center justify-between pt-3 pb-2.5">
                             <button onClick={() => setMobileMenuOpen(false)} className="p-1 rounded-full hover:bg-neutral-100 text-neutral-500" aria-label="Close menu">

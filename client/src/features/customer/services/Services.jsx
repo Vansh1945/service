@@ -347,7 +347,7 @@ const ServiceListingPage = () => {
 
           {/* Filters Panel (Drawer on Mobile, Inline on Desktop) */}
           {showFilters && (
-            <div className="fixed inset-0 z-50 lg:relative lg:inset-auto lg:z-auto flex flex-col justify-end lg:justify-start">
+            <div className="fixed inset-0 z-[60] lg:relative lg:inset-auto lg:z-auto flex flex-col justify-end lg:justify-start">
               {/* Backdrop for mobile */}
               <div
                 className="fixed inset-0 bg-black/45 lg:hidden"
@@ -359,7 +359,7 @@ const ServiceListingPage = () => {
               />
 
               {/* Drawer Content */}
-              <div className="fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl p-5 shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none z-10 transition-transform duration-300">
+              <div className="fixed bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto bg-white rounded-t-3xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl lg:relative lg:bottom-auto lg:left-auto lg:right-auto lg:max-h-none lg:bg-transparent lg:p-0 lg:shadow-none z-10 transition-transform duration-300">
                 {/* Drawer Header for mobile */}
                 <div className="flex flex-col items-center gap-2 lg:hidden mb-4">
                   <div className="w-12 h-1 bg-gray-200 rounded-full" />

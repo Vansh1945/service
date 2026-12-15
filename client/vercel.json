@@ -67,6 +67,10 @@
       "dest": "https://service-tw5w.onrender.com/api/$1"
     },
     {
+      "src": "/__/auth/(.*)",
+      "dest": "https://raj-electrical.firebaseapp.com/__/auth/$1"
+    },
+    {
       "src": "/(.*)",
       "has": [
         {

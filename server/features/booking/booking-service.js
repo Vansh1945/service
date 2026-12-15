@@ -929,7 +929,12 @@ class BookingService {
       }
 
       const { SystemConfig } = require('../system-setting/system-setting-model');
-      const settings = await SystemConfig.findOne();
+      let settings = await SystemConfig.findOne().lean();
+      if (!settings) {
+        const createdSettings = new SystemConfig({ companyName: process.env.COMPANY_NAME || 'Raj Electrical Services' });
+        await createdSettings.save();
+        settings = createdSettings.toObject();
+      }
       if (settings) {
         if (resolvedBookingType === 'emergency') {
           if (settings.bookingSettings?.emergencyAssignment === false) {
@@ -1013,33 +1018,26 @@ class BookingService {
         });
       }
 
+      // Perform read-only lookups in parallel BEFORE starting the write transaction
+      const ZoneModel = mongoose.model('Zone');
+      const SurgeModel = mongoose.model('Surge');
+
+      const [service, detectedZoneInitial, allActiveSurges, oldBooking, providerDoc] = await Promise.all([
+        Service.findById(serviceId).lean(),
+        (address && typeof address.lat === 'number' && typeof address.lng === 'number')
+          ? ZoneModel.findZoneByCoordinates(address.lat, address.lng)
+          : Promise.resolve(null),
+        SurgeModel.find({ active: true }).lean(),
+        (isRebook && originalBooking)
+          ? Booking.findById(originalBooking).lean()
+          : Promise.resolve(null),
+        (isFavoriteProviderBooking && preferredProviderId)
+          ? Provider.findById(preferredProviderId).lean()
+          : Promise.resolve(null),
+      ]);
+      let detectedZone = detectedZoneInitial;
+
       let bookingResult = await runInTransactionOrSequential(async (session) => {
-        // Parallelize lookups
-        const ZoneModel = mongoose.model('Zone');
-        const SurgeModel = mongoose.model('Surge');
-        const { SystemConfig } = require('../system-setting/system-setting-model');
-
-        const promises = [
-          session ? Service.findById(serviceId).session(session) : Service.findById(serviceId),
-          (address && typeof address.lat === 'number' && typeof address.lng === 'number')
-            ? ZoneModel.findZoneByCoordinates(address.lat, address.lng)
-            : Promise.resolve(null),
-          session ? SurgeModel.find({ active: true }).session(session) : SurgeModel.find({ active: true }),
-          (isRebook && originalBooking)
-            ? (session ? Booking.findById(originalBooking).session(session).lean() : Booking.findById(originalBooking).lean())
-            : Promise.resolve(null),
-          (isFavoriteProviderBooking && preferredProviderId)
-            ? (session ? Provider.findById(preferredProviderId).session(session).lean() : Provider.findById(preferredProviderId).lean())
-            : Promise.resolve(null),
-          session ? SystemConfig.findOne().session(session) : SystemConfig.findOne()
-        ];
-
-        let [service, detectedZone, allActiveSurges, oldBooking, providerDoc, settings] = await Promise.all(promises);
-
-        if (!settings) {
-          settings = new SystemConfig({ companyName: process.env.COMPANY_NAME || 'Raj Electrical Services' });
-          await settings.save(session ? { session } : {});
-        }
 
         // Validate if Pay after Service (COD) is allowed
         if (paymentMethod === 'cash') {
@@ -1539,7 +1537,12 @@ class BookingService {
         }
 
         if (booking.confirmedBooking) {
-          throw new Error('Booking is already confirmed');
+          const existingTxn = await Transaction.findOne({ booking: booking._id }).lean();
+          return {
+            alreadyConfirmed: true,
+            booking,
+            transaction: existingTxn
+          };
         }
 
         if (booking.status === 'cancelled') {
@@ -1738,6 +1741,18 @@ class BookingService {
           transaction
         };
       });
+
+      if (confirmResult.alreadyConfirmed) {
+        return res.status(200).json({
+          success: true,
+          alreadyConfirmed: true,
+          message: 'Booking is already confirmed.',
+          data: {
+            booking: confirmResult.booking,
+            transaction: confirmResult.transaction
+          }
+        });
+      }
 
       if (confirmResult.isMixedRequired) {
         return res.status(400).json({
@@ -3815,33 +3830,10 @@ class BookingService {
         };
       });
 
-      // Real-time notification for customer
-      try {
-        if (result.populatedBooking.customer) {
-          await sendNotification(
-            result.populatedBooking.customer._id,
-            'customer',
-            'Booking Accepted',
-            `Your booking for ${result.populatedBooking.services[0].service.title} has been accepted by ${result.providerName}.`,
-            'booking',
-            id
-          );
-          const { triggerEventNotification } = require('../notification/notification-helper');
-          await triggerEventNotification('provider_accepted', {
-            serviceName: result.populatedBooking.services[0].service.title,
-            providerName: result.providerName,
-            booking: result.populatedBooking
-          }, result.populatedBooking.customer._id);
-        }
-      } catch (fcmError) {
-        console.error('FCM Notification Error (Booking Accepted):', fcmError);
-      }
-
-      // Add system message to chat
-      await addSystemMessageToChat(id, `Booking accepted by partner: ${result.providerName}`);
       emitBookingUpdate(result.populatedBooking._id, result.populatedBooking, 'accepted');
 
-      return res.status(200).json({
+      // Send response immediately after DB commit; dispatch non-critical notifications & chat message asynchronously
+      res.status(200).json({
         success: true,
         message: 'Booking accepted successfully',
         data: {
@@ -3850,6 +3842,33 @@ class BookingService {
           paymentMethod: result.paymentMethod
         }
       });
+
+      setImmediate(() => {
+        const tasks = [addSystemMessageToChat(id, `Booking accepted by partner: ${result.providerName}`)];
+        if (result.populatedBooking.customer) {
+          const { triggerEventNotification } = require('../notification/notification-helper');
+          tasks.push(
+            sendNotification(
+              result.populatedBooking.customer._id,
+              'customer',
+              'Booking Accepted',
+              `Your booking for ${result.populatedBooking.services[0].service.title} has been accepted by ${result.providerName}.`,
+              'booking',
+              id
+            ),
+            triggerEventNotification('provider_accepted', {
+              serviceName: result.populatedBooking.services[0].service.title,
+              providerName: result.providerName,
+              booking: result.populatedBooking
+            }, result.populatedBooking.customer._id)
+          );
+        }
+        Promise.allSettled(tasks).catch((err) => {
+          console.error('Async post-acceptBooking tasks error:', err);
+        });
+      });
+
+      return;
 
     } catch (error) {
       console.error('Error accepting booking:', error);
@@ -4086,37 +4105,8 @@ class BookingService {
       await booking.save();
       emitBookingUpdate(booking._id, booking, 'started');
 
-      // Add system message to chat
-      await addSystemMessageToChat(booking._id, 'Service started by partner');
-
-      // Real-time notification for customer
-      try {
-        if (booking.customer) {
-          await sendNotification(
-            booking.customer._id,
-            'customer',
-            'Service Started',
-            `The provider has started working on your booking for ${booking.services[0].service.title}.`,
-            'booking',
-            booking._id
-          );
-          const { triggerEventNotification } = require('../notification/notification-helper');
-          await triggerEventNotification('work_started', {
-            serviceName: booking.services[0].service.title,
-            booking
-          }, booking.customer._id);
-        }
-      } catch (fcmError) {
-        console.error('FCM Notification Error (Service Started):', fcmError);
-      }
-
-      // Invalidate dashboard caches
-      try {
-
-
-      } catch (e) { }
-
-      return res.status(200).json({
+      // Send response immediately after DB save; dispatch chat & notifications asynchronously
+      res.status(200).json({
         success: true,
         message: 'Service started successfully',
         data: {
@@ -4125,6 +4115,32 @@ class BookingService {
           startedAt: booking.startedAt
         }
       });
+
+      setImmediate(() => {
+        const tasks = [addSystemMessageToChat(booking._id, 'Service started by partner')];
+        if (booking.customer) {
+          const { triggerEventNotification } = require('../notification/notification-helper');
+          tasks.push(
+            sendNotification(
+              booking.customer._id,
+              'customer',
+              'Service Started',
+              `The provider has started working on your booking for ${booking.services[0].service.title}.`,
+              'booking',
+              booking._id
+            ),
+            triggerEventNotification('work_started', {
+              serviceName: booking.services[0].service.title,
+              booking
+            }, booking.customer._id)
+          );
+        }
+        Promise.allSettled(tasks).catch((err) => {
+          console.error('Async post-startBooking tasks error:', err);
+        });
+      });
+
+      return;
     } catch (error) {
       console.error('Error starting booking:', error);
       res.status(500).json({
@@ -4805,61 +4821,8 @@ class BookingService {
       safeEnd(session);
       emitBookingUpdate(booking._id, booking, 'completed');
 
-      // Trigger Referral & Rewards System
-      try {
-        const referralController = require('../referral/referral-controller');
-        await referralController.triggerCustomerReferralReward(booking);
-        if (booking.provider) {
-          await referralController.triggerProviderReferralReward(booking.provider);
-        }
-      } catch (refRewardErr) {
-        console.error('Error triggering referral rewards on booking completion:', refRewardErr);
-      }
-
-      // Recalculate performance score and trust score dynamically after transaction commits successfully to avoid write conflicts
-      try {
-        await BookingService.recalculateProviderPerformance(providerId);
-      } catch (err) {
-        console.error("Error recalculating provider performance after completeBooking commit:", err);
-      }
-
-      // Add system message to chat
-      await addSystemMessageToChat(booking._id, 'Service completed by partner');
-
-      // Real-time notifications for customer and admins
-      try {
-        if (booking.customer) {
-          const customerId = booking.customer._id || booking.customer;
-          await sendNotification(
-            customerId,
-            'customer',
-            'Booking Completed',
-            `Your booking has been completed successfully.`,
-            'booking',
-            booking._id
-          );
-          const { triggerEventNotification } = require('../notification/notification-helper');
-          await triggerEventNotification('booking_completed', {
-            booking
-          }, customerId);
-        }
-        await notifyAdmins(
-          'Booking Completed',
-          `Booking ${booking._id} has been completed by the provider.`,
-          'booking',
-          booking._id
-        );
-      } catch (fcmError) {
-        console.error('FCM Notification Error (Booking Completed):', fcmError);
-      }
-
-      // Invalidate dashboard caches
-      try {
-
-
-      } catch (e) { }
-
-      return res.json({
+      // Return response immediately after transaction commit; run referrals, performance score, chat & notifications asynchronously
+      res.json({
         success: true,
         message: "Booking completed successfully.",
         data: {
@@ -4870,6 +4833,51 @@ class BookingService {
           netAmount: booking.providerEarnings
         }
       });
+
+      setImmediate(() => {
+        const tasks = [
+          BookingService.recalculateProviderPerformance(providerId),
+          addSystemMessageToChat(booking._id, 'Service completed by partner'),
+          notifyAdmins(
+            'Booking Completed',
+            `Booking ${booking._id} has been completed by the provider.`,
+            'booking',
+            booking._id
+          )
+        ];
+
+        try {
+          const referralController = require('../referral/referral-controller');
+          tasks.push(referralController.triggerCustomerReferralReward(booking));
+          if (booking.provider) {
+            tasks.push(referralController.triggerProviderReferralReward(booking.provider));
+          }
+        } catch (refErr) {
+          console.error('Error loading referral controller:', refErr);
+        }
+
+        if (booking.customer) {
+          const customerId = booking.customer._id || booking.customer;
+          const { triggerEventNotification } = require('../notification/notification-helper');
+          tasks.push(
+            sendNotification(
+              customerId,
+              'customer',
+              'Booking Completed',
+              `Your booking has been completed successfully.`,
+              'booking',
+              booking._id
+            ),
+            triggerEventNotification('booking_completed', { booking }, customerId)
+          );
+        }
+
+        Promise.allSettled(tasks).catch((err) => {
+          console.error('Async post-completeBooking tasks error:', err);
+        });
+      });
+
+      return;
 
     } catch (error) {
       await safeAbort(session);
@@ -5704,7 +5712,12 @@ class BookingService {
       }
 
       const { SystemConfig } = require('../system-setting/system-setting-model');
-      const settings = await SystemConfig.findOne();
+      let settings = await SystemConfig.findOne().lean();
+      if (!settings) {
+        const createdSettings = new SystemConfig({ companyName: process.env.COMPANY_NAME || 'Raj Electrical Services' });
+        await createdSettings.save();
+        settings = createdSettings.toObject();
+      }
       if (settings && settings.bookingSettings?.manualAssignment === false) {
         return res.status(400).json({
           success: false,

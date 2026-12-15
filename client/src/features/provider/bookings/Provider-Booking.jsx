@@ -172,7 +172,7 @@ const ProofModal = ({ isOpen, onClose, onConfirm, action, loading, progress, min
     setCompressing(true);
     try {
       const compressedImages = await Promise.all(
-        images.map(img => compressImage(img, { maxWidth: 1600, maxHeight: 1600, quality: 0.82 }))
+        images.map(img => compressImage(img, { maxWidth: 1200, maxHeight: 1200, quality: 0.72 }))
       );
       sessionStorage.removeItem('p_pin');
       sessionStorage.removeItem('p_notes');
@@ -961,13 +961,13 @@ const ProviderBooking = () => {
 
       showToast(successMsg, 'success');
 
-      await refreshData();
       setShowModal(false);
       setSelectedBooking(null);
       setSelectedImages([]);
       setUploadProgress(0);
       setConfirmDialog({ isOpen: false, type: '', data: null });
       setProofModal({ isOpen: false, action: null, bookingId: null });
+      refreshData().catch(() => {});
     } catch (err) {
       let errorMsg = err.response?.data?.message || err.message;
       if (action === 'accept') {

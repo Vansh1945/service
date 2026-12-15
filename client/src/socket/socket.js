@@ -1,8 +1,15 @@
 import { io } from 'socket.io-client';
 
-const SERVER_URL = import.meta.env.VITE_BACKEND_URL
-  ? import.meta.env.VITE_BACKEND_URL.replace('/api', '')
-  : window.location.origin;
+const isLocalViteDev =
+  import.meta.env.DEV &&
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const SERVER_URL = isLocalViteDev
+  ? window.location.origin
+  : (import.meta.env.VITE_BACKEND_URL
+    ? import.meta.env.VITE_BACKEND_URL.replace('/api', '')
+    : window.location.origin);
 
 let socket = null;
 

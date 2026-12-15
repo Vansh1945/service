@@ -18,10 +18,9 @@ const ServiceCard = ({ service, categoryMap, onBook, getMergedPrice }) => {
 
   // Grid View Card
   return (
-    <article className="group bg-white rounded-2xl border border-gray-100 hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col justify-between h-full">
-      <div>
-        {/* Image Container */}
-        <div className="relative h-32 overflow-hidden bg-gray-50">
+    <article className="group bg-white rounded-2xl border border-gray-100 hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col h-full">
+      {/* Image Container */}
+      <div className="relative h-28 sm:h-32 overflow-hidden bg-gray-50 flex-shrink-0">
           <img
             src={imageUrl}
             alt={service.title || "Electrical Service"}
@@ -51,43 +50,42 @@ const ServiceCard = ({ service, categoryMap, onBook, getMergedPrice }) => {
               </span>
             )}
           </div>
-          {/* Bottom-Left Category Tag Overlay */}
-          <div className="absolute bottom-2 left-2 z-10">
-            <span className="text-[9px] font-extrabold bg-white/95 backdrop-blur-sm text-teal-700 px-2 py-0.5 rounded-lg shadow-md border border-teal-50">
-              {categoryName}
-            </span>
-          </div>
+        {/* Bottom-Left Category Tag Overlay */}
+        <div className="absolute bottom-2 left-2 z-10">
+          <span className="text-[9px] font-extrabold bg-white/95 backdrop-blur-sm text-teal-700 px-2 py-0.5 rounded-lg shadow-md border border-teal-50">
+            {categoryName}
+          </span>
         </div>
+      </div>
 
-        {/* Details Container */}
-        <div className="p-3">
-          <h3 className="font-extrabold text-secondary text-sm line-clamp-1 mb-1 group-hover:text-primary transition-colors">
-            {service.title}
-          </h3>
+      {/* Details Container */}
+      <div className="p-2.5 sm:p-3 flex-1 flex flex-col">
+        <h3 className="font-extrabold text-secondary text-xs sm:text-sm line-clamp-2 leading-snug mb-1 group-hover:text-primary transition-colors">
+          {service.title}
+        </h3>
 
-          {service.shortDescription && (
-            <p className="text-gray-500 text-xs line-clamp-2 mb-2 leading-relaxed">
-              {service.shortDescription}
-            </p>
-          )}
+        {service.shortDescription && (
+          <p className="text-gray-500 text-[11px] sm:text-xs line-clamp-2 mb-1.5 leading-snug">
+            {service.shortDescription}
+          </p>
+        )}
 
-          {/* Icons & Rating Row */}
-          <div className="flex items-center justify-between mb-1 text-xs text-gray-500 font-medium">
-            <div className="flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-              <span>{service.duration || 1} Hr</span>
-            </div>
-            <div className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded-lg border border-gray-100">
-              <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 flex-shrink-0" />
-              <span className="text-xs font-bold text-secondary">{displayRating}</span>
-              <span className="text-[10px] text-gray-400">({displayRatingCount})</span>
-            </div>
+        {/* Icons & Rating Row */}
+        <div className="flex items-center justify-between mt-auto pt-1 text-[11px] sm:text-xs text-gray-500 font-medium">
+          <div className="flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+            <span>{service.duration || 1} Hr</span>
+          </div>
+          <div className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded-lg border border-gray-100">
+            <Star className="w-3 h-3 text-amber-500 fill-amber-500 flex-shrink-0" />
+            <span className="text-xs font-bold text-secondary">{displayRating}</span>
+            <span className="text-[10px] text-gray-400">({displayRatingCount})</span>
           </div>
         </div>
       </div>
 
       {/* Footer / Price & Button */}
-      <div className="p-3 pt-0">
+      <div className="p-2.5 sm:p-3 pt-0 mt-auto">
         <div className="flex items-center justify-between pt-2 border-t border-gray-100">
           <div className="flex flex-col flex-shrink-0">
             {service.discountPrice ? (

@@ -21,9 +21,9 @@ if (!['customer', 'provider'].includes(target)) {
 
 const envPath = path.join(clientRoot, '.env');
 const fileEnv = fs.existsSync(envPath) ? parsePropertiesFile(envPath) : {};
-const backendApiUrl = (fileEnv.VITE_BACKEND_URL || CANONICAL_BACKEND_URL).trim().replace(/\/+$/, '');
+const backendApiUrl = (process.env.VITE_BACKEND_URL || fileEnv.VITE_BACKEND_URL || CANONICAL_BACKEND_URL).trim().replace(/\/+$/, '');
 if (!backendApiUrl.startsWith('https://') || /localhost|127\.0\.0\.1|raj-electrical-services\.onrender\.com/i.test(backendApiUrl)) {
-  throw new Error(`[ota-bundle] Invalid VITE_BACKEND_URL="${backendApiUrl}" in client/.env. Expected ${CANONICAL_BACKEND_URL}`);
+  throw new Error(`[ota-bundle] Invalid VITE_BACKEND_URL="${backendApiUrl}". Expected ${CANONICAL_BACKEND_URL}`);
 }
 
 const distDir = path.join(clientRoot, target === 'customer' ? 'dist-customer' : 'dist-provider');

@@ -94,12 +94,15 @@ const getNotifications = async (req, res, next) => {
         const skip = (page - 1) * limit;
 
         const query = { userId };
+        if (req.role) {
+            query.role = req.role;
+        }
 
         // Fetch user/provider currentZone
         let recipient;
         if (req.role === 'provider') {
             recipient = await Provider.findById(userId).select('currentZone');
-        } else {
+        } else if (req.role === 'customer') {
             recipient = await User.findById(userId).select('currentZone');
         }
 
@@ -107,19 +110,23 @@ const getNotifications = async (req, res, next) => {
             const ancestorZoneIds = await getZoneAncestorsAndSelf(recipient.currentZone);
             query.$or = [
                 { targetZones: { $exists: false } },
+                { targetZones: null },
                 { targetZones: { $size: 0 } },
                 { targetZones: { $in: ancestorZoneIds } }
             ];
         }
 
+        const unreadQuery = { ...query, isRead: false };
+        const listQuery = req.query.unreadOnly === 'true' ? unreadQuery : query;
+
         const [notifications, total, unreadCount] = await Promise.all([
-            Notification.find(query)
+            Notification.find(listQuery)
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
                 .lean(),
-            Notification.countDocuments(query),
-            Notification.countDocuments({ ...query, isRead: false })
+            Notification.countDocuments(listQuery),
+            Notification.countDocuments(unreadQuery)
         ]);
 
         const formattedNotifications = await Promise.all(notifications.map(async (notif) => {
@@ -387,14 +394,11 @@ const saveToken = async (req, res, next) => {
             });
         }
 
-        // Only clean up duplicates across other users if this token is new or changed
+        // Only clean up duplicates across other users of the SAME role if this token is new or changed
+        // (never remove tokens from unrelated Customer <-> Provider accounts on shared devices/origins)
         if (isTokenNewOrChanged) {
-            // Non-blocking cleanup in the background to keep the API extremely fast
-            Promise.all([
-                User.updateMany({ _id: { $ne: userId } }, { $pull: { fcmDevices: { token: cleanToken } } }),
-                Provider.updateMany({ _id: { $ne: userId } }, { $pull: { fcmDevices: { token: cleanToken } } }),
-                Admin.updateMany({ _id: { $ne: userId } }, { $pull: { fcmDevices: { token: cleanToken } } })
-            ]).catch(err => global.logger.error('[FCM Duplicate Cleanup Error]: ' + err.message, err));
+            Model.updateMany({ _id: { $ne: userId } }, { $pull: { fcmDevices: { token: cleanToken } } })
+                .catch(err => global.logger.error('[FCM Duplicate Cleanup Error]: ' + err.message, err));
         }
 
         // Cap array to last 10 entries (increased from 3 to support multi-device)

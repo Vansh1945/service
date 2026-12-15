@@ -67,7 +67,8 @@ export default defineConfig(({ mode }) => {
           },
           workbox: {
             globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
-            navigateFallbackDenylist: [/^\/api/, /^\/firebase-messaging-sw\.js$/],
+            globIgnores: ['**/vendor-csc-*.js', '**/vendor-emoji-*.js'],
+            navigateFallbackDenylist: [/^\/api/, /^\/firebase-messaging-sw\.js$/, /^\/__\/auth\//],
             maximumFileSizeToCacheInBytes: 10 * 1024 * 1024
           },
           includeAssets: ['apple-touch-icon.png', 'masked-icon.svg'],
@@ -156,6 +157,19 @@ export default defineConfig(({ mode }) => {
       },
       headers: {
         'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'
+      },
+      proxy: {
+        '/api': {
+          target: 'https://service-tw5w.onrender.com',
+          changeOrigin: true,
+          secure: true,
+        },
+        '/socket.io': {
+          target: 'https://service-tw5w.onrender.com',
+          changeOrigin: true,
+          secure: true,
+          ws: true,
+        },
       }
     },
 

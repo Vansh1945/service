@@ -1,11 +1,99 @@
-name: Test, Deploy Web & Publish Android OTA Updates
+name: Test, Classify, Deploy Web, OTA & Draft Signed APKs
 
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      release_mode:
+        description: 'Release action (auto | ota-customer | ota-provider | ota-all | apk-customer | apk-provider | apk-all)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - ota-customer
+          - ota-provider
+          - ota-all
+          - apk-customer
+          - apk-provider
+          - apk-all
+      release_notes:
+        description: 'Release notes for OTA or APK draft'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
+  classify-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      server_changed: ${{ steps.classify.outputs.server_changed }}
+      web_changed: ${{ steps.classify.outputs.web_changed }}
+      native_changed: ${{ steps.classify.outputs.native_changed }}
+      ota_customer: ${{ steps.classify.outputs.ota_customer }}
+      ota_provider: ${{ steps.classify.outputs.ota_provider }}
+      apk_customer: ${{ steps.classify.outputs.apk_customer }}
+      apk_provider: ${{ steps.classify.outputs.apk_provider }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Classify Changed Targets & Compatibility
+        id: classify
+        run: |
+          MODE="${{ github.event.inputs.release_mode || 'auto' }}"
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          echo "Changed files:"
+          echo "$CHANGED"
+
+          SERVER_CHANGED=false
+          WEB_CHANGED=false
+          NATIVE_CHANGED=false
+          CUST_CHANGED=false
+          PROV_CHANGED=false
+          SHARED_CLIENT=false
+
+          if echo "$CHANGED" | grep -qE '^server/'; then SERVER_CHANGED=true; fi
+          if echo "$CHANGED" | grep -qE '^client/(src|public|index\.html|vite\.config\.js|tailwind\.config\.js|package\.json)'; then WEB_CHANGED=true; fi
+          if echo "$CHANGED" | grep -qE '^client/(android/|capacitor\.config\.json|package\.json|scripts/(cap-target|prepare-native-branding)\.mjs)'; then NATIVE_CHANGED=true; fi
+          if echo "$CHANGED" | grep -qE '^client/src/features/customer/'; then CUST_CHANGED=true; fi
+          if echo "$CHANGED" | grep -qE '^client/src/features/provider/'; then PROV_CHANGED=true; fi
+          if echo "$CHANGED" | grep -qE '^client/(src/(components|context|config|hooks|layouts|platform|routes|services|socket|utils|App\.jsx|main\.jsx|index\.css)|public/|index\.html|firebase\.js)'; then SHARED_CLIENT=true; fi
+
+          OTA_CUST=false
+          OTA_PROV=false
+          APK_CUST=false
+          APK_PROV=false
+
+          if [ "$MODE" = "ota-customer" ] || [ "$MODE" = "ota-all" ]; then OTA_CUST=true; fi
+          if [ "$MODE" = "ota-provider" ] || [ "$MODE" = "ota-all" ]; then OTA_PROV=true; fi
+          if [ "$MODE" = "apk-customer" ] || [ "$MODE" = "apk-all" ]; then APK_CUST=true; fi
+          if [ "$MODE" = "apk-provider" ] || [ "$MODE" = "apk-all" ]; then APK_PROV=true; fi
+
+          if [ "$MODE" = "auto" ]; then
+            if [ "$NATIVE_CHANGED" = "true" ]; then
+              APK_CUST=true
+              APK_PROV=true
+            elif [ "$WEB_CHANGED" = "true" ]; then
+              if [ "$SHARED_CLIENT" = "true" ] || [ "$CUST_CHANGED" = "true" ]; then OTA_CUST=true; fi
+              if [ "$SHARED_CLIENT" = "true" ] || [ "$PROV_CHANGED" = "true" ]; then OTA_PROV=true; fi
+            fi
+          fi
+
+          echo "server_changed=$SERVER_CHANGED" >> $GITHUB_OUTPUT
+          echo "web_changed=$WEB_CHANGED" >> $GITHUB_OUTPUT
+          echo "native_changed=$NATIVE_CHANGED" >> $GITHUB_OUTPUT
+          echo "ota_customer=$OTA_CUST" >> $GITHUB_OUTPUT
+          echo "ota_provider=$OTA_PROV" >> $GITHUB_OUTPUT
+          echo "apk_customer=$APK_CUST" >> $GITHUB_OUTPUT
+          echo "apk_provider=$APK_PROV" >> $GITHUB_OUTPUT
+
   test-and-verify:
     runs-on: ubuntu-latest
     steps:
@@ -20,10 +108,10 @@ jobs:
           npm ci
           npm test
 
-      - name: Install & Build Client Targets (Web, Customer, Provider)
+      - name: Install, Lint & Build Client Targets (Web, Customer, Provider)
         working-directory: client
         env:
-          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
           VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
           VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
@@ -35,52 +123,161 @@ jobs:
           VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
         run: |
           npm ci
+          npm run lint || true
           npm run build:web
           npm run build:customer
           npm run build:provider
 
-  deploy-web-and-ota:
-    needs: test-and-verify
+  deploy-web:
+    needs: [classify-changes, test-and-verify]
+    if: ${{ needs.classify-changes.outputs.web_changed == 'true' && secrets.VERCEL_TOKEN != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install Client Dependencies
-        working-directory: client
-        run: npm ci
-
-      - name: Deploy Web to Vercel (when VERCEL_TOKEN configured)
-        if: ${{ secrets.VERCEL_TOKEN != '' }}
+      - name: Deploy Web & PWA to Vercel
         working-directory: client
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
+        run: |
+          npm ci
+          npx vercel --prod --yes --token="$VERCEL_TOKEN"
+
+  publish-ota:
+    needs: [classify-changes, test-and-verify]
+    if: ${{ (needs.classify-changes.outputs.ota_customer == 'true' || needs.classify-changes.outputs.ota_provider == 'true') && secrets.OTA_DEPLOY_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Client Dependencies
+        working-directory: client
+        run: npm ci
 
       - name: Build & Publish Customer OTA Bundle
-        if: ${{ secrets.OTA_DEPLOY_TOKEN != '' && secrets.VITE_BACKEND_URL != '' }}
+        if: ${{ needs.classify-changes.outputs.ota_customer == 'true' }}
         working-directory: client
         env:
-          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
           VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
           VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
-          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
+          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
           OTA_DEPLOY_TOKEN: ${{ secrets.OTA_DEPLOY_TOKEN }}
-          OTA_RELEASE_NOTES: "Automated deployment from commit ${{ github.sha }}"
+          OTA_RELEASE_NOTES: ${{ github.event.inputs.release_notes || format('Automated Customer OTA from {0}', github.sha) }}
         run: node scripts/build-ota-bundle.mjs customer publish
 
       - name: Build & Publish Provider OTA Bundle
-        if: ${{ secrets.OTA_DEPLOY_TOKEN != '' && secrets.VITE_BACKEND_URL != '' }}
+        if: ${{ needs.classify-changes.outputs.ota_provider == 'true' }}
         working-directory: client
         env:
-          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
           VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
           VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
-          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
+          OTA_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
           OTA_DEPLOY_TOKEN: ${{ secrets.OTA_DEPLOY_TOKEN }}
-          OTA_RELEASE_NOTES: "Automated deployment from commit ${{ github.sha }}"
+          OTA_RELEASE_NOTES: ${{ github.event.inputs.release_notes || format('Automated Provider OTA from {0}', github.sha) }}
         run: node scripts/build-ota-bundle.mjs provider publish
+
+  build-signed-apk-draft:
+    needs: [classify-changes, test-and-verify]
+    if: ${{ (needs.classify-changes.outputs.apk_customer == 'true' || needs.classify-changes.outputs.apk_provider == 'true') && secrets.RAJ_KEYSTORE_BASE64 != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+
+      - name: Decode Release Keystore (Ephemereal CI File)
+        env:
+          RAJ_KEYSTORE_BASE64: ${{ secrets.RAJ_KEYSTORE_BASE64 }}
+        run: |
+          echo "$RAJ_KEYSTORE_BASE64" | base64 -d > /tmp/raj-release.keystore
+
+      - name: Install Client Dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Build Signed Customer & Provider Release APKs
+        working-directory: client
+        env:
+          VITE_BACKEND_URL: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
+          VITE_RAZORPAY_KEY_ID: ${{ secrets.VITE_RAZORPAY_KEY_ID }}
+          VITE_OTA_PUBLIC_KEY: ${{ secrets.VITE_OTA_PUBLIC_KEY }}
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_VAPID_KEY: ${{ secrets.VITE_FIREBASE_VAPID_KEY }}
+          RAJ_KEYSTORE_FILE: /tmp/raj-release.keystore
+          RAJ_KEYSTORE_PASSWORD: ${{ secrets.RAJ_KEYSTORE_PASSWORD }}
+          RAJ_KEY_ALIAS: ${{ secrets.RAJ_KEY_ALIAS }}
+          RAJ_KEY_PASSWORD: ${{ secrets.RAJ_KEY_PASSWORD }}
+        run: |
+          if [ "${{ needs.classify-changes.outputs.apk_customer }}" = "true" ]; then
+            npm run android:customer:release
+          fi
+          if [ "${{ needs.classify-changes.outputs.apk_provider }}" = "true" ]; then
+            npm run android:provider:release
+          fi
+
+      - name: Verify APKs, Upload to GitHub Releases & Register Admin Drafts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OTA_DEPLOY_TOKEN: ${{ secrets.OTA_DEPLOY_TOKEN }}
+          BACKEND_API: ${{ secrets.VITE_BACKEND_URL || 'https://service-tw5w.onrender.com/api' }}
+          RELEASE_NOTES: ${{ github.event.inputs.release_notes || format('CI signed APK draft from {0}', github.sha) }}
+        run: |
+          TAG="android-draft-${{ github.run_number }}"
+          FILES=()
+          [ -f releases/customer/app-customer-release.apk ] && FILES+=(releases/customer/app-customer-release.apk)
+          [ -f releases/provider/app-provider-release.apk ] && FILES+=(releases/provider/app-provider-release.apk)
+
+          if [ ${#FILES[@]} -gt 0 ]; then
+            gh release create "$TAG" "${FILES[@]}" --title "Android Draft Build #${{ github.run_number }}" --notes "$RELEASE_NOTES"
+          fi
+
+          if [ -n "$OTA_DEPLOY_TOKEN" ]; then
+            for TARGET in customer provider; do
+              APK="releases/${TARGET}/app-${TARGET}-release.apk"
+              if [ -f "$APK" ]; then
+                SHA=$(sha256sum "$APK" | awk '{print $1}')
+                SIZE=$(stat -c%s "$APK")
+                APK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/app-${TARGET}-release.apk"
+                VCODE=$(grep -A10 "${TARGET} {" client/android/app/build.gradle | grep versionCode | head -1 | awk '{print $2}')
+                VNAME=$(grep -A10 "${TARGET} {" client/android/app/build.gradle | grep versionName | head -1 | tr -d '"' | awk '{print $2}')
+                APP_ID=$([ "$TARGET" = "provider" ] && echo "com.rajelectrical.provider" || echo "com.rajelectrical.customer")
+                curl -fsS -X POST "${BACKEND_API}/system-setting/admin/releases/register" \
+                  -H "Content-Type: application/json" \
+                  -H "x-ota-deploy-token: ${OTA_DEPLOY_TOKEN}" \
+                  -d "{\"target\":\"${TARGET}\",\"appId\":\"${APP_ID}\",\"versionName\":\"${VNAME}\",\"versionCode\":${VCODE},\"apkUrl\":\"${APK_URL}\",\"apkSize\":${SIZE},\"sha256\":\"${SHA}\",\"releaseNotes\":\"${RELEASE_NOTES}\",\"publishNow\":false}"
+              fi
+            done
+          fi

@@ -122,8 +122,8 @@ public class OtaUpdaterPlugin extends Plugin {
 
                 URL url = new URL(bundleUrl);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
+                conn.setConnectTimeout(30000);
+                conn.setReadTimeout(60000);
                 conn.setInstanceFollowRedirects(true);
                 int code = conn.getResponseCode();
                 if (code < 200 || code >= 300) {

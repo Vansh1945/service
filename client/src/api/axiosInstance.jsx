@@ -1,6 +1,14 @@
 import axios from "axios";
+import { Capacitor } from "@capacitor/core";
 import { normalizeApiError } from "../utils/messages";
 import { toast } from "../components/ui/Toast";
+import { APP_TARGET } from "../config/appTarget";
+import {
+    setAuthItem,
+    getAuthItem,
+    removeAuthItem,
+    clearCurrentAuthSession
+} from "../utils/authStorage";
 
 // Track pending requests to prevent duplicates
 const pendingRequests = new Map();
@@ -41,59 +49,20 @@ const getRequestKey = (config) => {
     return `${method}:${url}:${serializedData}:${JSON.stringify(params)}`;
 };
 
-const setCookie = (name, value, days = 30) => {
-    let expires = "";
-    const effectiveDays = (days === null || days === false) ? null : (days || 30);
-    if (effectiveDays) {
-        const date = new Date();
-        date.setTime(date.getTime() + (effectiveDays * 24 * 60 * 60 * 1000));
-        expires = "; expires=" + date.toUTCString();
-    }
-    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    const strVal = typeof value === 'object' ? JSON.stringify(value) : (value || "");
-    document.cookie = `${name}=${encodeURIComponent(strVal)}${expires}; path=/; SameSite=Lax${secure}`;
-    try {
-        if (value) {
-            localStorage.setItem(name, strVal);
-        } else {
-            localStorage.removeItem(name);
-        }
-    } catch (e) {}
-};
+const isLocalViteDev =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") &&
+    !Capacitor.isNativePlatform();
 
-const getCookie = (name) => {
-    const nameEQ = name + "=";
-    const ca = document.cookie.split(';');
-    for (let i = 0; i < ca.length; i++) {
-        let c = ca[i];
-        while (c.charAt(0) === ' ') c = c.substring(1, c.length);
-        if (c.indexOf(nameEQ) === 0) {
-            try {
-                return decodeURIComponent(c.substring(nameEQ.length, c.length));
-            } catch (e) {
-                console.error(e);
-                return c.substring(nameEQ.length, c.length);
-            }
-        }
-    }
-    try {
-        const localVal = localStorage.getItem(name);
-        if (localVal) return localVal;
-    } catch (e) {}
-    return null;
-};
-
-const eraseCookie = (name) => {
-    document.cookie = name + '=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT; SameSite=Lax';
-    try {
-        localStorage.removeItem(name);
-    } catch (e) {}
-};
+const API_BASE_URL = isLocalViteDev
+    ? "/api"
+    : (import.meta.env.VITE_BACKEND_URL || (window.location.origin + "/api"));
 
 const api = axios.create({
-    baseURL: import.meta.env.VITE_BACKEND_URL || (window.location.origin + "/api"),
+    baseURL: API_BASE_URL,
     withCredentials: true,
-    timeout: 20000,
+    timeout: 45000,
 });
 
 // Add a request interceptor to include the auth token and prevent duplicates
@@ -115,7 +84,7 @@ api.interceptors.request.use(
             }
         }
 
-        const token = getCookie("token");
+        const token = getAuthItem("token");
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -175,34 +144,9 @@ const optimizeCloudinaryUrls = (data) => {
 };
 
 const handleSessionExpiry = () => {
-    eraseCookie("token");
-    eraseCookie("refreshToken");
-    eraseCookie("role");
-    eraseCookie("user");
-    const keysToPreserve = [
-        "persistentDeviceId",
-        "tempFcmToken",
-        "fcmToken",
-        "installMode",
-        "installRole",
-        "raj_public_remote_config_v1"
-    ];
-    const preserved = {};
-    for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (keysToPreserve.includes(key) || key.startsWith("app_version_") || key.startsWith("branding_"))) {
-            preserved[key] = localStorage.getItem(key);
-        }
-    }
-    localStorage.clear();
-    sessionStorage.clear();
-    Object.entries(preserved).forEach(([k, v]) => {
-        if (v !== null && v !== undefined) {
-            localStorage.setItem(k, v);
-        }
-    });
+    clearCurrentAuthSession();
 
-    toast.error("Session expired. Please log in again.", { title: "Session Expired" });
+    toast.error("Session expired. Please log in again.", { id: "session-expired", title: "Session Expired" });
 
     if (!window.location.pathname.startsWith('/login')) {
         window.location.href = '/login';
@@ -289,15 +233,15 @@ api.interceptors.response.use(
                 isRefreshing = true;
 
                 try {
-                    // Use standard axios with credentials to pass HttpOnly refresh cookie
+                    // Use standard axios with credentials to pass target-scoped HttpOnly refresh cookie
                     const { data } = await axios.post(
-                        `${import.meta.env.VITE_BACKEND_URL || (window.location.origin + "/api")}/auth/refresh-token`,
-                        {},
-                        { withCredentials: true }
+                        `${API_BASE_URL}/auth/refresh-token`,
+                        { appTarget: APP_TARGET },
+                        { withCredentials: true, timeout: 30000 }
                     );
                     if (data.success && data.token) {
-                        setCookie("token", data.token, 7);
-                        eraseCookie("refreshToken");
+                        setAuthItem("token", data.token, 7);
+                        removeAuthItem("refreshToken");
 
                         api.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
                         originalRequest.headers.Authorization = `Bearer ${data.token}`;

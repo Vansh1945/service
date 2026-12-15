@@ -80,12 +80,15 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
   }
   if (_inFlight) return { skipped: true, reason: 'in-flight' };
 
+  let fetchedManifest = null;
+  let nativeVersionCode = 1;
   _inFlight = true;
   try {
     // 1. Read pre-boot state, confirm current boot succeeded, and report confirmed activation or prior rollback
     const preState = await OtaUpdater.getState();
     await OtaUpdater.confirmBoot().catch(() => {});
     const state = preState || (await OtaUpdater.getState());
+    nativeVersionCode = state?.nativeVersionCode || 1;
 
     if (state?.pendingConfirm && state?.currentBundleVersion > 1) {
       await sendOtaTelemetry({
@@ -147,6 +150,7 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
     }
 
     const manifest = res.data.manifest;
+    fetchedManifest = manifest;
     const bundleUrl = resolveHttpsBundleUrl(manifest.bundleUrl);
     if (!bundleUrl.startsWith('https://')) {
       return { skipped: true, reason: 'non-https-bundle-url' };
@@ -182,8 +186,18 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
       return { activated: true, bundleVersion: manifest.bundleVersion };
     }
 
+    window.dispatchEvent(new CustomEvent('raj:ota-staged', { detail: manifest }));
     return { staged: true, bundleVersion: manifest.bundleVersion };
   } catch (err) {
+    if (fetchedManifest) {
+      await sendOtaTelemetry({
+        target: APP_TARGET,
+        event: 'failure',
+        bundleVersion: fetchedManifest.bundleVersion,
+        nativeVersionCode,
+        reason: err?.message || 'OTA download/stage failed',
+      });
+    }
     return { error: err?.message || 'OTA check failed' };
   } finally {
     _inFlight = false;
@@ -206,10 +220,15 @@ export const initOtaLifecycleListeners = () => {
   const onOnline = () => {
     checkAndProcessOtaUpdate('online');
   };
+  const onAppUpdateReceived = () => {
+    checkAndProcessOtaUpdate('push_or_socket');
+  };
   window.addEventListener('online', onOnline);
+  window.addEventListener('appUpdateReceived', onAppUpdateReceived);
 
   return () => {
     stateListener.then((h) => h.remove()).catch(() => {});
     window.removeEventListener('online', onOnline);
+    window.removeEventListener('appUpdateReceived', onAppUpdateReceived);
   };
 };

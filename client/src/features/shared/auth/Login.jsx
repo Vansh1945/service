@@ -21,7 +21,7 @@ import { login, firebaseLogin } from '../../../services/AuthService';
 import { signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../../../../firebase";
 import Processing from '../../../components/ui/Processing';
-import { APP_TARGET, isCustomerTarget, isNativePlatform, isProviderTarget, isRoleAllowedInAppTarget } from '../../../config/appTarget';
+import { APP_TARGET, isCustomerTarget, isNativePlatform, isProviderTarget, isRoleAllowedInAppTarget, isWebTarget } from '../../../config/appTarget';
 import { resolveBrandingForTarget } from '../../../utils/remoteConfigCache';
 
 // ─── Static sub-components (defined OUTSIDE to avoid remount) ──────────────
@@ -147,27 +147,72 @@ const LoginPage = () => {
   }, [isAuthenticated, role, user, navigate]);
 
   useEffect(() => {
+    const completeFirebaseSignIn = async (firebaseToken) => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const nativeAppTarget = urlParams.get('nativeApp');
+      if (isWebTarget && (nativeAppTarget === 'customer' || nativeAppTarget === 'provider')) {
+        const scheme = nativeAppTarget === 'provider' ? 'com.rajelectrical.provider' : 'com.rajelectrical.customer';
+        window.location.href = `${scheme}://auth-callback?firebaseToken=${encodeURIComponent(firebaseToken)}`;
+        return;
+      }
+
+      const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
+      const data = response.data;
+      if (data.token && data.user) {
+        const ok = await loginUser(data.token, data.user.role, data.user);
+        if (ok) {
+          showToast('Welcome back.', 'success');
+        }
+      }
+    };
+
     const handleRedirectResult = async () => {
       try {
         const result = await getRedirectResult(auth);
         if (result) {
           setIsLoading(true);
           const firebaseToken = await result.user.getIdToken();
-          const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
-          const data = response.data;
-          if (data.token && data.user) {
-            showToast('Welcome back.', 'success');
-            loginUser(data.token, data.user.role, data.user);
-          }
+          await completeFirebaseSignIn(firebaseToken);
         }
       } catch (err) {
         console.error("Redirect login error:", err);
-        showToast(err.response?.data?.message || 'The email/phone or password you entered is incorrect.', 'error');
+        const urlParams = new URLSearchParams(window.location.search);
+        const nativeAppTarget = urlParams.get('nativeApp');
+        if (isWebTarget && (nativeAppTarget === 'customer' || nativeAppTarget === 'provider')) {
+          const scheme = nativeAppTarget === 'provider' ? 'com.rajelectrical.provider' : 'com.rajelectrical.customer';
+          const errMsg = err.response?.data?.message || err.message || 'Google sign-in failed.';
+          window.location.href = `${scheme}://auth-callback?authError=${encodeURIComponent(errMsg)}`;
+          return;
+        }
+        showToast(err.response?.data?.message || 'Unable to complete Google sign-in. Please try again.', 'error');
       } finally {
         setIsLoading(false);
       }
     };
+
+    const handleNativeGoogleToken = async (event) => {
+      const { firebaseToken, authError } = event?.detail || {};
+      if (authError) {
+        showToast(authError, 'error');
+        setIsLoading(false);
+        return;
+      }
+      if (!firebaseToken) return;
+      try {
+        setIsLoading(true);
+        await completeFirebaseSignIn(firebaseToken);
+      } catch (err) {
+        showToast(err.response?.data?.message || 'Unable to sign in with Google right now.', 'error');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     handleRedirectResult();
+    window.addEventListener('raj:native-google-token', handleNativeGoogleToken);
+    return () => {
+      window.removeEventListener('raj:native-google-token', handleNativeGoogleToken);
+    };
   }, [loginUser, showToast]);
 
   const handleChange = useCallback((e) => {
@@ -201,8 +246,10 @@ const LoginPage = () => {
           );
           return;
         }
-        showToast('Welcome back.', 'success');
-        loginUser(data.token, userRole, data.user, null, rememberMe);
+        const ok = await loginUser(data.token, userRole, data.user, null, rememberMe);
+        if (ok) {
+          showToast('Welcome back.', 'success');
+        }
       } else {
         throw new Error('The email/phone or password you entered is incorrect.');
       }
@@ -218,20 +265,49 @@ const LoginPage = () => {
   const handleGoogleLogin = async () => {
     try {
       setIsLoading(true);
+
+      // Inside Capacitor Android WebView, Google OAuth blocks embedded WebViews (disallowed_useragent)
+      // and redirects cannot return cleanly from firebaseapp.com. Use Chrome Custom Tab + app deep-link callback.
+      if (isNativePlatform()) {
+        const { Browser } = await import('@capacitor/browser');
+        const webOrigin = 'https://rajelectricalservices.vercel.app';
+        await Browser.open({
+          url: `${webOrigin}/login?nativeApp=${encodeURIComponent(APP_TARGET)}&autoGoogle=1`,
+          presentationStyle: 'popover'
+        });
+        setIsLoading(false);
+        return;
+      }
+
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try {
         const result = await signInWithPopup(auth, provider);
         const firebaseToken = await result.user.getIdToken();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const nativeAppTarget = urlParams.get('nativeApp');
+        if (isWebTarget && (nativeAppTarget === 'customer' || nativeAppTarget === 'provider')) {
+          const scheme = nativeAppTarget === 'provider' ? 'com.rajelectrical.provider' : 'com.rajelectrical.customer';
+          window.location.href = `${scheme}://auth-callback?firebaseToken=${encodeURIComponent(firebaseToken)}`;
+          return;
+        }
 
         const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
         const data = response.data;
 
         if (data.token && data.user) {
-          showToast('Welcome back.', 'success');
-          loginUser(data.token, data.user.role, data.user);
+          const ok = await loginUser(data.token, data.user.role, data.user);
+          if (ok) {
+            showToast('Welcome back.', 'success');
+          }
         }
       } catch (popupErr) {
-        if (popupErr.code === 'auth/popup-blocked' || popupErr.message?.includes('popup-blocked')) {
+        if (
+          popupErr.code === 'auth/popup-blocked' ||
+          popupErr.code === 'auth/operation-not-supported-in-this-environment' ||
+          popupErr.message?.includes('popup-blocked')
+        ) {
           showToast('Popup blocked. Redirecting to Google sign-in...', 'info');
           await signInWithRedirect(auth, provider);
         } else {
@@ -244,9 +320,11 @@ const LoginPage = () => {
         err.response?.data?.message ||
         (err.code === 'auth/popup-closed-by-user'
           ? 'Google sign-in was cancelled.'
-          : err.code === 'auth/unauthorized-domain'
-            ? 'This domain is not authorized for Google Sign-In in Firebase Console.'
-            : 'Unable to sign in with Google right now. Please try again.');
+          : err.code === 'auth/cancelled-popup-request'
+            ? 'Google sign-in request was cancelled.'
+            : err.code === 'auth/unauthorized-domain'
+              ? 'This domain is not authorized for Google Sign-In in Firebase Console.'
+              : 'Unable to sign in with Google right now. Please try again.');
       showToast(msg, 'error');
     } finally {
       setIsLoading(false);

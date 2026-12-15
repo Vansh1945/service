@@ -607,12 +607,21 @@ const BookService = () => {
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (isSubmitting) return;
     if (!validateForm()) return;
 
     setIsSubmitting(true);
     const toastId = toast.loading('Creating your booking...');
 
     try {
+      const storageKey = `raj_bk_idem_${service._id}_${formData.date.toISOString().split('T')[0]}_${formData.time}_${formData.paymentMethod}_${formData.quantity}`;
+      let idempotencyKey = sessionStorage.getItem(storageKey);
+      if (!idempotencyKey) {
+        idempotencyKey = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+          ? crypto.randomUUID()
+          : `bk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem(storageKey, idempotencyKey);
+      }
       let addressData;
       if (formData.useCustomAddress) {
         addressData = formData.customAddress;
@@ -652,6 +661,7 @@ const BookService = () => {
         paymentMethod: formData.paymentMethod,
         subtotal: baseAmount,
         totalAmount: totalAmount,
+        idempotencyKey,
         checkoutBookingId: location.state?.checkoutBookingId || null,
         existingBookingId: location.state?.checkoutBookingId || null,
         isRebook: !!prefillBooking && !location.state?.checkoutBookingId,
@@ -672,6 +682,10 @@ const BookService = () => {
 
       const bookingId = response.data._id || response.data.data?._id || response.data.bookingId;
       if (!bookingId) throw new Error('Booking ID not received');
+      try {
+        const storageKey = `raj_bk_idem_${service._id}_${formData.date.toISOString().split('T')[0]}_${formData.time}_${formData.paymentMethod}_${formData.quantity}`;
+        sessionStorage.removeItem(storageKey);
+      } catch {}
 
       const isAssigned = response.data.data?.provider || response.data.data?.providerId;
       const successMessage = isAssigned

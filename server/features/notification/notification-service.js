@@ -83,6 +83,16 @@ const sendPushNotification = async (tokens, payload) => {
             console.error('[NotificationService] Error loading branding logo in sendPushNotification:', e);
         }
 
+        const richImageUrl = payload.imageUrl || payload.image || dataPayload.imageUrl || dataPayload.image || '';
+        const safeRichImageUrl = typeof richImageUrl === 'string' && richImageUrl.startsWith('https://') ? richImageUrl : '';
+        if (safeRichImageUrl) {
+            dataPayload.imageUrl = safeRichImageUrl;
+            dataPayload.image = safeRichImageUrl;
+        }
+        if (payload.ctaText) {
+            dataPayload.ctaText = String(payload.ctaText);
+        }
+
         // Build message payload with notification fields to ensure background delivery
         const isBookingAlert = dataPayload.isBookingAlert === 'true';
         const notifTypeLower = String(dataPayload.notificationType || dataPayload.type || '').toLowerCase();
@@ -98,26 +108,32 @@ const sendPushNotification = async (tokens, payload) => {
         } else if (/offer|promo|referral|discount/.test(notifTypeLower)) {
             androidChannelId = 'raj_offers';
         }
+        const priorityRaw = String(payload.priority || '').toLowerCase();
+        const isHighPrio = isBookingAlert || priorityRaw === 'high' || priorityRaw === 'critical';
+        const ctaLabel = payload.ctaText ? String(payload.ctaText).slice(0, 32) : 'Open App';
+
         const message = {
             notification: {
                 title: payload.title || '',
-                body: payload.body || ''
+                body: payload.body || '',
+                ...(safeRichImageUrl ? { imageUrl: safeRichImageUrl } : {})
             },
             data: dataPayload,
             tokens: validTokens,
             // Android specific config for better delivery
             android: {
-                priority: 'high',
+                priority: isHighPrio ? 'high' : 'normal',
                 notification: {
                     sound: 'default',
-                    priority: 'high',
-                    channelId: androidChannelId
+                    priority: isHighPrio ? 'high' : 'default',
+                    channelId: androidChannelId,
+                    ...(safeRichImageUrl ? { imageUrl: safeRichImageUrl } : {})
                 }
             },
             // Web push config with notification options for background display
             webpush: {
                 headers: {
-                    urgency: 'high',
+                    urgency: isHighPrio ? 'high' : 'normal',
                     TTL: '86400' // 1 day TTL to prevent delivery delay  
                 },
                 notification: {
@@ -125,13 +141,14 @@ const sendPushNotification = async (tokens, payload) => {
                     body: payload.body || '',
                     icon: dataPayload.icon || dataPayload.logo || '/icon-192.png',
                     badge: dataPayload.badge || dataPayload.icon || dataPayload.logo || '/icon-192.png',
+                    ...(safeRichImageUrl ? { image: safeRichImageUrl } : {}),
                     tag: dataPayload.bookingId || dataPayload.chatId || dataPayload.type || 'general',
                     vibrate: isBookingAlert ? [500, 200, 500, 200, 500] : [200, 100, 200],
                     requireInteraction: isBookingAlert,
                     actions: [
                         {
                             action: 'open',
-                            title: 'Open App'
+                            title: ctaLabel
                         }
                     ]
                 }

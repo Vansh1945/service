@@ -253,7 +253,7 @@ const ToastItem = ({ toastItem, onDismiss }) => {
 };
 
 // Global ToastContainer Component
-export const ToastContainer = ({ position = 'top-right', maxToasts = 5 }) => {
+export const ToastContainer = ({ position = 'top-right', maxToasts = 3 }) => {
   const [toasts, setToasts] = useState([]);
 
   const dismissToast = useCallback((id) => {
@@ -307,7 +307,8 @@ export const ToastContainer = ({ position = 'top-right', maxToasts = 5 }) => {
     <div
       aria-label="Notifications"
       tabIndex={-1}
-      className="fixed top-4 right-0 left-0 sm:left-auto sm:right-4 z-[9999] pointer-events-none flex flex-col items-center sm:items-end gap-2.5 px-4 sm:px-0 max-w-full"
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)' }}
+      className="fixed right-0 left-0 sm:left-auto sm:right-4 z-[9999] pointer-events-none flex flex-col items-center sm:items-end gap-2 px-4 sm:px-0 max-w-full"
     >
       <AnimatePresence mode="sync">
         {toasts.map(t => (

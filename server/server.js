@@ -253,7 +253,11 @@ const corsOptions = {
     'x-device-platform',
     'x-device-hardwareconcurrency',
     'x-device-devicememory',
-    'x-device-id'
+    'x-device-id',
+    'x-idempotency-key',
+    'idempotency-key',
+    'x-skip-error-toast',
+    'x-app-target'
   ]
 };
 app.use(cors(corsOptions));
