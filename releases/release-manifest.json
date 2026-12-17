@@ -8,12 +8,12 @@
     "fileName": "app-customer-release.apk",
     "finalPath": "C:\\Project\\Service\\releases\\customer\\app-customer-release.apk",
     "fileSize": 13780209,
-    "buildDate": "2026-12-17T07:11:29.782Z",
-    "buildTimestamp": "2026-12-17T07:11:29.784Z",
-    "sha256": "932427a966814ec1baac9ba6070c95a5b6f236501966e491150c30c598d90624",
+    "buildDate": "2026-12-17T07:25:17.111Z",
+    "buildTimestamp": "2026-12-17T07:25:17.112Z",
+    "sha256": "d793de7700dba4570dbbfc4f3d782ff374339cc4988ca278f6293e7768c09def",
     "signingCertFingerprint": "7A093AD82F0041958C105DA8919D74A9BC1762560D21D9D91899923B4B28AE32",
     "backendUrl": "https://service-tw5w.onrender.com/api",
-    "sourceRevision": "a9ae9661",
+    "sourceRevision": "0556556d",
     "verificationStatus": "VERIFIED_SIGNED"
   },
   "provider": {
@@ -25,12 +25,12 @@
     "fileName": "app-provider-release.apk",
     "finalPath": "C:\\Project\\Service\\releases\\provider\\app-provider-release.apk",
     "fileSize": 12433372,
-    "buildDate": "2026-12-17T07:14:04.086Z",
-    "buildTimestamp": "2026-12-17T07:14:04.088Z",
-    "sha256": "d367416082db139c98189e54af3e232a99399edad6fc08298db0b9ef59b9ca30",
+    "buildDate": "2026-12-17T07:26:33.993Z",
+    "buildTimestamp": "2026-12-17T07:26:33.994Z",
+    "sha256": "96122b507cf002f6d8ac217d56e3eadaa39bffcfd54f84fbaa7251dbc371497a",
     "signingCertFingerprint": "C22FF610DEFEE1331D6DD14830D69C401606F7193AF66D77084A1A224802DFDF",
     "backendUrl": "https://service-tw5w.onrender.com/api",
-    "sourceRevision": "a9ae9661",
+    "sourceRevision": "0556556d",
     "verificationStatus": "VERIFIED_SIGNED"
   }
 }
