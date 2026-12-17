@@ -3,6 +3,7 @@ import { getMessaging, isSupported as isMessagingSupported } from "firebase/mess
 import { getAuth, browserLocalPersistence, setPersistence } from "firebase/auth";
 import { getAnalytics, logEvent, isSupported as isAnalyticsSupported } from "firebase/analytics";
 import { getPerformance, trace as firebaseTrace } from "firebase/performance";
+import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 import { Capacitor } from "@capacitor/core";
 
 const resolveAuthDomain = () => {
@@ -81,6 +82,15 @@ if (typeof window !== "undefined" && !Capacitor.isNativePlatform()) {
     try {
         perf = getPerformance(app);
     } catch {}
+    const recaptchaSiteKey = import.meta.env.VITE_FIREBASE_RECAPTCHA_SITE_KEY;
+    if (recaptchaSiteKey) {
+        try {
+            initializeAppCheck(app, {
+                provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+                isTokenAutoRefreshEnabled: true
+            });
+        } catch {}
+    }
 }
 
 export const startPerfTrace = (traceName) => {

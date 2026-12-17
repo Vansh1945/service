@@ -17,6 +17,7 @@
     "android:customer:release": "node scripts/cap-target.mjs customer release",
     "android:provider:release": "node scripts/cap-target.mjs provider release",
     "android:release:all": "npm run android:customer:release && npm run android:provider:release",
+    "android:release:test": "node --input-type=commonjs -e \"process.env.ALLOW_TEST_RAZORPAY='true'; const {execSync}=require('child_process'); execSync('npm run android:release:all',{stdio:'inherit'})\"",
     "ota:customer": "node scripts/build-ota-bundle.mjs customer build",
     "ota:provider": "node scripts/build-ota-bundle.mjs provider build",
     "ota:all": "npm run ota:customer && npm run ota:provider",

@@ -11,6 +11,10 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import java.io.File;
 
@@ -20,6 +24,15 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(OtaUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
+
+        // Initialize free Firebase Crashlytics & App Check (monitoring mode — never blocks sideloaded APKs)
+        try {
+            FirebaseApp.initializeApp(this);
+            FirebaseCrashlytics.getInstance().setCustomKey("package_id", getPackageName());
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                PlayIntegrityAppCheckProviderFactory.getInstance()
+            );
+        } catch (Exception ignored) {}
 
         // Ensure edge-to-edge on Android 15+ (API 35) respects status bar, cutouts, gesture nav, and IME keyboard
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);

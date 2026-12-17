@@ -1,7 +1,7 @@
 {
-  "appId": "com.rajelectrical.provider",
-  "appName": "Raj Electrical Partner",
-  "webDir": "dist-provider",
+  "appId": "com.rajelectrical.customer",
+  "appName": "Raj Electrical Services",
+  "webDir": "dist-customer",
   "server": {
     "androidScheme": "https",
     "cleartext": false

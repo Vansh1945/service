@@ -24,8 +24,8 @@ android {
         customer {
             dimension "app"
             applicationId "com.rajelectrical.customer"
-            versionCode 4
-            versionName "1.0.3"
+            versionCode 5
+            versionName "1.0.4"
             resValue "string", "app_name", "Raj Electrical Services"
             resValue "string", "title_activity_main", "Raj Electrical Services"
             resValue "string", "package_name", "com.rajelectrical.customer"
@@ -39,8 +39,8 @@ android {
         provider {
             dimension "app"
             applicationId "com.rajelectrical.provider"
-            versionCode 4
-            versionName "1.0.3"
+            versionCode 5
+            versionName "1.0.4"
             resValue "string", "app_name", "Raj Electrical Partner"
             resValue "string", "title_activity_main", "Raj Electrical Partner"
             resValue "string", "package_name", "com.rajelectrical.provider"
@@ -106,6 +106,13 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+
+    // Free Firebase Spark-plan Native Android SDKs (Analytics, Crashlytics, Performance, App Check monitoring)
+    implementation platform('com.google.firebase:firebase-bom:33.5.1')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation 'com.google.firebase:firebase-perf'
+    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
 }
 
 apply from: 'capacitor.build.gradle'
@@ -116,6 +123,8 @@ try {
         file('src/provider/google-services.json').exists()
     if (hasGoogleServices) {
         apply plugin: 'com.google.gms.google-services'
+        apply plugin: 'com.google.firebase.crashlytics'
+        apply plugin: 'com.google.firebase.firebase-perf'
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
