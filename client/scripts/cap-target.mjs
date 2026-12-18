@@ -120,6 +120,7 @@ const run = (cmd, cwd = clientRoot) => {
     env: {
       ...process.env,
       VITE_APP_TARGET: target,
+      VITE_APP_PLATFORM: 'android',
       ...(validatedProdEnv
         ? {
             VITE_BACKEND_URL: validatedProdEnv.backendUrl,

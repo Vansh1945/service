@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rajelectrical.customer",
+      "sha256_cert_fingerprints": [
+        "7A:09:3A:D8:2F:00:41:95:8C:10:5D:A8:91:9D:74:A9:BC:17:62:56:0D:21:D9:D9:18:99:92:3B:4B:28:AE:32"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rajelectrical.provider",
+      "sha256_cert_fingerprints": [
+        "C2:2F:F6:10:DE:FE:E1:33:1D:6D:D1:48:30:D6:9C:40:16:06:F7:19:3A:F6:6D:77:08:4A:1A:22:48:02:DF:DF"
+      ]
+    }
+  }
+]

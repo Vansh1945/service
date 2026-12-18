@@ -28,7 +28,7 @@ const ROUTE_CACHE_TTL_MS = 45000;
 const LAST_PROVIDER_POS = new Map();
 
 // Periodically clean up stale route cache and provider positions to prevent memory leaks (Phase A)
-setInterval(() => {
+const socketCleanupTimer = setInterval(() => {
     try {
         const now = Date.now();
         // Evict route cache entries older than TTL
@@ -51,6 +51,9 @@ setInterval(() => {
         }
     }
 }, 60000); // Check every 60 seconds
+if (typeof socketCleanupTimer.unref === 'function') {
+    socketCleanupTimer.unref();
+}
 
 const { calculateDistance } = require('../utils/geo-utils');
 

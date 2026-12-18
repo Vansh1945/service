@@ -69,21 +69,12 @@ root.render(
     </AppErrorBoundary>
   </React.StrictMode>
 );
-import { isNativePlatform, isWebTarget } from "./config/appTarget";
+import { isAndroidBuild, isAdminTarget, isNativePlatform } from "./config/appTarget";
 
-// PWA Service Worker Registration (Web target only — disabled inside Capacitor native shells)
-const getBrandingVersion = () => {
-  const custVer = localStorage.getItem("app_version_customer") || "1";
-  const provVer = localStorage.getItem("app_version_provider") || "1";
-  const adminVer = localStorage.getItem("app_version_admin") || "1";
-  return `${custVer}_${provVer}_${adminVer}`;
-};
-
-if (!isNativePlatform() && isWebTarget && 'serviceWorker' in navigator) {
-  const version = getBrandingVersion();
-  navigator.serviceWorker.register(`/sw.js?v=${version}`).catch(err => {
-    if (import.meta.env.DEV) {
-      console.error('SW registration failed:', err);
-    }
-  });
+// Service worker registration is injected automatically by VitePWA (Workbox) for Web & PWA builds only.
+// Unregister any legacy /sw.js?v= registrations in native Android or Admin-only builds.
+if ((isNativePlatform() || isAndroidBuild || isAdminTarget) && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((r) => r.unregister().catch(() => {}));
+  }).catch(() => {});
 }

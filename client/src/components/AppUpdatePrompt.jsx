@@ -84,6 +84,14 @@ const AppUpdatePrompt = () => {
         setStagedOta(detail);
       }
     };
+    const onOnline = () => {
+      readInstalledVersion();
+      refreshRemoteConfig?.(APP_TARGET);
+    };
+    const onAppUpdateEvent = () => {
+      readInstalledVersion();
+      refreshRemoteConfig?.(APP_TARGET);
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('appUpdateReceived', onAppUpdateEvent);
     window.addEventListener('raj:ota-staged', onOtaStaged);

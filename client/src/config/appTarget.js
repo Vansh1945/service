@@ -1,8 +1,10 @@
 import { Capacitor } from '@capacitor/core';
 
-export const VALID_APP_TARGETS = ['web', 'customer', 'provider'];
+export const VALID_APP_TARGETS = ['web', 'customer', 'provider', 'admin'];
+export const VALID_APP_PLATFORMS = ['web', 'android'];
 
 const rawTarget = (import.meta.env.VITE_APP_TARGET || 'web').trim().toLowerCase();
+const rawPlatform = (import.meta.env.VITE_APP_PLATFORM || (Capacitor.isNativePlatform() ? 'android' : 'web')).trim().toLowerCase();
 
 if (!VALID_APP_TARGETS.includes(rawTarget)) {
   throw new Error(
@@ -11,15 +13,18 @@ if (!VALID_APP_TARGETS.includes(rawTarget)) {
 }
 
 /**
- * Build-time application target: 'web' | 'customer' | 'provider'.
+ * Build-time application target: 'web' | 'customer' | 'provider' | 'admin'.
  * NOTE: This is strictly a UI/packaging boundary, never a security boundary.
  * All authorization is enforced on the backend.
  */
 export const APP_TARGET = rawTarget;
+export const APP_PLATFORM = VALID_APP_PLATFORMS.includes(rawPlatform) ? rawPlatform : 'web';
 
 export const isWebTarget = APP_TARGET === 'web';
 export const isCustomerTarget = APP_TARGET === 'customer';
 export const isProviderTarget = APP_TARGET === 'provider';
+export const isAdminTarget = APP_TARGET === 'admin';
+export const isAndroidBuild = APP_PLATFORM === 'android';
 
 /**
  * True when running inside a native Capacitor Android/iOS container.
@@ -46,6 +51,15 @@ export const APP_IDENTITY = {
     loginRoute: '/login',
     registerRoute: '/register-provider',
   },
+  admin: {
+    appId: 'admin',
+    appName: 'Raj Electrical Admin',
+    shortName: 'Raj Admin',
+    role: 'admin',
+    defaultAuthRoute: '/admin/dashboard',
+    loginRoute: '/login',
+    registerRoute: '/login',
+  },
   web: {
     appId: 'web',
     appName: 'Raj Electrical Services',
@@ -65,6 +79,7 @@ export const isRoleAllowedInAppTarget = (userRole) => {
   if (!userRole) return false;
   if (isCustomerTarget) return userRole === 'customer';
   if (isProviderTarget) return userRole === 'provider';
+  if (isAdminTarget) return userRole === 'admin';
   return false;
 };
 
@@ -75,6 +90,19 @@ export const isPathAllowedInAppTarget = (pathname = '/') => {
   if (isWebTarget) return true;
 
   const cleanPath = pathname.split('?')[0].split('#')[0];
+
+  if (isAdminTarget) {
+    return (
+      cleanPath === '/' ||
+      cleanPath.startsWith('/admin') ||
+      cleanPath === '/login' ||
+      cleanPath === '/forgot-password' ||
+      cleanPath === '/unauthorized' ||
+      cleanPath === '/terms-and-conditions' ||
+      cleanPath === '/privacy-policy' ||
+      cleanPath === '/refund-policy'
+    );
+  }
 
   // Admin and public marketing website routes are web-only
   if (

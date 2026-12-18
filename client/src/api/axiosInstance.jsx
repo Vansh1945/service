@@ -2,7 +2,7 @@ import axios from "axios";
 import { Capacitor } from "@capacitor/core";
 import { normalizeApiError } from "../utils/messages";
 import { toast } from "../components/ui/Toast";
-import { APP_TARGET } from "../config/appTarget";
+import { APP_TARGET, APP_PLATFORM, isNativePlatform } from "../config/appTarget";
 import {
     setAuthItem,
     getAuthItem,
@@ -88,6 +88,8 @@ api.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+        config.headers['x-app-target'] = APP_TARGET;
+        config.headers['x-app-platform'] = APP_PLATFORM;
 
         // Attach secure, non-personally-identifiable device characteristics for SHA-256 fingerprinting
         try {
@@ -233,15 +235,30 @@ api.interceptors.response.use(
                 isRefreshing = true;
 
                 try {
-                    // Use standard axios with credentials to pass target-scoped HttpOnly refresh cookie
+                    const storedRefreshToken = isNativePlatform() ? getAuthItem("refreshToken") : null;
+                    // Use standard axios with credentials to pass target-scoped HttpOnly refresh cookie (or body token on native Android)
                     const { data } = await axios.post(
                         `${API_BASE_URL}/auth/refresh-token`,
-                        { appTarget: APP_TARGET },
-                        { withCredentials: true, timeout: 30000 }
+                        {
+                            appTarget: APP_TARGET,
+                            ...(storedRefreshToken ? { refreshToken: storedRefreshToken } : {})
+                        },
+                        {
+                            withCredentials: true,
+                            timeout: 30000,
+                            headers: {
+                                'x-app-target': APP_TARGET,
+                                'x-app-platform': APP_PLATFORM
+                            }
+                        }
                     );
                     if (data.success && data.token) {
                         setAuthItem("token", data.token, 7);
-                        removeAuthItem("refreshToken");
+                        if (isNativePlatform() && data.refreshToken) {
+                            setAuthItem("refreshToken", data.refreshToken, 30);
+                        } else {
+                            removeAuthItem("refreshToken");
+                        }
 
                         api.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
                         originalRequest.headers.Authorization = `Bearer ${data.token}`;

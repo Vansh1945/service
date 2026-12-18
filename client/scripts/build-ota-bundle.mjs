@@ -38,6 +38,7 @@ execSync('npx vite build', {
   env: {
     ...process.env,
     VITE_APP_TARGET: target,
+    VITE_APP_PLATFORM: 'android',
     VITE_BACKEND_URL: backendApiUrl,
   },
 });

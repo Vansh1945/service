@@ -15,7 +15,7 @@ import {
     readCachedSystemSettings,
     writeSystemSettingsCache
 } from "../utils/systemSettingsCache";
-import { APP_TARGET, isRoleAllowedInAppTarget } from "../config/appTarget";
+import { APP_TARGET, isNativePlatform, isRoleAllowedInAppTarget } from "../config/appTarget";
 import { applyThemeSettings, initThemePreferenceObserver } from "../utils/themeManager";
 import {
     readCachedRemoteConfig,
@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }) => {
     const [systemSettings, setSystemSettings] = useState(() => readCachedSystemSettings());
     const [remoteConfig, setRemoteConfig] = useState(() => readCachedRemoteConfig());
     const [activeBranding, setActiveBranding] = useState(() => {
-        const currentRole = (APP_TARGET === 'customer' || APP_TARGET === 'provider')
+        const currentRole = (APP_TARGET === 'customer' || APP_TARGET === 'provider' || APP_TARGET === 'admin')
             ? APP_TARGET
             : (getAuthItem("role") || "customer");
         try {
@@ -71,10 +71,11 @@ export const AuthProvider = ({ children }) => {
         }
     });
 
-    // Detect layout branding role reactively from APP_TARGET (native) or loc.pathname (web)
+    // Detect layout branding role reactively from APP_TARGET (native/isolated) or loc.pathname (web)
     const currentBrandingRole = useMemo(() => {
         if (APP_TARGET === 'customer') return 'customer';
         if (APP_TARGET === 'provider') return 'provider';
+        if (APP_TARGET === 'admin') return 'admin';
         let currentRole = localStorage.getItem("installRole");
         if (loc.pathname.startsWith("/admin")) {
             currentRole = "admin";
@@ -93,6 +94,7 @@ export const AuthProvider = ({ children }) => {
     const activeThemeTarget = useMemo(() => {
         if (APP_TARGET === 'customer') return 'customer';
         if (APP_TARGET === 'provider') return 'provider';
+        if (APP_TARGET === 'admin') return 'admin';
         if (loc.pathname.startsWith('/admin')) return 'admin';
         if (loc.pathname.startsWith('/customer')) return 'customer';
         if (loc.pathname.startsWith('/provider')) return 'provider';
@@ -273,7 +275,9 @@ export const AuthProvider = ({ children }) => {
             if (!isRoleAllowedInAppTarget(finalRole)) {
                 const roleErrMsg = APP_TARGET === 'customer'
                     ? 'This app is for Customers only. Please use the Raj Electrical Partner app or web portal.'
-                    : 'This app is for Service Providers only. Please use the Raj Electrical Services app or web portal.';
+                    : APP_TARGET === 'admin'
+                        ? 'Only Administrator accounts can sign in to the Admin Portal.'
+                        : 'This app is for Service Providers only. Please use the Raj Electrical Services app or web portal.';
                 showToast(roleErrMsg, 'error');
                 return false;
             }
@@ -287,12 +291,17 @@ export const AuthProvider = ({ children }) => {
             // Save to target-scoped storage (30 days persistent)
             const cookieDays = rememberMe === false ? null : 30;
             setAuthItem("token", newToken, cookieDays);
-            removeAuthItem("refreshToken");
+            if (isNativePlatform() && newRefreshToken) {
+                setAuthItem("refreshToken", newRefreshToken, cookieDays);
+            } else {
+                removeAuthItem("refreshToken");
+            }
             setAuthItem("role", finalRole, cookieDays);
             setAuthItem("user", JSON.stringify(userObj), cookieDays);
 
             // Update state
             setToken(newToken);
+            setRefreshToken(isNativePlatform() ? (newRefreshToken || null) : null);
             setRole(finalRole);
             setUser(userObj);
 
@@ -343,6 +352,7 @@ export const AuthProvider = ({ children }) => {
     const logoutUser = (showNotification = true) => {
         const fcmKey = APP_TARGET === 'web' ? 'fcmToken' : `fcmToken_${APP_TARGET}`;
         const currentFcmToken = localStorage.getItem(fcmKey) || localStorage.getItem("fcmToken");
+        const storedRefreshToken = isNativePlatform() ? getAuthItem("refreshToken") : undefined;
 
         clearCurrentAuthSession();
 
@@ -358,6 +368,7 @@ export const AuthProvider = ({ children }) => {
         // Execute backend logout API in the background to clear target-scoped HttpOnly refresh cookie & disassociate FCM token
         AuthService.logoutApi({
             fcmToken: currentFcmToken || undefined,
+            refreshToken: storedRefreshToken || undefined,
             appTarget: APP_TARGET
         }).catch(e => {
             console.warn("Backend background logout failed:", e);

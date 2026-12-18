@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { FiSmartphone, FiDownload, FiX } from 'react-icons/fi';
-import { isNativePlatform, isWebTarget } from '../config/appTarget';
+import { isAdminTarget, isAndroidBuild, isNativePlatform } from '../config/appTarget';
 import { useAuth } from '../context/auth';
 
 const isRunningInstalled = () => {
   if (typeof window === 'undefined') return true;
   return (
     isNativePlatform() ||
-    !isWebTarget ||
+    isAndroidBuild ||
+    isAdminTarget ||
     window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
     Boolean(window.navigator.standalone) ||

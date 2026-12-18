@@ -9,12 +9,54 @@ export default defineConfig(({ mode }) => {
   // Load env vars for the current mode (development / production)
   const env = loadEnv(mode, process.cwd(), '')
   const appTarget = (process.env.VITE_APP_TARGET || env.VITE_APP_TARGET || 'web').trim().toLowerCase()
-  const validTargets = ['web', 'customer', 'provider']
+  const validTargets = ['web', 'customer', 'provider', 'admin']
   if (!validTargets.includes(appTarget)) {
     throw new Error(`Invalid VITE_APP_TARGET="${appTarget}". Expected one of: ${validTargets.join(', ')}`)
   }
-  const isNativeTarget = appTarget === 'customer' || appTarget === 'provider'
-  const outDir = appTarget === 'customer' ? 'dist-customer' : appTarget === 'provider' ? 'dist-provider' : 'dist'
+  const appPlatform = (process.env.VITE_APP_PLATFORM || env.VITE_APP_PLATFORM || 'web').trim().toLowerCase()
+  const isNativeTarget = appPlatform === 'android'
+  const isPwaEnabled = !isNativeTarget && appTarget !== 'admin'
+  const outDir = appTarget === 'customer'
+    ? 'dist-customer'
+    : appTarget === 'provider'
+      ? 'dist-provider'
+      : appTarget === 'admin'
+        ? 'dist-admin'
+        : 'dist'
+
+  const pwaManifestByTarget = {
+    customer: {
+      name: "Raj Electrical Services",
+      short_name: "Raj Services",
+      description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
+      id: "/",
+      scope: "/",
+      start_url: "/",
+    },
+    provider: {
+      name: "Raj Electrical Partner",
+      short_name: "Raj Partner",
+      description: "Manage electrical service bookings, live tracking, and earnings as a Raj Electrical Partner.",
+      id: "/",
+      scope: "/",
+      start_url: "/",
+    },
+    web: {
+      name: "Raj Electrical Services",
+      short_name: "Raj Services",
+      description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
+      id: "/",
+      scope: "/",
+      start_url: "/",
+    },
+  }[appTarget] || {
+    name: "Raj Electrical Services",
+    short_name: "Raj Services",
+    description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
+    id: "/",
+    scope: "/",
+    start_url: "/",
+  }
 
   /**
    * Vite plugin: replaces %%VITE_*%% placeholders inside
@@ -53,19 +95,22 @@ export default defineConfig(({ mode }) => {
   return {
     define: {
       'import.meta.env.VITE_APP_TARGET': JSON.stringify(appTarget),
+      'import.meta.env.VITE_APP_PLATFORM': JSON.stringify(appPlatform),
     },
     plugins: [
       react(),
-      ...(!isNativeTarget ? [
+      ...(isPwaEnabled ? [
         swEnvPlugin,
         VitePWA({
-          registerType: 'autoUpdate',
+          registerType: 'prompt',
           manifestFilename: 'manifest.json',
           devOptions: {
             enabled: false,
             type: 'classic'
           },
           workbox: {
+            cacheId: `rajelectrical-${appTarget}`,
+            cleanupOutdatedCaches: true,
             globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}'],
             globIgnores: ['**/vendor-csc-*.js', '**/vendor-emoji-*.js'],
             navigateFallbackDenylist: [/^\/api/, /^\/firebase-messaging-sw\.js$/, /^\/__\/auth\//],
@@ -73,12 +118,7 @@ export default defineConfig(({ mode }) => {
           },
           includeAssets: ['apple-touch-icon.png', 'masked-icon.svg'],
           manifest: {
-            name: "Raj Electrical Services",
-            short_name: "Raj Services",
-            description: "Book certified electricians for home and commercial electrical repairs, installations, and maintenance.",
-            id: "/",
-            scope: "/",
-            start_url: "/",
+            ...pwaManifestByTarget,
             display: "standalone",
             background_color: "#ffffff",
             theme_color: "#0D9488",

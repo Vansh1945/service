@@ -2338,26 +2338,28 @@ class PaymentService {
         });
       } catch (_) { /* non-blocking */ }
 
-      try {
-        sendNotification(
-          paymentRecord.provider._id,
-          'provider',
-          'Withdrawal Approved',
-          `Your withdrawal request for ₹${paymentRecord.netAmount} has been approved.`,
-          'withdrawal',
-          paymentRecord._id
-        );
-        await sendMail({
-          to: paymentRecord.provider.email,
-          templateType: 'withdrawApproved',
-          variables: {
-            name: paymentRecord.provider.name,
-            withdrawAmount: paymentRecord.netAmount,
-            remark: notes || '',
-            date: new Date().toLocaleDateString()
-          }
-        });
-      } catch (err) { /* ignore */ }
+      setImmediate(() => {
+        try {
+          sendNotification(
+            paymentRecord.provider._id,
+            'provider',
+            'Withdrawal Approved',
+            `Your withdrawal request for ₹${paymentRecord.netAmount} has been approved.`,
+            'withdrawal',
+            paymentRecord._id
+          );
+          sendMail({
+            to: paymentRecord.provider.email,
+            templateType: 'withdrawApproved',
+            variables: {
+              name: paymentRecord.provider.name,
+              withdrawAmount: paymentRecord.netAmount,
+              remark: notes || '',
+              date: new Date().toLocaleDateString()
+            }
+          }).catch(() => {});
+        } catch (err) { /* ignore */ }
+      });
 
       return res.status(200).json({
         success: true,

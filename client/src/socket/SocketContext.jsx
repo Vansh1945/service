@@ -72,9 +72,11 @@ export const SocketProvider = ({ children }) => {
     [socket]
   );
 
+  const userId = user?._id || null;
+
   // Manage authenticated singleton socket connection
   useEffect(() => {
-    if (token && user) {
+    if (token && userId) {
       const s = connectSocket(token);
       setSocket(s);
 
@@ -116,11 +118,11 @@ export const SocketProvider = ({ children }) => {
     setSocket(null);
     setIsConnected(false);
     processedEventIdsRef.current.clear();
-  }, [token, user, notifySyncListeners]);
+  }, [token, userId, notifySyncListeners]);
 
   // Tab visibility & network recovery synchronization
   useEffect(() => {
-    if (!token || !user) return;
+    if (!token || !userId) return;
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {

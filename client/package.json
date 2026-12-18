@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:web": "node --input-type=commonjs -e \"process.env.VITE_APP_TARGET='web'; require('child_process').execSync('npx vite build',{stdio:'inherit'})\"",
+    "build:web": "node --input-type=commonjs -e \"process.env.VITE_APP_TARGET='web'; process.env.VITE_APP_PLATFORM='web'; require('child_process').execSync('npx vite build',{stdio:'inherit'})\"",
+    "build:customer-web": "node --input-type=commonjs -e \"process.env.VITE_APP_TARGET='customer'; process.env.VITE_APP_PLATFORM='web'; require('child_process').execSync('npx vite build',{stdio:'inherit'})\"",
+    "build:provider-web": "node --input-type=commonjs -e \"process.env.VITE_APP_TARGET='provider'; process.env.VITE_APP_PLATFORM='web'; require('child_process').execSync('npx vite build',{stdio:'inherit'})\"",
+    "build:admin": "node --input-type=commonjs -e \"process.env.VITE_APP_TARGET='admin'; process.env.VITE_APP_PLATFORM='web'; require('child_process').execSync('npx vite build',{stdio:'inherit'})\"",
     "build:customer": "node scripts/cap-target.mjs customer build",
     "build:provider": "node scripts/cap-target.mjs provider build",
     "android:customer:sync": "node scripts/cap-target.mjs customer sync",
@@ -93,6 +96,7 @@
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.0",
-    "vite-plugin-pwa": "^1.0.1"
+    "vite-plugin-pwa": "^1.0.1",
+    "vitest": "^4.1.12"
   }
 }

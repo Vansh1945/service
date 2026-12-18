@@ -26,7 +26,14 @@ const getRefreshCookieName = (appTarget) => {
   const t = String(appTarget || '').trim().toLowerCase();
   if (t === 'customer') return 'refreshToken_customer';
   if (t === 'provider') return 'refreshToken_provider';
+  if (t === 'admin') return 'refreshToken_admin';
   return 'refreshToken';
+};
+
+const isNativeAppRequest = (req) => {
+  const platform = String(req.headers['x-app-platform'] || '').trim().toLowerCase();
+  const origin = String(req.headers.origin || '').trim().toLowerCase();
+  return platform === 'android' || origin === 'https://localhost' || origin === 'capacitor://localhost';
 };
 
 const extractRefreshToken = (req) => {
@@ -211,6 +218,12 @@ exports.Login = async (req, res, next) => {
             : 'Admin accounts cannot sign in to the Provider App.',
       });
     }
+    if (reqAppTarget === 'admin' && userType !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only administrator accounts can sign in to the Admin Portal.',
+      });
+    }
 
     // Reset attempts on successful login
     if ((user.loginAttempts && user.loginAttempts > 0) || user.lockUntil) {
@@ -352,6 +365,7 @@ exports.Login = async (req, res, next) => {
       success: true,
       message: 'Login successful',
       token,
+      ...(isNativeAppRequest(req) && refreshTokenRaw ? { refreshToken: refreshTokenRaw } : {}),
       user: userData
     });
 
@@ -622,14 +636,21 @@ exports.firebaseLogin = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Firebase token required' });
     }
 
-    const reqAppTarget = String(appTarget || '').trim().toLowerCase();
-    if (reqAppTarget === 'customer' && role !== 'customer') {
+    const reqAppTarget = String(appTarget || req.headers['x-app-target'] || '').trim().toLowerCase();
+    if (reqAppTarget === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator accounts must sign in with email and password.'
+      });
+    }
+    const effectiveRole = reqAppTarget === 'provider' ? 'provider' : reqAppTarget === 'customer' ? 'customer' : role;
+    if (reqAppTarget === 'customer' && effectiveRole !== 'customer') {
       return res.status(403).json({
         success: false,
         message: 'This app is for customers only. Please use the Provider App to access your provider account.'
       });
     }
-    if (reqAppTarget === 'provider' && role !== 'provider') {
+    if (reqAppTarget === 'provider' && effectiveRole !== 'provider') {
       return res.status(403).json({
         success: false,
         message: 'This app is for service providers only. Please use the Customer App to access your customer account.'
@@ -653,7 +674,7 @@ exports.firebaseLogin = async (req, res, next) => {
     let user, userType;
     const emailNorm = email ? email.toLowerCase() : null;
 
-    if (role === 'provider') {
+    if (effectiveRole === 'provider') {
       userType = 'provider';
       if (emailNorm && (reqAppTarget === 'customer' || reqAppTarget === 'provider')) {
         const isAdminEmail = await Admin.exists({ email: emailNorm });
@@ -772,7 +793,13 @@ exports.firebaseLogin = async (req, res, next) => {
       res.cookie(getRefreshCookieName(reqAppTarget), refreshTokenRaw, getCookieOptions());
     }
 
-    return res.status(200).json({ success: true, message: 'Login successful', token: accessToken, user: userData });
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      token: accessToken,
+      ...(isNativeAppRequest(req) && refreshTokenRaw ? { refreshToken: refreshTokenRaw } : {}),
+      user: userData
+    });
   } catch (err) {
     global.logger.error(`[AuthController.firebaseLogin] Route: ${req.originalUrl || req.url} - Firebase login error: ${err.message}`, err);
     next(err);
@@ -888,7 +915,11 @@ exports.refreshAccessToken = async (req, res, next) => {
       res.cookie(cookieName, newRefreshRaw, getCookieOptions());
     }
 
-    return res.status(200).json({ success: true, token: accessToken });
+    return res.status(200).json({
+      success: true,
+      token: accessToken,
+      ...(isNativeAppRequest(req) && newRefreshRaw ? { refreshToken: newRefreshRaw } : {})
+    });
   } catch (err) {
     global.logger.error(`[AuthController.refreshAccessToken] Route: ${req.originalUrl || req.url} - Refresh token error: ${err.message}`, err);
     next(err);

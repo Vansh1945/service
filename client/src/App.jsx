@@ -6,7 +6,7 @@ import { useAuth } from "./context/auth";
 import AppInstall from "./components/AppInstall";
 import { FALLBACK_ASSETS } from "./config/constants";
 import { trackPageView } from "../firebase";
-import { isWebTarget, isCustomerTarget, isProviderTarget, isNativePlatform, APP_TARGET } from "./config/appTarget";
+import { isWebTarget, isCustomerTarget, isProviderTarget, isAdminTarget, isAndroidBuild, isNativePlatform, APP_TARGET } from "./config/appTarget";
 import { useNativeAppLifecycle } from "./platform/lifecycle";
 
 // Components
@@ -29,17 +29,26 @@ import {
 
 const EmptyTargetRoute = () => null;
 const appBuildTarget = import.meta.env.VITE_APP_TARGET || 'web';
+const appBuildPlatform = import.meta.env.VITE_APP_PLATFORM || 'web';
+const isPublicMarketingIncluded = (appBuildTarget === 'web' && appBuildPlatform !== 'android');
+const isCustomerWebIncluded = ((appBuildTarget === 'web' || appBuildTarget === 'customer') && appBuildPlatform !== 'android');
 
 // Public Pages (Optimized: Lazy loaded with retry, tree-shaken per build target)
-const Home = appBuildTarget !== 'provider'
+const Home = isCustomerWebIncluded
   ? lazyWithRetry(() => import("./features/shared/static/Home"))
   : EmptyTargetRoute;
-const AboutPage = lazyWithRetry(() => import("./features/shared/static/About"));
-const ServicesPage = appBuildTarget !== 'provider'
+const AboutPage = isPublicMarketingIncluded
+  ? lazyWithRetry(() => import("./features/shared/static/About"))
+  : EmptyTargetRoute;
+const ServicesPage = isCustomerWebIncluded
   ? lazyWithRetry(() => import("./features/shared/static/Service"))
   : EmptyTargetRoute;
-const CareersPage = lazyWithRetry(() => import("./features/shared/static/Careers"));
-const ContactPage = lazyWithRetry(() => import("./features/shared/static/Contact"));
+const CareersPage = isPublicMarketingIncluded
+  ? lazyWithRetry(() => import("./features/shared/static/Careers"))
+  : EmptyTargetRoute;
+const ContactPage = isPublicMarketingIncluded
+  ? lazyWithRetry(() => import("./features/shared/static/Contact"))
+  : EmptyTargetRoute;
 const LoginPage = lazyWithRetry(() => import("./features/shared/auth/Login"));
 const ForgotPassword = lazyWithRetry(() => import("./features/shared/auth/ForgetPassword"));
 const CustomerRegistration = (appBuildTarget === 'web' || appBuildTarget === 'customer')
@@ -51,8 +60,10 @@ const ProviderRegistration = (appBuildTarget === 'web' || appBuildTarget === 'pr
 const Unauthorized = lazyWithRetry(() => import("./features/shared/auth/Unauthorized"));
 const TermsAndConditions = lazyWithRetry(() => import("./features/shared/static/TermsAndConditions"));
 const PrivacyPolicy = lazyWithRetry(() => import("./features/shared/static/PrivacyPolicy"));
-const NotFound = lazyWithRetry(() => import("./features/shared/static/NotFound"));
-const DownloadAppPage = appBuildTarget === 'web'
+const NotFound = isPublicMarketingIncluded
+  ? lazyWithRetry(() => import("./features/shared/static/NotFound"))
+  : EmptyTargetRoute;
+const DownloadAppPage = isPublicMarketingIncluded
   ? lazyWithRetry(() => import("./features/shared/static/DownloadApp"))
   : EmptyTargetRoute;
 
@@ -83,7 +94,7 @@ function lazyWithRetry(importFn, key = 'chunk_reload') {
   });
 }
 
-const AdminRoutes = appBuildTarget === 'web'
+const AdminRoutes = (appBuildTarget === 'web' || appBuildTarget === 'admin')
   ? lazyWithRetry(() => import("./routes/AdminRoutes"))
   : EmptyTargetRoute;
 const CustomerRoutes = (appBuildTarget === 'web' || appBuildTarget === 'customer')
@@ -518,9 +529,9 @@ const App = () => {
     applyDocumentSettings(settings, isDashboardRoute);
   }, [globalSettings, activeBranding, loc.pathname, isAuthenticated, userRole, isDashboardRoute]);
 
-  // PWA version update check (Web/PWA only — never reload native Capacitor WebView)
+  // PWA version update check (Web/PWA only — never reload native Capacitor WebView or interrupt payments/forms)
   useEffect(() => {
-    if (isNativePlatform() || !isWebTarget) return;
+    if (isNativePlatform() || isAndroidBuild || isAdminTarget) return;
     let timer;
     let currentRole = null;
     if (loc.pathname.startsWith("/admin")) {
@@ -560,10 +571,22 @@ const App = () => {
           });
         }
 
-        timer = setTimeout(() => {
-          window.location.reload();
-        }, 800);
-        reloadTimerRef.current = timer;
+        const lowerPath = loc.pathname.toLowerCase();
+        const isCriticalFlow =
+          lowerPath.includes('payment') ||
+          lowerPath.includes('checkout') ||
+          lowerPath.includes('book') ||
+          Boolean(document.querySelector('.razorpay-container, iframe[src*="razorpay"], [role="dialog"], [aria-modal="true"]'));
+
+        if (isCriticalFlow) {
+          setUpdateNotes('A new update is ready. Click Reload Now when you finish.');
+          setShowUpdatePrompt(true);
+        } else {
+          timer = setTimeout(() => {
+            window.location.reload();
+          }, 800);
+          reloadTimerRef.current = timer;
+        }
       }
     }
     return () => {
@@ -765,8 +788,8 @@ const App = () => {
         </div>
       )}
 
-      {/* Hide Navbar on deep link or maintenance screen */}
-      {(!isMaintenanceBlocked && !isDashboardRoute && !(isDeepLink && isAuthenticated) && isWebTarget && !isNativePlatform()) && <Navbar />}
+      {/* Hide Navbar on deep link, admin-only build, native apps, or maintenance screen */}
+      {(!isMaintenanceBlocked && !isDashboardRoute && !(isDeepLink && isAuthenticated) && !isAdminTarget && !isAndroidBuild && !isNativePlatform() && isWebTarget) && <Navbar />}
 
       <SocketProvider>
         <RemoteConfigRealtimeSync refreshRemoteConfig={refreshRemoteConfig} />
@@ -796,9 +819,9 @@ const App = () => {
             target={maintenanceTarget}
           />
           <Routes>
-          {/* Public routes (Website shows Home/About/Contact; Native Customer & Provider apps open directly to Login/Register) */}
-          <Route path="/" element={(isProviderTarget || isCustomerTarget || isNativePlatform()) ? <LoginPage /> : <Home />} />
-          {isWebTarget && !isNativePlatform() && (
+          {/* Public routes (Website shows Home/About/Contact; Role apps & Native apps open directly to Login) */}
+          <Route path="/" element={(isProviderTarget || isCustomerTarget || isAdminTarget || isNativePlatform()) ? <LoginPage /> : <Home />} />
+          {isWebTarget && !isAndroidBuild && !isNativePlatform() && (
             <>
               <Route path="/about" element={<AboutPage />} />
               <Route path="/services" element={<ServicesPage />} />
@@ -828,8 +851,8 @@ const App = () => {
             </>
           )}
 
-          {/* Protected admin routes (Web only) */}
-          {isWebTarget && <Route path="admin/*" element={<AdminRoutes />} />}
+          {/* Protected admin routes (Web & Admin builds only) */}
+          {(isWebTarget || isAdminTarget) && <Route path="admin/*" element={<AdminRoutes />} />}
 
           {/* Protected customer routes */}
           {(isWebTarget || isCustomerTarget) && (
@@ -841,18 +864,18 @@ const App = () => {
             <Route path="provider/*" element={<ProviderRoutes />} />
           )}
 
-          {/* 404 Not Found Route - native apps redirect cleanly to role root instead of website 404 */}
+          {/* 404 Not Found Route - role/native apps redirect cleanly to role root instead of website 404 */}
           <Route
             path="*"
-            element={(isCustomerTarget || isProviderTarget || isNativePlatform()) ? <Navigate to="/" replace /> : <NotFound />}
+            element={(isCustomerTarget || isProviderTarget || isAdminTarget || isNativePlatform()) ? <Navigate to="/" replace /> : <NotFound />}
           />
         </Routes>
         </>
         )}
       </SocketProvider>
 
-      {/* Show Footer for public web routes only (hidden in native Customer/Provider apps) */}
-      {(!isMaintenanceBlocked && isWebTarget && !isNativePlatform() && (!isDashboardRoute || loc.pathname === '/customer/services')) && <Footer />}
+      {/* Show Footer for public web routes only (hidden in native Customer/Provider & Admin apps) */}
+      {(!isMaintenanceBlocked && isWebTarget && !isAndroidBuild && !isNativePlatform() && (!isDashboardRoute || loc.pathname === '/customer/services')) && <Footer />}
 
       {/* 🔔 Premium Hard Update Reload Prompt Banner Dialog */}
       {showUpdatePrompt && (
@@ -876,7 +899,7 @@ const App = () => {
           </button>
         </div>
       )}
-      {isWebTarget && !isNativePlatform() && <AppInstall />}
+      {!isAdminTarget && !isAndroidBuild && !isNativePlatform() && <AppInstall />}
     </Suspense>
   );
 };

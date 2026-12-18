@@ -257,7 +257,8 @@ const corsOptions = {
     'x-idempotency-key',
     'idempotency-key',
     'x-skip-error-toast',
-    'x-app-target'
+    'x-app-target',
+    'x-app-platform'
   ]
 };
 app.use(cors(corsOptions));

@@ -124,13 +124,8 @@ export const checkAndProcessOtaUpdate = async (reason = 'startup') => {
     }
 
     // 2. If a bundle is already staged and we are at a safe boundary, activate it
+    // Note: 'activation' telemetry is emitted AFTER reboot/confirmBoot() succeeds so unconfirmed bundles are never counted as active.
     if (state?.stagedBundleVersion > 0 && isSafeActivationBoundary()) {
-      await sendOtaTelemetry({
-        target: APP_TARGET,
-        event: 'activation',
-        bundleVersion: state.stagedBundleVersion,
-        nativeVersionCode: state.nativeVersionCode,
-      });
       await OtaUpdater.activateStaged();
       return { activated: true, bundleVersion: state.stagedBundleVersion };
     }

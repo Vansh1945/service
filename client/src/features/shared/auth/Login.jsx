@@ -21,7 +21,7 @@ import { login, firebaseLogin } from '../../../services/AuthService';
 import { signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider } from "firebase/auth";
 import { auth } from "../../../../firebase";
 import Processing from '../../../components/ui/Processing';
-import { APP_TARGET, isCustomerTarget, isNativePlatform, isProviderTarget, isRoleAllowedInAppTarget, isWebTarget } from '../../../config/appTarget';
+import { APP_TARGET, isAdminTarget, isCustomerTarget, isNativePlatform, isProviderTarget, isRoleAllowedInAppTarget, isWebTarget } from '../../../config/appTarget';
 import { resolveBrandingForTarget } from '../../../utils/remoteConfigCache';
 
 // ─── Static sub-components (defined OUTSIDE to avoid remount) ──────────────
@@ -111,8 +111,11 @@ const BenefitsSection = ({ systemSettings = {} }) => (
 const LoginPage = () => {
   const navigate = useNavigate();
   const { loginUser, showToast, isAuthenticated, role, user, systemSettings = {}, remoteConfig } = useAuth();
-  const isNativeRoleApp = isNativePlatform() || isCustomerTarget || isProviderTarget;
+  const isNativeRoleApp = isNativePlatform() || isCustomerTarget || isProviderTarget || isAdminTarget;
   const resolvedBrand = resolveBrandingForTarget(remoteConfig, APP_TARGET);
+  const urlSearchParams = new URLSearchParams(window.location.search);
+  const nativeAppParam = urlSearchParams.get('nativeApp');
+  const isNativeOAuthBridge = Boolean(isWebTarget && (nativeAppParam === 'customer' || nativeAppParam === 'provider'));
 
   const [formData, setFormData] = useState({
     email: '',
@@ -125,6 +128,8 @@ const LoginPage = () => {
 
 
   useEffect(() => {
+    // Do not redirect away if this tab is acting as the Chrome Custom Tab OAuth bridge for a native APK
+    if (isNativeOAuthBridge) return;
     if (isAuthenticated) {
       if (!isRoleAllowedInAppTarget(role)) {
         navigate('/unauthorized', { replace: true });
@@ -144,7 +149,7 @@ const LoginPage = () => {
         navigate('/customer/services', { replace: true });
       }
     }
-  }, [isAuthenticated, role, user, navigate]);
+  }, [isAuthenticated, isNativeOAuthBridge, role, user, navigate]);
 
   useEffect(() => {
     const completeFirebaseSignIn = async (firebaseToken) => {
@@ -159,7 +164,7 @@ const LoginPage = () => {
       const response = await firebaseLogin({ firebaseToken, role: isProviderTarget ? 'provider' : 'customer', appTarget: APP_TARGET });
       const data = response.data;
       if (data.token && data.user) {
-        const ok = await loginUser(data.token, data.user.role, data.user);
+        const ok = await loginUser(data.token, data.user.role, data.user, data.refreshToken);
         if (ok) {
           showToast('Welcome back.', 'success');
         }
@@ -171,11 +176,29 @@ const LoginPage = () => {
         const result = await getRedirectResult(auth);
         if (result) {
           setIsLoading(true);
+          sessionStorage.removeItem('raj_auto_google_started');
           const firebaseToken = await result.user.getIdToken();
           await completeFirebaseSignIn(firebaseToken);
+          return;
+        }
+
+        // If launched from native Android app with autoGoogle=1, start Google redirect immediately
+        const params = new URLSearchParams(window.location.search);
+        if (
+          isNativeOAuthBridge &&
+          params.get('autoGoogle') === '1' &&
+          !sessionStorage.getItem('raj_auto_google_started')
+        ) {
+          sessionStorage.setItem('raj_auto_google_started', '1');
+          setIsLoading(true);
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await signInWithRedirect(auth, provider);
+          return;
         }
       } catch (err) {
         console.error("Redirect login error:", err);
+        sessionStorage.removeItem('raj_auto_google_started');
         const urlParams = new URLSearchParams(window.location.search);
         const nativeAppTarget = urlParams.get('nativeApp');
         if (isWebTarget && (nativeAppTarget === 'customer' || nativeAppTarget === 'provider')) {
@@ -184,7 +207,10 @@ const LoginPage = () => {
           window.location.href = `${scheme}://auth-callback?authError=${encodeURIComponent(errMsg)}`;
           return;
         }
-        showToast(err.response?.data?.message || 'Unable to complete Google sign-in. Please try again.', 'error');
+        const msg = err.code === 'auth/missing-or-invalid-nonce' || /missing initial state/i.test(err.message || '')
+          ? 'Browser session expired during redirect. Please tap Continue with Google again.'
+          : (err.response?.data?.message || 'Unable to complete Google sign-in. Please try again.');
+        showToast(msg, 'error');
       } finally {
         setIsLoading(false);
       }
@@ -213,7 +239,7 @@ const LoginPage = () => {
     return () => {
       window.removeEventListener('raj:native-google-token', handleNativeGoogleToken);
     };
-  }, [loginUser, showToast]);
+  }, [loginUser, showToast, isNativeOAuthBridge]);
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
@@ -246,7 +272,7 @@ const LoginPage = () => {
           );
           return;
         }
-        const ok = await loginUser(data.token, userRole, data.user, null, rememberMe);
+        const ok = await loginUser(data.token, userRole, data.user, data.refreshToken, rememberMe);
         if (ok) {
           showToast('Welcome back.', 'success');
         }
@@ -281,6 +307,11 @@ const LoginPage = () => {
 
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
+      const isStandalonePwa = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalonePwa || isNativeOAuthBridge) {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
       try {
         const result = await signInWithPopup(auth, provider);
         const firebaseToken = await result.user.getIdToken();
@@ -297,7 +328,7 @@ const LoginPage = () => {
         const data = response.data;
 
         if (data.token && data.user) {
-          const ok = await loginUser(data.token, data.user.role, data.user);
+          const ok = await loginUser(data.token, data.user.role, data.user, data.refreshToken);
           if (ok) {
             showToast('Welcome back.', 'success');
           }
@@ -334,7 +365,7 @@ const LoginPage = () => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20 pb-14 px-4 flex items-center">
+    <div className={`min-h-screen bg-gray-50 px-4 flex items-center ${isNativeRoleApp ? 'pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(2rem+env(safe-area-inset-bottom,0px))]' : 'pt-20 pb-14'}`}>
       <div className="max-w-7xl mx-auto w-full">
 
         {/* Mobile / Native Branded Header */}
@@ -443,20 +474,24 @@ const LoginPage = () => {
                     Sign In <ArrowRight className="w-4 h-4" />
                   </Processing>
 
-                  <div className="relative flex items-center justify-center py-2">
-                    <div className="absolute border-t border-gray-200 w-full"></div>
-                    <span className="bg-background px-3 text-xs text-gray-400 relative font-medium uppercase">Or Continue With</span>
-                  </div>
+                  {!isAdminTarget && (
+                    <>
+                      <div className="relative flex items-center justify-center py-2">
+                        <div className="absolute border-t border-gray-200 w-full"></div>
+                        <span className="bg-background px-3 text-xs text-gray-400 relative font-medium uppercase">Or Continue With</span>
+                      </div>
 
-                  <button
-                    type="button"
-                    onClick={handleGoogleLogin}
-                    disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-all text-sm font-bold text-secondary disabled:opacity-50"
-                  >
-                    <svg viewBox="0 0 24 24" className="w-5 h-5"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" /><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" /><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" /></svg>
-                    Continue with Google
-                  </button>
+                      <button
+                        type="button"
+                        onClick={handleGoogleLogin}
+                        disabled={isLoading}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-all text-sm font-bold text-secondary disabled:opacity-50"
+                      >
+                        <svg viewBox="0 0 24 24" className="w-5 h-5"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" /><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" /><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" /><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" /></svg>
+                        Continue with Google
+                      </button>
+                    </>
+                  )}
                 </form>
 
                 <div className="text-center pt-2 space-y-2">

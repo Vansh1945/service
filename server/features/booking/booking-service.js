@@ -3134,35 +3134,37 @@ class BookingService {
     // Socket update
     emitBookingUpdate(booking._id, booking, 'rescheduled');
 
-    // Send notifications
-    try {
-      const formattedDate = targetDateObj.toISOString().split('T')[0];
-      const customerId = booking.customer?._id || booking.customer;
-      if (customerId) {
-        await sendNotification(
-          customerId,
-          'customer',
-          '🗓️ Booking Rescheduled',
-          `Your booking #${booking.bookingId || booking._id} was successfully rescheduled to ${formattedDate} at ${targetTimeStr}.`,
-          'booking',
-          booking._id
-        );
-      }
+    // Dispatch notifications asynchronously after DB commit so response returns immediately
+    setImmediate(() => {
+      try {
+        const formattedDate = targetDateObj.toISOString().split('T')[0];
+        const customerId = booking.customer?._id || booking.customer;
+        if (customerId) {
+          sendNotification(
+            customerId,
+            'customer',
+            '🗓️ Booking Rescheduled',
+            `Your booking #${booking.bookingId || booking._id} was successfully rescheduled to ${formattedDate} at ${targetTimeStr}.`,
+            'booking',
+            booking._id
+          ).catch(() => {});
+        }
 
-      const providerId = booking.provider?._id || booking.provider;
-      if (providerId) {
-        await sendNotification(
-          providerId,
-          'provider',
-          '🗓️ Booking Rescheduled',
-          `Booking #${booking.bookingId || booking._id} has been rescheduled to ${formattedDate} at ${targetTimeStr} by ${role === 'admin' ? 'Admin' : 'Customer'}.`,
-          'booking',
-          booking._id
-        );
+        const providerId = booking.provider?._id || booking.provider;
+        if (providerId) {
+          sendNotification(
+            providerId,
+            'provider',
+            '🗓️ Booking Rescheduled',
+            `Booking #${booking.bookingId || booking._id} has been rescheduled to ${formattedDate} at ${targetTimeStr} by ${role === 'admin' ? 'Admin' : 'Customer'}.`,
+            'booking',
+            booking._id
+          ).catch(() => {});
+        }
+      } catch (notifErr) {
+        console.error('Error sending reschedule notifications:', notifErr.message);
       }
-    } catch (notifErr) {
-      console.error('Error sending reschedule notifications:', notifErr.message);
-    }
+    });
 
     return booking;
   }
@@ -5808,37 +5810,39 @@ class BookingService {
 
       emitBookingUpdate(result.booking._id, populatedBooking, 'assigned');
 
-      // Add system message to chat
-      await addSystemMessageToChat(result.booking._id, `Booking assigned to partner: ${result.provider.name}`);
-
-      // Send notifications
-      try {
-        if (result.booking.customer) {
-          await sendNotification(
-            result.booking.customer,
-            'customer',
-            'Provider Assigned',
-            `A service provider, ${result.provider.name}, has been assigned to your booking.`,
-            'booking',
-            result.booking._id
-          );
-        }
-        await sendNotification(
-          result.provider._id,
-          'provider',
-          'New Booking Assigned',
-          `You have been assigned a new booking for ${populatedBooking.services && populatedBooking.services[0] ? populatedBooking.services[0].service.title : 'requested service'}.`,
-          'booking',
-          result.booking._id
-        );
-      } catch (notifErr) {
-        console.error('Failed to send notification on provider assignment:', notifErr);
-      }
-
       res.json({
         success: true,
         message: 'Provider assigned successfully',
         data: populatedBooking
+      });
+
+      // Dispatch system chat message and notifications asynchronously after response
+      setImmediate(async () => {
+        try {
+          await addSystemMessageToChat(result.booking._id, `Booking assigned to partner: ${result.provider.name}`);
+        } catch (_) {}
+        try {
+          if (result.booking.customer) {
+            await sendNotification(
+              result.booking.customer,
+              'customer',
+              'Provider Assigned',
+              `A service provider, ${result.provider.name}, has been assigned to your booking.`,
+              'booking',
+              result.booking._id
+            );
+          }
+          await sendNotification(
+            result.provider._id,
+            'provider',
+            'New Booking Assigned',
+            `You have been assigned a new booking for ${populatedBooking.services && populatedBooking.services[0] ? populatedBooking.services[0].service.title : 'requested service'}.`,
+            'booking',
+            result.booking._id
+          );
+        } catch (notifErr) {
+          console.error('Failed to send notification on provider assignment:', notifErr);
+        }
       });
     } catch (error) {
       res.status(500).json({
