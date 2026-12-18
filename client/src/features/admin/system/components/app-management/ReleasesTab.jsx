@@ -166,8 +166,8 @@ const ReleasesTab = ({
       if (meta) {
         setForm((prev) => ({
           ...prev,
-          versionName: meta.versionName || prev.versionName,
-          versionCode: meta.versionCode ? String(meta.versionCode) : prev.versionCode,
+          versionName: meta.versionName || prev.versionName || '',
+          versionCode: meta.versionCode ? String(meta.versionCode) : prev.versionCode || '',
         }));
       }
       toast('Signed APK verified successfully.', 'success');
@@ -577,6 +577,37 @@ const ReleasesTab = ({
                     )}
                   </div>
                 )}
+
+                {(!detectedMeta.versionName || !detectedMeta.versionCode) && (
+                  <div className="pt-2 border-t border-border/60 space-y-2">
+                    <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                      Server could not auto-read Version Name / Version Code from this APK. Enter them manually to continue:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-text-main mb-1">Version Name *</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. 1.0.4"
+                          value={form.versionName ?? ''}
+                          onChange={(e) => setForm({ ...form, versionName: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-lg border border-border bg-surface text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-text-main mb-1">Version Code *</label>
+                        <input
+                          type="number"
+                          min="1"
+                          placeholder="e.g. 5"
+                          value={form.versionCode ?? ''}
+                          onChange={(e) => setForm({ ...form, versionCode: e.target.value })}
+                          className="w-full px-3 py-1.5 rounded-lg border border-border bg-surface text-xs"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -587,7 +618,7 @@ const ReleasesTab = ({
               <input
                 type="text"
                 placeholder="e.g. 1.0.1"
-                value={form.versionName}
+                value={form.versionName ?? ''}
                 onChange={(e) => setForm({ ...form, versionName: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
               />
@@ -598,7 +629,7 @@ const ReleasesTab = ({
                 type="number"
                 min="1"
                 placeholder="e.g. 2"
-                value={form.versionCode}
+                value={form.versionCode ?? ''}
                 onChange={(e) => setForm({ ...form, versionCode: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
               />
@@ -608,7 +639,7 @@ const ReleasesTab = ({
               <input
                 type="url"
                 placeholder="https://..."
-                value={form.apkUrl}
+                value={form.apkUrl ?? ''}
                 onChange={(e) => setForm({ ...form, apkUrl: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
               />
@@ -618,7 +649,7 @@ const ReleasesTab = ({
               <input
                 type="text"
                 placeholder="64-character SHA-256 hex digest"
-                value={form.sha256}
+                value={form.sha256 ?? ''}
                 onChange={(e) => setForm({ ...form, sha256: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs font-mono"
               />
@@ -657,7 +688,7 @@ const ReleasesTab = ({
             <textarea
               rows="2"
               placeholder="What's new in this version..."
-              value={form.releaseNotes}
+              value={form.releaseNotes ?? ''}
               onChange={(e) => setForm({ ...form, releaseNotes: e.target.value })}
               className="w-full px-3 py-2 rounded-xl border border-border bg-surface text-xs"
             />
@@ -706,7 +737,7 @@ const ReleasesTab = ({
                   type="number"
                   min="1"
                   placeholder="Auto"
-                  value={form.minSupportedVersionCode}
+                  value={form.minSupportedVersionCode ?? ''}
                   onChange={(e) => setForm({ ...form, minSupportedVersionCode: e.target.value })}
                   className="w-full px-3 py-1.5 rounded-lg border border-border bg-surface text-xs"
                 />
@@ -716,7 +747,7 @@ const ReleasesTab = ({
                 <input
                   type="url"
                   placeholder="https://play.google.com/..."
-                  value={form.playStoreUrl}
+                  value={form.playStoreUrl ?? ''}
                   onChange={(e) => setForm({ ...form, playStoreUrl: e.target.value })}
                   className="w-full px-3 py-1.5 rounded-lg border border-border bg-surface text-xs"
                 />

@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 
 const VALID_TARGETS = ['web', 'customer', 'provider'];
@@ -636,6 +637,170 @@ const saveConfigSnapshot = (doc, admin, summary = 'Configuration snapshot') => {
 };
 
 /**
+ * Extract a single entry from a ZIP buffer using the Central Directory.
+ * Works in pure Node.js without external dependencies or Android SDK tools.
+ */
+const extractZipEntry = (zipBuffer, targetEntryName) => {
+  const minOffset = Math.max(0, zipBuffer.length - 65557);
+  let eocdOffset = -1;
+  for (let i = zipBuffer.length - 22; i >= minOffset; i -= 1) {
+    if (zipBuffer.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) return null;
+
+  const cdOffset = zipBuffer.readUInt32LE(eocdOffset + 16);
+  const cdSize = zipBuffer.readUInt32LE(eocdOffset + 12);
+  let pos = cdOffset;
+  const cdEnd = Math.min(zipBuffer.length, cdOffset + cdSize);
+
+  while (pos + 46 <= cdEnd) {
+    if (zipBuffer.readUInt32LE(pos) !== 0x02014b50) break;
+    const compressionMethod = zipBuffer.readUInt16LE(pos + 10);
+    const compressedSize = zipBuffer.readUInt32LE(pos + 20);
+    const fileNameLen = zipBuffer.readUInt16LE(pos + 28);
+    const extraLen = zipBuffer.readUInt16LE(pos + 30);
+    const commentLen = zipBuffer.readUInt16LE(pos + 32);
+    const localHeaderOffset = zipBuffer.readUInt32LE(pos + 42);
+    const entryName = zipBuffer.toString('utf8', pos + 46, pos + 46 + fileNameLen);
+
+    if (entryName === targetEntryName) {
+      if (localHeaderOffset + 30 > zipBuffer.length || zipBuffer.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
+        return null;
+      }
+      const lfhNameLen = zipBuffer.readUInt16LE(localHeaderOffset + 26);
+      const lfhExtraLen = zipBuffer.readUInt16LE(localHeaderOffset + 28);
+      const dataStart = localHeaderOffset + 30 + lfhNameLen + lfhExtraLen;
+      const compressedData = zipBuffer.subarray(dataStart, dataStart + compressedSize);
+      if (compressionMethod === 0) return compressedData;
+      if (compressionMethod === 8) return zlib.inflateRawSync(compressedData);
+      return null;
+    }
+
+    pos += 46 + fileNameLen + extraLen + commentLen;
+  }
+  return null;
+};
+
+const readUtf8Length = (buf, offset) => {
+  const first = buf[offset];
+  if ((first & 0x80) !== 0) {
+    const second = buf[offset + 1];
+    return { length: ((first & 0x7f) << 8) | second, bytesRead: 2 };
+  }
+  return { length: first, bytesRead: 1 };
+};
+
+const readUtf16Length = (buf, offset) => {
+  const first = buf.readUInt16LE(offset);
+  if ((first & 0x8000) !== 0) {
+    const second = buf.readUInt16LE(offset + 2);
+    return { length: ((first & 0x7fff) << 16) | second, bytesRead: 4 };
+  }
+  return { length: first, bytesRead: 2 };
+};
+
+/**
+ * Parse Android Binary XML (AXML) AndroidManifest.xml in pure Node.js
+ * to extract packageId, versionCode, versionName, minSdkVersion, targetSdkVersion, and debuggable flag.
+ */
+const parseAndroidBinaryManifest = (xmlBuf) => {
+  if (!xmlBuf || xmlBuf.length < 8) return null;
+  const fileType = xmlBuf.readUInt16LE(0);
+  if (fileType !== 0x0003) return null; // RES_XML_TYPE
+
+  const fileHeaderSize = xmlBuf.readUInt16LE(2);
+  let pos = fileHeaderSize;
+  const strings = [];
+  const result = {
+    packageId: null,
+    versionCode: null,
+    versionName: null,
+    minSdkVersion: null,
+    targetSdkVersion: null,
+    isDebuggable: false,
+  };
+
+  while (pos + 8 <= xmlBuf.length) {
+    const chunkType = xmlBuf.readUInt16LE(pos);
+    const chunkHeaderSize = xmlBuf.readUInt16LE(pos + 2);
+    const chunkSize = xmlBuf.readUInt32LE(pos + 4);
+    if (chunkSize < 8 || pos + chunkSize > xmlBuf.length) break;
+
+    if (chunkType === 0x0001 && pos + 28 <= xmlBuf.length) {
+      const stringCount = xmlBuf.readUInt32LE(pos + 8);
+      const flags = xmlBuf.readUInt32LE(pos + 16);
+      const stringsStart = xmlBuf.readUInt32LE(pos + 20);
+      const isUtf8 = (flags & (1 << 8)) !== 0;
+      const offsetsBase = pos + chunkHeaderSize;
+      const dataBase = pos + stringsStart;
+
+      for (let i = 0; i < stringCount; i += 1) {
+        const strOffset = dataBase + xmlBuf.readUInt32LE(offsetsBase + i * 4);
+        if (strOffset >= pos + chunkSize) {
+          strings.push('');
+          continue;
+        }
+        if (isUtf8) {
+          const charLen = readUtf8Length(xmlBuf, strOffset);
+          const byteLen = readUtf8Length(xmlBuf, strOffset + charLen.bytesRead);
+          const textStart = strOffset + charLen.bytesRead + byteLen.bytesRead;
+          strings.push(xmlBuf.toString('utf8', textStart, Math.min(xmlBuf.length, textStart + byteLen.length)));
+        } else {
+          const charLen = readUtf16Length(xmlBuf, strOffset);
+          const textStart = strOffset + charLen.bytesRead;
+          strings.push(xmlBuf.toString('utf16le', textStart, Math.min(xmlBuf.length, textStart + charLen.length * 2)));
+        }
+      }
+    } else if (chunkType === 0x0102 && pos + 36 <= xmlBuf.length) {
+      const elemNameIdx = xmlBuf.readUInt32LE(pos + 20);
+      const elemName = elemNameIdx < strings.length ? strings[elemNameIdx] : '';
+      const attrStart = xmlBuf.readUInt16LE(pos + 24);
+      const attrSize = xmlBuf.readUInt16LE(pos + 26);
+      const attrCount = xmlBuf.readUInt16LE(pos + 28);
+      const attrsBase = pos + 16 + attrStart;
+
+      for (let i = 0; i < attrCount; i += 1) {
+        const aPos = attrsBase + i * attrSize;
+        if (aPos + 20 > pos + chunkSize) break;
+        const attrNameIdx = xmlBuf.readUInt32LE(aPos + 4);
+        const attrName = attrNameIdx < strings.length ? strings[attrNameIdx] : '';
+        const rawValueIdx = xmlBuf.readUInt32LE(aPos + 8);
+        const dataType = xmlBuf.readUInt8(aPos + 15);
+        const data = xmlBuf.readUInt32LE(aPos + 16);
+
+        const strVal =
+          dataType === 0x03 && data < strings.length
+            ? strings[data]
+            : rawValueIdx !== 0xffffffff && rawValueIdx < strings.length
+              ? strings[rawValueIdx]
+              : null;
+        const intVal = dataType === 0x10 || dataType === 0x11 ? xmlBuf.readInt32LE(aPos + 16) : null;
+
+        if (elemName === 'manifest') {
+          if (attrName === 'package' && strVal) result.packageId = strVal;
+          if (attrName === 'versionCode' && intVal !== null) result.versionCode = intVal;
+          if (attrName === 'versionName' && strVal) result.versionName = strVal;
+        } else if (elemName === 'uses-sdk') {
+          if (attrName === 'minSdkVersion' && intVal !== null) result.minSdkVersion = intVal;
+          if (attrName === 'targetSdkVersion' && intVal !== null) result.targetSdkVersion = intVal;
+        } else if (elemName === 'application') {
+          if (attrName === 'debuggable' && dataType === 0x12) {
+            result.isDebuggable = data !== 0;
+          }
+        }
+      }
+    }
+
+    pos += chunkSize;
+  }
+
+  return result;
+};
+
+/**
  * Inspect an uploaded APK file using magic bytes, SHA-256, and Android SDK tools (aapt2 / apksigner) if available.
  */
 const verifyApkFile = (filePath, expectedTarget, expectedCertFingerprint = '') => {
@@ -751,13 +916,31 @@ const verifyApkFile = (filePath, expectedTarget, expectedCertFingerprint = '') =
     }
   }
 
+  if (!verifiedWithTools) {
+    try {
+      const manifestBuf = extractZipEntry(buffer, 'AndroidManifest.xml');
+      const parsed = parseAndroidBinaryManifest(manifestBuf);
+      if (parsed) {
+        if (!detectedPackageId && parsed.packageId) detectedPackageId = parsed.packageId;
+        if (detectedVersionCode === null && parsed.versionCode !== null) detectedVersionCode = parsed.versionCode;
+        if (!detectedVersionName && parsed.versionName) detectedVersionName = parsed.versionName;
+        if (minSdkVersion === null && parsed.minSdkVersion !== null) minSdkVersion = parsed.minSdkVersion;
+        if (targetSdkVersion === null && parsed.targetSdkVersion !== null) targetSdkVersion = parsed.targetSdkVersion;
+        if (parsed.isDebuggable) isDebuggable = true;
+      }
+    } catch {
+      // Fall back gracefully if manifest binary parsing fails
+    }
+  }
+
+  if (isDebuggable) {
+    throw new Error('Rejected: Debuggable APKs cannot be published as production releases.');
+  }
+  if (detectedPackageId && detectedPackageId !== expectedAppId) {
+    throw new Error(`Package ID mismatch: expected "${expectedAppId}" for ${expectedTarget}, but APK has "${detectedPackageId}".`);
+  }
+
   if (verifiedWithTools) {
-    if (isDebuggable) {
-      throw new Error('Rejected: Debuggable APKs cannot be published as production releases.');
-    }
-    if (detectedPackageId && detectedPackageId !== expectedAppId) {
-      throw new Error(`Package ID mismatch: expected "${expectedAppId}" for ${expectedTarget}, but APK has "${detectedPackageId}".`);
-    }
     if (!isSigned) {
       throw new Error('Rejected: APK is unsigned and cannot be published.');
     }
@@ -809,4 +992,6 @@ module.exports = {
   recordConfigAudit,
   saveConfigSnapshot,
   verifyApkFile,
+  extractZipEntry,
+  parseAndroidBinaryManifest,
 };

@@ -786,7 +786,7 @@ const systemConfigSchema = new mongoose.Schema(
           lastStorageVerifiedAt: { type: Date, default: null },
           storageError: { type: String, default: "" },
           releaseDate: { type: Date, default: Date.now },
-          status: { type: String, enum: ['draft', 'published', 'archived'], default: 'draft' },
+          status: { type: String, enum: ['draft', 'published', 'superseded', 'archived'], default: 'draft' },
           verified: { type: Boolean, default: false },
           uploadedBy: { type: String, default: "" },
           publishedAt: { type: Date, default: null }
@@ -830,7 +830,7 @@ const systemConfigSchema = new mongoose.Schema(
           lastStorageVerifiedAt: { type: Date, default: null },
           storageError: { type: String, default: "" },
           releaseDate: { type: Date, default: Date.now },
-          status: { type: String, enum: ['draft', 'published', 'archived'], default: 'draft' },
+          status: { type: String, enum: ['draft', 'published', 'superseded', 'archived'], default: 'draft' },
           verified: { type: Boolean, default: false },
           uploadedBy: { type: String, default: "" },
           publishedAt: { type: Date, default: null }

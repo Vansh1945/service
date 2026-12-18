@@ -1,1 +1,0 @@
-import{p as a}from"./index-CxB2941m.js";const n=t=>a.get("/complaint",{params:t}),p=t=>a.get(`/complaint/${t}/details`),l=(t,o)=>a.put(`/complaint/${t}/resolve`,o),r=(t,o,s)=>a.put(`/complaint/${t}/status`,{status:o,resolutionNotes:s});export{p as a,n as g,l as r,r as u};

@@ -10,6 +10,8 @@ const {
   buildPublicConfig,
   resolveTargetBranding,
   verifyApkFile,
+  extractZipEntry,
+  parseAndroidBinaryManifest,
   applyDomainRollback,
   recordConfigAudit,
   saveConfigSnapshot,
@@ -115,6 +117,24 @@ describe('Centralized Remote Config & Security Service', () => {
       expect(() => verifyApkFile(tmpFile, 'customer')).toThrow(/not a valid APK/i);
     } finally {
       if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
+    }
+  });
+
+  test('parseAndroidBinaryManifest extracts packageId, versionCode, and versionName from release APK without aapt2', () => {
+    const customerApk = path.resolve(__dirname, '../../releases/customer/app-customer-release.apk');
+    if (fs.existsSync(customerApk)) {
+      const buf = fs.readFileSync(customerApk);
+      const manifestBuf = extractZipEntry(buf, 'AndroidManifest.xml');
+      const parsed = parseAndroidBinaryManifest(manifestBuf);
+      expect(parsed).toEqual(
+        expect.objectContaining({
+          packageId: 'com.rajelectrical.customer',
+          versionCode: expect.any(Number),
+          versionName: expect.any(String),
+          isDebuggable: false,
+        })
+      );
+      expect(parsed.versionCode).toBeGreaterThanOrEqual(1);
     }
   });
 

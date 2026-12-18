@@ -1,0 +1,1 @@
+import{p as e}from"./index-Dh0oztGc.js";class h{constructor(t){this.basePath=t}getAll(t){return e.get(this.basePath,{params:t})}getById(t){return e.get(`${this.basePath}/${t}`)}create(t){return e.post(this.basePath,t)}update(t,a){return e.put(`${this.basePath}/${t}`,a)}delete(t){return e.delete(`${this.basePath}/${t}`)}paginate(t){return this.getAll(t)}}export{h as B};
